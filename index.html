@@ -89,6 +89,9 @@
         <h3 style="color: #ff4d4d; margin-top: 0;">🔴 Alert & Active Problems</h3>
         <ul id="problemList" class="problem-list"></ul>
 
+        <h3 style="color: #f1c40f;">⚖️ ISP Comparison (Real-time)</h3>
+        <div id="ispComparison" class="metric-grid"></div>
+
         <h3 style="color: #3498db;">📊 Live Performance Metrics</h3>
         <div id="metricSummary" class="metric-grid"></div>
 
@@ -203,6 +206,26 @@
                 data.active_issues.forEach(issue => {
                     problemList.innerHTML += `<li>⚠️ ${issue.description}</li>`;
                 });
+            }
+
+            // Di dalam fetchZabbixData(), tambahkan blok ini setelah render metrics utama:
+            const ispBox = document.getElementById('ispComparison');
+            ispBox.innerHTML = '';
+            
+            const ispData = data.metrics.filter(m => m.name.includes("Interface"));
+            if(ispData.length > 0) {
+                let ispHtml = `<div class="metric-card" style="border: 1px solid #f1c40f;">
+                                 <h4 class="metric-host-title">Perbandingan Traffic</h4>`;
+                ispData.forEach(item => {
+                    ispHtml += `
+                        <div class="metric-row">
+                            <span class="metric-name">${item.name.replace("Interface ", "")}</span>
+                            <span class="metric-value">${(item.lastvalue / 1000000).toFixed(2)} Mbps</span>
+                        </div>
+                    `;
+                });
+                ispHtml += `</div>`;
+                ispBox.innerHTML = ispHtml;
             }
 
             // 2. Render Live Metrics Berdasarkan Host
