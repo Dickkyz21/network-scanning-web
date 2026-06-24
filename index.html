@@ -180,128 +180,44 @@
     }
 
     // --- FUNGSI ZABBIX API ---
+    // FUNGSI ZABBIX API
     async function fetchZabbixData() {
         const btn = document.getElementById('zabbixBtn');
-        const status = document.getElementById('zabbixStatus');
         const panel = document.getElementById('zabbixPanel');
-        const problemList = document.getElementById('problemList');
-        const metricBox = document.getElementById('metricSummary');
-        const deviceSummary = document.getElementById('deviceSummary');
-
         btn.disabled = true;
-        status.innerText = "Menghubungi Zabbix API...";
-        panel.style.display = 'none';
-
         try {
             const res = await fetch('/api/zabbix');
             const data = await res.json();
-
-            if (data.error) throw new Error(data.details || data.error);
-
-            // 1. Render Triggers / Masalah
-            problemList.innerHTML = '';
-            if (data.active_issues.length === 0) {
-                problemList.innerHTML = "<li style='color: #2ecc71;'>✅ Semua sistem terpantau normal.</li>";
-            } else {
-                data.active_issues.forEach(issue => {
-                    problemList.innerHTML += `<li>⚠️ ${issue.description}</li>`;
-                });
-            }
-
-            // 2. Render Live Metrics Berdasarkan Host
-            metricBox.innerHTML = '';
-            const groupedMetrics = {};
             
-            // Pengelompokan data metrik
-            if(data.metrics) {
-                data.metrics.forEach(item => {
-                    if(!item.hosts || item.hosts.length === 0) return;
-                    const hostName = item.hosts[0].name;
-                    if (!groupedMetrics[hostName]) groupedMetrics[hostName] = [];
-                    groupedMetrics[hostName].push(item);
-                });
+            // 1. Render Masalah
+            document.getElementById('problemList').innerHTML = data.active_issues.length === 0 ? "<li>✅ Sistem Normal</li>" : data.active_issues.map(i => `<li>⚠️ ${i.description}</li>`).join('');
 
-                // Cetak kotak HTML untuk setiap perangkat
-                for (const [host, items] of Object.entries(groupedMetrics)) {
-                    let metricsHtml = '';
-                    items.forEach(item => {
-                        let val = parseFloat(item.lastvalue);
-                        let unit = item.units || '';
-                        
-                        // Formatting angka agar rapi
-                        if (unit === 's') { val = (val * 1000).toFixed(1); unit = 'ms'; } // Ubah detik ke ms
-                        else if (unit === '%' || unit === 'C' || unit === '°C' || unit === 'V') { val = val.toFixed(1); }
-                        else if (val > 1000) { val = Math.round(val); }
-                        else { val = val.toFixed(2); }
-
-                        metricsHtml += `
-                            <div class="metric-row">
-                                <span class="metric-name">${item.name}</span>
-                                <span class="metric-value">${val} ${unit}</span>
-                            </div>
-                        `;
-                    });
-
-                    metricBox.innerHTML += `
-                        <div class="metric-card">
-                            <h4 class="metric-host-title">${host}</h4>
-                            ${metricsHtml}
-                        </div>
-                    `;
-                }
-            }
-            if(Object.keys(groupedMetrics).length === 0) {
-                metricBox.innerHTML = "<p style='color:#888; font-style:italic;'>Belum ada data metrik sensor (Ping/CPU/Suhu) yang terdeteksi aktif.</p>";
-            }
-
-            // Ganti logika render di index.html untuk membagi ISP
+            // 2. Render Metrik (Pemisahan MikroTik vs ISP)
+            const metricBox = document.getElementById('metricSummary');
             const ispComparison = document.getElementById('ispComparison');
-            ispComparison.innerHTML = '';
-            
-            // Kelompokkan berdasarkan ISP
-            const ispGroups = {
-                "INDIBIZ": data.metrics.filter(m => m.name.includes("ether1")),
-                "DATA BUANA": data.metrics.filter(m => m.name.includes("ether2"))
-            };
-            
-            for (const [namaISP, items] of Object.entries(ispGroups)) {
-                let html = `<div class="metric-card"><h4 class="metric-host-title">${namaISP}</h4>`;
-                items.forEach(item => {
-                    // Konversi Bits per detik ke Mbps
-                    let mbps = (parseFloat(item.lastvalue) / 1000000).toFixed(2);
-                    html += `<div class="metric-row">
-                                <span class="metric-name">${item.name.split(': ')[1]}</span>
-                                <span class="metric-value">${mbps} Mbps</span>
-                             </div>`;
-                });
-                html += `</div>`;
-                ispComparison.innerHTML += html;
+            metricBox.innerHTML = ''; ispComparison.innerHTML = '';
+
+            const mItems = data.metrics.filter(m => m.hosts[0].name.includes("MikroTik"));
+            const ispItems = data.metrics.filter(m => m.name.includes("Bits"));
+
+            // Tampilkan MikroTik
+            let mHtml = `<div class="metric-card"><h4 class="metric-host-title">Performa MikroTik</h4>`;
+            mItems.forEach(i => mHtml += `<div class="metric-row"><span class="metric-name">${i.name}</span><span class="metric-value">${parseFloat(i.lastvalue).toFixed(1)} ${i.units}</span></div>`);
+            metricBox.innerHTML = mHtml + `</div>`;
+
+            // Tampilkan ISP
+            const ispGroups = { "INDIBIZ": ispItems.filter(i => i.name.includes("ether1")), "DATA BUANA": ispItems.filter(i => i.name.includes("ether2")) };
+            for (const [name, items] of Object.entries(ispGroups)) {
+                let html = `<div class="metric-card"><h4 class="metric-host-title">${name}</h4>`;
+                items.forEach(i => html += `<div class="metric-row"><span class="metric-name">${i.name.split(': ')[1]}</span><span class="metric-value">${(i.lastvalue/1000000).toFixed(2)} Mbps</span></div>`);
+                ispComparison.innerHTML += html + `</div>`;
             }
 
-            // 3. Render Status Perangkat (Hosts Up/Down)
-            let online = 0, offline = 0;
-            data.devices.forEach(device => {
-                if (device.available === "1") online++; 
-                else if (device.available === "2" || (device.error && device.error.length > 0)) offline++; 
-                else online++; 
-            });
-
-            deviceSummary.innerHTML = `
-                <div style="margin-bottom: 8px;">Total Perangkat Dimonitor: <b>${data.devices.length} Perangkat</b></div>
-                <div>Status Jaringan LAN/CCTV: 
-                    <span class="badge bg-green">${online} Online</span> 
-                    ${offline > 0 ? `<span class="badge bg-red">${offline} Offline</span>` : ''}
-                </div>
-            `;
-
+            // 3. Render Ringkasan Device
+            const cctv = data.devices.filter(d => d.name.toLowerCase().includes("cctv"));
+            document.getElementById('deviceSummary').innerHTML = `<b>CCTV:</b> ${cctv.filter(d=>d.available=="1").length}/${cctv.length} Online`;
             panel.style.display = 'block';
-            status.innerText = "Data terakhir diperbarui: " + new Date().toLocaleTimeString();
-        } catch (error) {
-            status.innerText = "Gagal memuat data.";
-            alert("Terjadi kesalahan Zabbix: " + error.message);
-        } finally {
-            btn.disabled = false;
-        }
+        } catch (e) { alert("Error: " + e.message); } finally { btn.disabled = false; }
     }
 </script>
 
