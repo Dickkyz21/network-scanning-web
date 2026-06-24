@@ -254,24 +254,28 @@
                 metricBox.innerHTML = "<p style='color:#888; font-style:italic;'>Belum ada data metrik sensor (Ping/CPU/Suhu) yang terdeteksi aktif.</p>";
             }
 
-            // Di dalam fetchZabbixData(), tambahkan blok ini setelah render metrics utama:
-            const ispBox = document.getElementById('ispComparison');
-            ispBox.innerHTML = '';
+            // Ganti logika render di index.html untuk membagi ISP
+            const ispComparison = document.getElementById('ispComparison');
+            ispComparison.innerHTML = '';
             
-            const ispData = data.metrics.filter(m => m.name.includes("Interface"));
-            if(ispData.length > 0) {
-                let ispHtml = `<div class="metric-card" style="border: 1px solid #f1c40f;">
-                                 <h4 class="metric-host-title">Perbandingan Traffic</h4>`;
-                ispData.forEach(item => {
-                    ispHtml += `
-                        <div class="metric-row">
-                            <span class="metric-name">${item.name.replace("Interface ", "")}</span>
-                            <span class="metric-value">${(item.lastvalue / 1000000).toFixed(2)} Mbps</span>
-                        </div>
-                    `;
+            // Kelompokkan berdasarkan ISP
+            const ispGroups = {
+                "INDIBIZ": data.metrics.filter(m => m.name.includes("ether1")),
+                "DATA BUANA": data.metrics.filter(m => m.name.includes("ether2"))
+            };
+            
+            for (const [namaISP, items] of Object.entries(ispGroups)) {
+                let html = `<div class="metric-card"><h4 class="metric-host-title">${namaISP}</h4>`;
+                items.forEach(item => {
+                    // Konversi Bits per detik ke Mbps
+                    let mbps = (parseFloat(item.lastvalue) / 1000000).toFixed(2);
+                    html += `<div class="metric-row">
+                                <span class="metric-name">${item.name.split(': ')[1]}</span>
+                                <span class="metric-value">${mbps} Mbps</span>
+                             </div>`;
                 });
-                ispHtml += `</div>`;
-                ispBox.innerHTML = ispHtml;
+                html += `</div>`;
+                ispComparison.innerHTML += html;
             }
 
             // 3. Render Status Perangkat (Hosts Up/Down)
