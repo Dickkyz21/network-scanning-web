@@ -51,7 +51,7 @@ export default async function handler(req, res) {
         params: {
           output: ["name", "lastvalue", "units"],
           selectHosts: ["name"], 
-          search: { name: ["CPU", "Temperature", "ICMP response time", "Memory"] },
+          search: { name: ["CPU", "Temperature", "ICMP response time", "Memory", "Interface ether1-UPLINK INDIBIZ: Bits received", "Interface ether2-UPLINK UTAMA: Bits received"] },
           searchByAny: true,
           filter: { status: 0 }, // Hanya sensor aktif
           limit: 100 
