@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>IT Support Dashboard</title>
+    <style>
+        :root { --bg: #0a0a0a; --card: #141414; --text: #e0e0e0; --accent: #3498db; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .card { background: var(--card); padding: 20px; border-radius: 10px; border: 1px solid #333; }
+        .metric-title { font-size: 0.8rem; color: #888; text-transform: uppercase; }
+        .metric-val { font-size: 1.6rem; font-weight: bold; color: #00ffcc; margin: 10px 0; }
+        .cctv-list { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .cctv-list th, .cctv-list td { padding: 12px; border-bottom: 1px solid #333; text-align: left; }
+        .status-up { color: #27ae60; font-weight: bold; }
+        .status-down { color: #c0392b; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<h1>IT Support Dashboard</h1>
+<div id="lastUpdate">Data menunggu sinkronisasi...</div>
+
+<h2>📊 Monitoring Utama</h2>
+<div id="mainGrid" class="grid"></div>
+
+<h2>📷 Monitoring CCTV</h2>
+<table class="cctv-list">
+    <thead><tr><th>Nama Kamera</th><th>Status</th></tr></thead>
+    <tbody id="cctvBody"></tbody>
+</table>
+
+<script>
+    async function fetchZabbixData() {
+        try {
+            const res = await fetch('/api/zabbix');
+            const data = await res.json();
+            const grid = document.getElementById('mainGrid');
+            const cctvBody = document.getElementById('cctvBody');
+            grid.innerHTML = ''; cctvBody.innerHTML = '';
+
+            // 1. Render Metrik (Filter hanya Temperature, Memory, Traffic)
+            data.metrics.forEach(m => {
+                let val = parseFloat(m.lastvalue);
+                let unit = m.units || '';
+                if(m.name.includes("Bits")) { val = (val/1000000).toFixed(2); unit = "Mbps"; }
+                else if(unit === 'B') { val = (val/1048576).toFixed(0); unit = "MB"; }
+
+                grid.innerHTML += `
+                    <div class="card">
+                        <div class="metric-title">${m.hosts[0].name} - ${m.name.split(': ')[1] || m.name}</div>
+                        <div class="metric-val">${val} <span style="font-size:1rem">${unit}</span></div>
+                    </div>`;
+            });
+
+            // 2. Render List CCTV
+            data.devices.filter(d => d.name.toLowerCase().includes("cctv")).forEach(d => {
+                cctvBody.innerHTML += `
+                    <tr>
+                        <td>${d.name}</td>
+                        <td class="${d.available == "1" ? 'status-up' : 'status-down'}">
+                            ${d.available == "1" ? "● ONLINE" : "○ OFFLINE"}
+                        </td>
+                    </tr>`;
+            });
+
+            document.getElementById('lastUpdate').innerText = "Update Terakhir: " + new Date().toLocaleTimeString();
+        } catch (e) { console.error(e); }
+    }
+
+    // Refresh otomatis setiap 5 menit
+    setInterval(fetchZabbixData, 300000);
+    window.onload = fetchZabbixData;
+</script>
+</body>
+</html>
