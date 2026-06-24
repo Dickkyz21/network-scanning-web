@@ -73,18 +73,16 @@
     </div>
 </div>
 
-<div class="card">
-    <h2>📡 Live Zabbix Monitoring</h2>
-    <button id="zabbixBtn" class="btn-zabbix" onclick="fetchZabbixData()">Tarik Data dari Zabbix (MikroTik & CCTV)</button>
-    <div id="zabbixStatus" class="status-text">Klik tombol di atas untuk sinkronisasi dengan Server NAS.</div>
-    
-    <div id="zabbixPanel" class="zabbix-panel">
+<div id="zabbixPanel" class="zabbix-panel">
         <h3 style="color: #ff4d4d; margin-top: 0;">🔴 Alert & Active Problems</h3>
         <ul id="problemList" class="problem-list"></ul>
 
+        <h3 style="color: #3498db;">📊 Live Performance Metrics</h3>
+        <div id="metricSummary" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+            </div>
+
         <h3 style="color: #2ecc71;">🟢 Ringkasan Perangkat (Hosts)</h3>
         <div id="deviceSummary" class="device-summary"></div>
-    </div>
 </div>
 
 <script>
@@ -184,26 +182,62 @@
 
             if (data.error) throw new Error(data.details || data.error);
 
-            // Render Masalah (Triggers)
+            // 1. Render Masalah (Triggers)
             problemList.innerHTML = '';
             if (data.active_issues.length === 0) {
-                problemList.innerHTML = "<li style='color: #2ecc71;'>✅ Semua sistem normal. Tidak ada peringatan dari MikroTik.</li>";
+                problemList.innerHTML = "<li style='color: #2ecc71;'>✅ Semua sistem normal. Tidak ada peringatan.</li>";
             } else {
                 data.active_issues.forEach(issue => {
                     problemList.innerHTML += `<li>⚠️ ${issue.description}</li>`;
                 });
             }
 
-            // Render Status Perangkat (Hosts)
+            // 2. Render Live Metrics (Nilai Performa Terkini)
+            const metricBox = document.getElementById('metricSummary');
+            metricBox.innerHTML = '';
+            
+            // Mengelompokkan metrik berdasarkan nama Host (MikroTik, NAS, dll)
+            const groupedMetrics = {};
+            data.metrics.forEach(item => {
+                const hostName = item.hosts[0].name;
+                if (!groupedMetrics[hostName]) groupedMetrics[hostName] = [];
+                groupedMetrics[hostName].push(item);
+            });
+
+            for (const [host, items] of Object.entries(groupedMetrics)) {
+                let metricsHtml = '';
+                items.forEach(item => {
+                    let val = parseFloat(item.lastvalue);
+                    let unit = item.units;
+                    
+                    // Format khusus agar angka lebih enak dibaca
+                    if (unit === 's') { val = (val * 1000).toFixed(1); unit = 'ms'; } // Konversi detik ke ms untuk Ping
+                    else if (unit === '%' || unit === 'C' || unit === '°C') { val = val.toFixed(1); }
+                    else { val = val.toFixed(2); }
+
+                    metricsHtml += `
+                        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #333; padding: 4px 0;">
+                            <span style="color: #aaa; font-size: 0.85rem;">${item.name}</span>
+                            <span style="color: #00ffcc; font-weight: bold;">${val} ${unit}</span>
+                        </div>
+                    `;
+                });
+
+                metricBox.innerHTML += `
+                    <div style="background: #222; padding: 1rem; border-radius: 8px; border: 1px solid #444;">
+                        <h4 style="margin: 0 0 10px 0; color: #fff; border-bottom: 2px solid #555; padding-bottom: 5px;">${host}</h4>
+                        ${metricsHtml}
+                    </div>
+                `;
+            }
+
+            // 3. Render Status Perangkat (Hosts Up/Down)
+            const deviceSummary = document.getElementById('deviceSummary');
             let online = 0, offline = 0;
             data.devices.forEach(device => {
-                if (device.available === "1") online++; // SNMP/Agent is green
-                else if (device.available === "2") offline++; // Red (Unavailable)
-                else {
-                    // Cek error manual (jika status Unknown/0 tapi tidak bisa di-ping)
-                    if(device.error && device.error.length > 0) offline++;
-                    else online++; // Asumsi normal jika ICMP check tidak menandai error
-                }
+                if (device.available === "1") online++; 
+                else if (device.available === "2" || (device.error && device.error.length > 0)) offline++; 
+                else online++; 
             });
 
             deviceSummary.innerHTML = `
