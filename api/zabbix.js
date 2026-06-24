@@ -1,5 +1,6 @@
 export default async function handler(req, res) {
-  const ZABBIX_URL = process.env.ZABBIX_URL || 'http://31.57.178.154/api_jsonrpc.php'; 
+  // Mengambil pengaturan kredensial dari Vercel Environment Variables
+  const ZABBIX_URL = process.env.ZABBIX_URL || 'http://31.57.178.154:8080/api_jsonrpc.php'; 
   const ZABBIX_TOKEN = process.env.ZABBIX_TOKEN; 
 
   if (!ZABBIX_TOKEN) {
@@ -12,18 +13,25 @@ export default async function handler(req, res) {
   };
 
   try {
-    // 1. Mengambil 'Active Problems'
+    // 1. Mengambil Active Problems (Trigger/Alert merah)
     const triggerRes = await fetch(ZABBIX_URL, {
       method: 'POST', headers: headers,
       body: JSON.stringify({
         jsonrpc: "2.0", method: "trigger.get",
-        params: { output: ["description", "priority"], filter: { value: 1 }, sortfield: "priority", sortorder: "DESC", skipDependent: true },
+        params: { 
+          output: ["description", "priority"], 
+          filter: { value: 1 }, 
+          sortfield: "priority", 
+          sortorder: "DESC", 
+          skipDependent: true 
+        },
         id: 1
       })
     });
     const triggerData = await triggerRes.json();
+    if (triggerData.error) throw new Error(triggerData.error.data || triggerData.error.message);
 
-    // 2. Mengambil Status Host (Up/Down)
+    // 2. Mengambil Status Up/Down CCTV dan Router (Hosts)
     const hostRes = await fetch(ZABBIX_URL, {
       method: 'POST', headers: headers,
       body: JSON.stringify({
@@ -33,33 +41,33 @@ export default async function handler(req, res) {
       })
     });
     const hostData = await hostRes.json();
+    if (hostData.error) throw new Error(hostData.error.data || hostData.error.message);
 
-    // 3. BARU: Mengambil Nilai Performa Terkini (Metrics)
+    // 3. Mengambil Nilai Metrik Performa Terkini (Suhu, Ping, CPU, Memory)
     const metricRes = await fetch(ZABBIX_URL, {
       method: 'POST', headers: headers,
       body: JSON.stringify({
         jsonrpc: "2.0", method: "item.get",
         params: {
           output: ["name", "lastvalue", "units"],
-          selectHosts: ["name"], // Mengetahui metrik ini milik perangkat mana
-          search: {
-            // Kita mencari metrik yang nama itemnya mengandung kata-kata kunci ini
-            name: ["CPU", "Temperature", "ICMP response time", "Memory"]
-          },
+          selectHosts: ["name"], 
+          search: { name: ["CPU", "Temperature", "ICMP response time", "Memory"] },
           searchByAny: true,
-          filter: { status: 0 }, // Hanya mengambil sensor/metrik yang aktif
-          limit: 50 // Membatasi data agar Vercel tidak timeout
+          filter: { status: 0 }, // Hanya sensor aktif
+          limit: 100 
         },
         id: 3
       })
     });
     const metricData = await metricRes.json();
+    if (metricData.error) throw new Error(metricData.error.data || metricData.error.message);
 
+    // Mengembalikan JSON gabungan ke Dashboard Frontend
     res.status(200).json({
       status: 'success',
       active_issues: triggerData.result || [],
       devices: hostData.result || [],
-      metrics: metricData.result || [] // Mengirim metrik ke Frontend
+      metrics: metricData.result || []
     });
 
   } catch (error) {
