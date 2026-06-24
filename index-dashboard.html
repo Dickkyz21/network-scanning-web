@@ -2,75 +2,66 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>IT Support Dashboard</title>
+    <title>IT Support Pro Dashboard</title>
     <style>
-        :root { --bg: #0a0a0a; --card: #141414; --text: #e0e0e0; --accent: #3498db; }
-        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin-bottom: 30px; }
-        .card { background: var(--card); padding: 20px; border-radius: 10px; border: 1px solid #333; }
-        .metric-title { font-size: 0.8rem; color: #888; text-transform: uppercase; }
-        .metric-val { font-size: 1.6rem; font-weight: bold; color: #00ffcc; margin: 10px 0; }
-        .cctv-list { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        .cctv-list th, .cctv-list td { padding: 12px; border-bottom: 1px solid #333; text-align: left; }
-        .status-up { color: #27ae60; font-weight: bold; }
-        .status-down { color: #c0392b; font-weight: bold; }
+        :root { --bg: #050505; --card: #111; --text: #d1d1d1; --accent: #00ffcc; }
+        body { font-family: 'Consolas', monospace; background: var(--bg); color: var(--text); padding: 20px; }
+        .dashboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .card { background: var(--card); padding: 20px; border: 1px solid #222; border-radius: 8px; }
+        .full-width { grid-column: span 3; }
+        .val { font-size: 1.5rem; color: var(--accent); font-weight: bold; }
+        .cctv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+        .status { padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; }
+        .up { background: #1a4731; color: #2ecc71; }
+        .down { background: #4a1f1f; color: #e74c3c; }
     </style>
 </head>
 <body>
 
-<h1>IT Support Dashboard</h1>
-<div id="lastUpdate">Data menunggu sinkronisasi...</div>
+<h1>IT Support Pro Dashboard</h1>
+<div class="dashboard">
+    <div class="card" id="mikrotik-stats"><h3>SYSTEM</h3><div id="sys-content">Loading...</div></div>
+    
+    <div class="card" id="isp-stats"><h3>ISP UPLINK</h3><div id="isp-content">Loading...</div></div>
+    
+    <div class="card"><h3>TOP TALKERS</h3><div id="talkers">Aktifitas terdeteksi...</div></div>
 
-<h2>📊 Monitoring Utama</h2>
-<div id="mainGrid" class="grid"></div>
-
-<h2>📷 Monitoring CCTV</h2>
-<table class="cctv-list">
-    <thead><tr><th>Nama Kamera</th><th>Status</th></tr></thead>
-    <tbody id="cctvBody"></tbody>
-</table>
+    <div class="card full-width">
+        <h3>MONITORING CCTV</h3>
+        <div class="cctv-grid" id="cctv-list"></div>
+    </div>
+</div>
 
 <script>
-    async function fetchZabbixData() {
+    async function updateDashboard() {
         try {
             const res = await fetch('/api/zabbix');
             const data = await res.json();
-            const grid = document.getElementById('mainGrid');
-            const cctvBody = document.getElementById('cctvBody');
-            grid.innerHTML = ''; cctvBody.innerHTML = '';
+            
+            // Render System (Mikrotik)
+            const sys = data.metrics.filter(m => m.name.includes("utilization") || m.name.includes("Temperature"));
+            document.getElementById('sys-content').innerHTML = sys.map(m => `
+                <div style="margin-bottom:10px">${m.name.split(':')[0]}: <span class="val">${parseFloat(m.lastvalue).toFixed(1)}${m.units}</span></div>
+            `).join('');
 
-            // 1. Render Metrik (Filter hanya Temperature, Memory, Traffic)
-            data.metrics.forEach(m => {
-                let val = parseFloat(m.lastvalue);
-                let unit = m.units || '';
-                if(m.name.includes("Bits")) { val = (val/1000000).toFixed(2); unit = "Mbps"; }
-                else if(unit === 'B') { val = (val/1048576).toFixed(0); unit = "MB"; }
+            // Render ISP
+            const isp = data.metrics.filter(m => m.name.includes("Bits"));
+            document.getElementById('isp-content').innerHTML = isp.map(m => `
+                <div style="margin-bottom:10px">${m.name.split(':')[1]}: <span class="val">${(m.lastvalue/1000000).toFixed(1)} Mbps</span></div>
+            `).join('');
 
-                grid.innerHTML += `
-                    <div class="card">
-                        <div class="metric-title">${m.hosts[0].name} - ${m.name.split(': ')[1] || m.name}</div>
-                        <div class="metric-val">${val} <span style="font-size:1rem">${unit}</span></div>
-                    </div>`;
-            });
-
-            // 2. Render List CCTV
-            data.devices.filter(d => d.name.toLowerCase().includes("cctv")).forEach(d => {
-                cctvBody.innerHTML += `
-                    <tr>
-                        <td>${d.name}</td>
-                        <td class="${d.available == "1" ? 'status-up' : 'status-down'}">
-                            ${d.available == "1" ? "● ONLINE" : "○ OFFLINE"}
-                        </td>
-                    </tr>`;
-            });
-
-            document.getElementById('lastUpdate').innerText = "Update Terakhir: " + new Date().toLocaleTimeString();
-        } catch (e) { console.error(e); }
+            // Render CCTV
+            document.getElementById('cctv-list').innerHTML = data.devices.filter(d => d.name.toLowerCase().includes("cctv")).map(d => `
+                <div style="padding:10px; border:1px solid #333">
+                    <div>${d.name.replace("CCTV", "")}</div>
+                    <div class="status ${d.available == 1 ? 'up' : 'down'}">${d.available == 1 ? 'ONLINE' : 'OFFLINE'}</div>
+                </div>
+            `).join('');
+            
+        } catch(e) { console.error(e); }
     }
-
-    // Refresh otomatis setiap 5 menit
-    setInterval(fetchZabbixData, 300000);
-    window.onload = fetchZabbixData;
+    setInterval(updateDashboard, 300000);
+    window.onload = updateDashboard;
 </script>
 </body>
 </html>
