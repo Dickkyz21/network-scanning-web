@@ -3,28 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DK Network & Bufferbloat Test</title>
+    <title>Network & Bufferbloat Test Pro</title>
     <style>
-        body { font-family: system-ui, -apple-system, sans-serif; background: #121212; color: #fff; padding: 2rem; max-width: 600px; margin: 0 auto; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: #121212; color: #fff; padding: 2rem; max-width: 700px; margin: 0 auto; line-height: 1.5; }
         .card { background: #1e1e1e; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-        h1 { font-size: 1.5rem; margin-top: 0; }
-        button { background: #0070f3; color: white; border: none; padding: 10px 20px; font-size: 1rem; border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold;}
+        h1 { font-size: 1.5rem; margin-top: 0; border-bottom: 1px solid #333; padding-bottom: 10px;}
+        button { background: #0070f3; color: white; border: none; padding: 12px 20px; font-size: 1rem; border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold; transition: background 0.3s;}
         button:disabled { background: #555; cursor: not-allowed; }
+        button:hover:not(:disabled) { background: #005bb5; }
+        
         .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
         .result-box { background: #2a2a2a; padding: 1rem; border-radius: 8px; text-align: center; }
         .label { font-size: 0.85rem; color: #aaa; text-transform: uppercase; letter-spacing: 1px; }
         .value { font-size: 1.5rem; font-weight: bold; margin-top: 0.5rem; color: #00ff00; }
         .value.warning { color: #ff9900; }
         .value.danger { color: #ff3333; }
-        #status { text-align: center; margin-top: 1rem; font-style: italic; color: #888; }
+        
+        #status { text-align: center; margin-top: 1rem; font-style: italic; color: #888; font-weight: bold;}
+        
+        .analysis-box { background: #1a2a3a; border-left: 4px solid #0070f3; padding: 1rem; margin-top: 2rem; border-radius: 4px; display: none;}
+        .analysis-box h3 { margin-top: 0; color: #66b3ff; font-size: 1.1rem;}
+        .analysis-text { font-size: 0.95rem; color: #ccc; }
     </style>
 </head>
 <body>
 
 <div class="card">
-    <h1>Analisa Jaringan & Bufferbloat</h1>
+    <h1>Analisa Jaringan & Bufferbloat Pro</h1>
     <button id="startBtn" onclick="runTest()">Mulai Pengujian</button>
-    <div id="status">Siap menguji.</div>
+    <div id="status">Siap menguji. Pastikan tidak ada orang lain yang sedang streaming/download.</div>
 
     <div class="result-grid">
         <div class="result-box">
@@ -36,98 +43,160 @@
             <div class="value" id="dlSpeed">- Mbps</div>
         </div>
         <div class="result-box">
-            <div class="label">Ping Under Load</div>
-            <div class="value" id="loadPing">- ms</div>
+            <div class="label">Ping Aktif (Download)</div>
+            <div class="value" id="dlPing">- ms</div>
         </div>
         <div class="result-box">
-            <div class="label">Bufferbloat</div>
-            <div class="value" id="bloat">- ms</div>
+            <div class="label">Ping Aktif (Upload)</div>
+            <div class="value" id="ulPing">- ms</div>
         </div>
+        <div class="result-box" style="grid-column: span 2;">
+            <div class="label">Upload Speed</div>
+            <div class="value" id="ulSpeed">- Mbps</div>
+        </div>
+    </div>
+
+    <div class="analysis-box" id="analysisBox">
+        <h3>💡 Analisis & Diagnosa Jaringan</h3>
+        <div class="analysis-text" id="analysisText"></div>
     </div>
 </div>
 
 <script>
     async function measurePing() {
         const start = performance.now();
-        // Menggunakan timestamp agar tidak di-cache oleh browser
         await fetch(`/api/ping?t=${Date.now()}`, { cache: 'no-store' });
         return performance.now() - start;
+    }
+
+    // Fungsi untuk membuat data tiruan untuk diupload
+    function createDummyPayload(sizeInMB) {
+        return new Blob([new ArrayBuffer(sizeInMB * 1024 * 1024)]);
     }
 
     async function runTest() {
         const btn = document.getElementById('startBtn');
         const status = document.getElementById('status');
+        const analysisBox = document.getElementById('analysisBox');
         btn.disabled = true;
+        analysisBox.style.display = 'none';
 
         // Reset UI
-        document.getElementById('idlePing').innerText = '- ms';
-        document.getElementById('dlSpeed').innerText = '- Mbps';
-        document.getElementById('loadPing').innerText = '- ms';
-        document.getElementById('bloat').innerText = '- ms';
-        document.getElementById('bloat').className = 'value';
+        ['idlePing', 'dlSpeed', 'dlPing', 'ulSpeed', 'ulPing'].forEach(id => {
+            document.getElementById(id).innerText = '-';
+            document.getElementById(id).className = 'value';
+        });
 
         try {
-            // 1. Uji Idle Ping (Latensi Kosong)
-            status.innerText = 'Mengukur latensi dasar...';
+            // 1. IDLE PING
+            status.innerText = '1/3: Mengukur latensi dasar...';
             let idlePings = [];
-            for(let i=0; i<5; i++) {
-                idlePings.push(await measurePing());
-            }
+            for(let i=0; i<5; i++) { idlePings.push(await measurePing()); }
             const avgIdle = idlePings.reduce((a,b)=>a+b,0) / 5;
             document.getElementById('idlePing').innerText = avgIdle.toFixed(1) + ' ms';
 
-            // 2. Uji Download & Ping Under Load secara bersamaan
-            status.innerText = 'Menguji beban jaringan (Bufferbloat)...';
-            let activePings = [];
+            // 2. DOWNLOAD TEST + PING
+            status.innerText = '2/3: Menguji beban Download...';
+            let dlPings = [];
             let isDownloading = true;
 
-            // Loop ping berjalan di background
-            const pingLoop = async () => {
-                while(isDownloading) {
-                    activePings.push(await measurePing());
-                    await new Promise(r => setTimeout(r, 150)); // Ping setiap 150ms
-                }
+            const pingLoopDl = async () => {
+                while(isDownloading) { dlPings.push(await measurePing()); await new Promise(r => setTimeout(r, 150)); }
             };
-            pingLoop();
+            pingLoopDl();
 
-            // Mulai Download 5MB
             const startDl = performance.now();
             const dlRes = await fetch(`/api/download?t=${Date.now()}`, { cache: 'no-store' });
-            const blob = await dlRes.blob();
+            const dlBlob = await dlRes.blob();
             const endDl = performance.now();
-            isDownloading = false; // Hentikan loop ping
+            isDownloading = false;
 
-            // Kalkulasi Kecepatan
-            const durationSec = (endDl - startDl) / 1000;
-            const megabits = (blob.size * 8) / 1000000;
-            const mbps = megabits / durationSec;
-            document.getElementById('dlSpeed').innerText = mbps.toFixed(2) + ' Mbps';
-
-            // Kalkulasi Ping Under Load & Bufferbloat
-            const avgLoad = activePings.reduce((a,b)=>a+b,0) / Math.max(activePings.length, 1);
-            document.getElementById('loadPing').innerText = avgLoad.toFixed(1) + ' ms';
-
-            const bloatValue = avgLoad - avgIdle;
-            const bloatEl = document.getElementById('bloat');
+            const dlDuration = (endDl - startDl) / 1000;
+            const dlMbps = ((dlBlob.size * 8) / 1000000) / dlDuration;
+            document.getElementById('dlSpeed').innerText = dlMbps.toFixed(2) + ' Mbps';
             
-            if (bloatValue <= 10) {
-                bloatEl.innerText = '+' + Math.max(0, bloatValue).toFixed(1) + ' ms (Grade A)';
-            } else if (bloatValue <= 40) {
-                bloatEl.innerText = '+' + bloatValue.toFixed(1) + ' ms (Grade B)';
-                bloatEl.classList.add('warning');
-            } else {
-                bloatEl.innerText = '+' + bloatValue.toFixed(1) + ' ms (Grade C)';
-                bloatEl.classList.add('danger');
-            }
+            const avgDlPing = dlPings.reduce((a,b)=>a+b,0) / Math.max(dlPings.length, 1);
+            const dlBloat = avgDlPing - avgIdle;
+            updatePingUI('dlPing', avgDlPing, dlBloat);
 
+            // 3. UPLOAD TEST + PING
+            status.innerText = '3/3: Menguji beban Upload...';
+            let ulPings = [];
+            let isUploading = true;
+
+            const pingLoopUl = async () => {
+                while(isUploading) { ulPings.push(await measurePing()); await new Promise(r => setTimeout(r, 150)); }
+            };
+            pingLoopUl();
+
+            // Membuat 2MB data untuk diupload (Vercel free tier aman di bawah 4.5MB)
+            const payload = createDummyPayload(2); 
+            const startUl = performance.now();
+            await fetch('/api/upload', { method: 'POST', body: payload });
+            const endUl = performance.now();
+            isUploading = false;
+
+            const ulDuration = (endUl - startUl) / 1000;
+            const ulMbps = ((payload.size * 8) / 1000000) / ulDuration;
+            document.getElementById('ulSpeed').innerText = ulMbps.toFixed(2) + ' Mbps';
+
+            const avgUlPing = ulPings.reduce((a,b)=>a+b,0) / Math.max(ulPings.length, 1);
+            const ulBloat = avgUlPing - avgIdle;
+            updatePingUI('ulPing', avgUlPing, ulBloat);
+
+            // 4. GENERATE ANALYSIS
+            generateAnalysis(avgIdle, dlBloat, ulBloat, dlMbps, ulMbps);
             status.innerText = 'Pengujian Selesai!';
+
         } catch (error) {
-            status.innerText = 'Terjadi kesalahan jaringan.';
+            status.innerText = 'Terjadi kesalahan jaringan/server.';
             console.error(error);
         } finally {
             btn.disabled = false;
             btn.innerText = 'Uji Kembali';
         }
+    }
+
+    function updatePingUI(elementId, avgPing, bloatValue) {
+        const el = document.getElementById(elementId);
+        el.innerText = avgPing.toFixed(1) + ' ms (+' + Math.max(0, bloatValue).toFixed(1) + ')';
+        if (bloatValue > 40) el.classList.add('danger');
+        else if (bloatValue > 15) el.classList.add('warning');
+    }
+
+    function generateAnalysis(idle, dlBloat, ulBloat, dlSpd, ulSpd) {
+        const analysisBox = document.getElementById('analysisBox');
+        const textEl = document.getElementById('analysisText');
+        analysisBox.style.display = 'block';
+
+        let analysis = "<ul>";
+
+        // Analisis Idle Ping
+        if(idle > 50) {
+            analysis += "<li>⚠️ <strong>Idle Ping Tinggi:</strong> Latensi dasar Anda sudah tinggi. Ini indikasi kuat bahwa jaringan Anda saat ini <b>sedang sibuk digunakan perangkat lain</b> (ada yang sedang streaming/download) atau rute ISP ke server penguji bermasalah.</li>";
+        }
+
+        // Analisis Bufferbloat Download
+        if(dlBloat > 40) {
+            analysis += "<li>🔴 <strong>Bufferbloat Download Buruk:</strong> Saat Anda mendownload file besar, koneksi langsung 'mampet' (Ping naik " + dlBloat.toFixed(0) + "ms). <b>Penyebab:</b> Router Anda tidak memiliki fitur Smart Queue Management (SQM). Jika ada keluarga yang menonton Netflix/YouTube, main game pasti akan ngelag.</li>";
+        } else {
+            analysis += "<li>🟢 <strong>Bufferbloat Download Aman:</strong> Router atau ISP Anda mengelola antrean download dengan sangat baik.</li>";
+        }
+
+        // Analisis Bufferbloat Upload
+        if(ulBloat > 40) {
+            analysis += "<li>🔴 <strong>Bufferbloat Upload Buruk:</strong> Ini sangat umum! Ping Anda naik " + ulBloat.toFixed(0) + "ms saat upload. <b>Penyebab:</b> Kapasitas Upload Anda kecil (" + ulSpd.toFixed(1) + " Mbps) dan langsung habis saat ada perangkat yang melakukan backup foto/video ke Cloud, menyebabkan seluruh jaringan ngelag.</li>";
+        }
+
+        // Kesimpulan Umum
+        if(dlBloat <= 15 && ulBloat <= 15) {
+            analysis += "<li>🏆 <strong>Kesimpulan:</strong> Jaringan Anda memiliki skor <b>Grade A</b>. Sangat stabil untuk Competitive Gaming dan Video Call meskipun jaringan sedang dipakai berat.</li>";
+        } else {
+            analysis += "<li>💡 <strong>Solusi:</strong> Untuk mengatasi ini, Anda perlu mengaktifkan fitur <b>QoS (Quality of Service)</b> atau Bandwidth Management di setelan Router WiFi Anda, agar satu perangkat tidak bisa memonopoli seluruh kecepatan.</li>";
+        }
+
+        analysis += "</ul>";
+        textEl.innerHTML = analysis;
     }
 </script>
 
