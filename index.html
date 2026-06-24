@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network & Bufferbloat Test</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; background: #121212; color: #fff; padding: 2rem; max-width: 600px; margin: 0 auto; }
+        .card { background: #1e1e1e; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        h1 { font-size: 1.5rem; margin-top: 0; }
+        button { background: #0070f3; color: white; border: none; padding: 10px 20px; font-size: 1rem; border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold;}
+        button:disabled { background: #555; cursor: not-allowed; }
+        .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+        .result-box { background: #2a2a2a; padding: 1rem; border-radius: 8px; text-align: center; }
+        .label { font-size: 0.85rem; color: #aaa; text-transform: uppercase; letter-spacing: 1px; }
+        .value { font-size: 1.5rem; font-weight: bold; margin-top: 0.5rem; color: #00ff00; }
+        .value.warning { color: #ff9900; }
+        .value.danger { color: #ff3333; }
+        #status { text-align: center; margin-top: 1rem; font-style: italic; color: #888; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Analisa Jaringan & Bufferbloat</h1>
+    <button id="startBtn" onclick="runTest()">Mulai Pengujian</button>
+    <div id="status">Siap menguji.</div>
+
+    <div class="result-grid">
+        <div class="result-box">
+            <div class="label">Idle Ping</div>
+            <div class="value" id="idlePing">- ms</div>
+        </div>
+        <div class="result-box">
+            <div class="label">Download Speed</div>
+            <div class="value" id="dlSpeed">- Mbps</div>
+        </div>
+        <div class="result-box">
+            <div class="label">Ping Under Load</div>
+            <div class="value" id="loadPing">- ms</div>
+        </div>
+        <div class="result-box">
+            <div class="label">Bufferbloat</div>
+            <div class="value" id="bloat">- ms</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function measurePing() {
+        const start = performance.now();
+        // Menggunakan timestamp agar tidak di-cache oleh browser
+        await fetch(`/api/ping?t=${Date.now()}`, { cache: 'no-store' });
+        return performance.now() - start;
+    }
+
+    async function runTest() {
+        const btn = document.getElementById('startBtn');
+        const status = document.getElementById('status');
+        btn.disabled = true;
+
+        // Reset UI
+        document.getElementById('idlePing').innerText = '- ms';
+        document.getElementById('dlSpeed').innerText = '- Mbps';
+        document.getElementById('loadPing').innerText = '- ms';
+        document.getElementById('bloat').innerText = '- ms';
+        document.getElementById('bloat').className = 'value';
+
+        try {
+            // 1. Uji Idle Ping (Latensi Kosong)
+            status.innerText = 'Mengukur latensi dasar...';
+            let idlePings = [];
+            for(let i=0; i<5; i++) {
+                idlePings.push(await measurePing());
+            }
+            const avgIdle = idlePings.reduce((a,b)=>a+b,0) / 5;
+            document.getElementById('idlePing').innerText = avgIdle.toFixed(1) + ' ms';
+
+            // 2. Uji Download & Ping Under Load secara bersamaan
+            status.innerText = 'Menguji beban jaringan (Bufferbloat)...';
+            let activePings = [];
+            let isDownloading = true;
+
+            // Loop ping berjalan di background
+            const pingLoop = async () => {
+                while(isDownloading) {
+                    activePings.push(await measurePing());
+                    await new Promise(r => setTimeout(r, 150)); // Ping setiap 150ms
+                }
+            };
+            pingLoop();
+
+            // Mulai Download 5MB
+            const startDl = performance.now();
+            const dlRes = await fetch(`/api/download?t=${Date.now()}`, { cache: 'no-store' });
+            const blob = await dlRes.blob();
+            const endDl = performance.now();
+            isDownloading = false; // Hentikan loop ping
+
+            // Kalkulasi Kecepatan
+            const durationSec = (endDl - startDl) / 1000;
+            const megabits = (blob.size * 8) / 1000000;
+            const mbps = megabits / durationSec;
+            document.getElementById('dlSpeed').innerText = mbps.toFixed(2) + ' Mbps';
+
+            // Kalkulasi Ping Under Load & Bufferbloat
+            const avgLoad = activePings.reduce((a,b)=>a+b,0) / Math.max(activePings.length, 1);
+            document.getElementById('loadPing').innerText = avgLoad.toFixed(1) + ' ms';
+
+            const bloatValue = avgLoad - avgIdle;
+            const bloatEl = document.getElementById('bloat');
+            
+            if (bloatValue <= 10) {
+                bloatEl.innerText = '+' + Math.max(0, bloatValue).toFixed(1) + ' ms (Grade A)';
+            } else if (bloatValue <= 40) {
+                bloatEl.innerText = '+' + bloatValue.toFixed(1) + ' ms (Grade B)';
+                bloatEl.classList.add('warning');
+            } else {
+                bloatEl.innerText = '+' + bloatValue.toFixed(1) + ' ms (Grade C)';
+                bloatEl.classList.add('danger');
+            }
+
+            status.innerText = 'Pengujian Selesai!';
+        } catch (error) {
+            status.innerText = 'Terjadi kesalahan jaringan.';
+            console.error(error);
+        } finally {
+            btn.disabled = false;
+            btn.innerText = 'Uji Kembali';
+        }
+    }
+</script>
+
+</body>
+</html>
