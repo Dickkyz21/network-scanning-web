@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Network & Zabbix Command Center</title>
     <style>
-        body { font-family: system-ui, -apple-system, sans-serif; background: #0a0a0a; color: #e0e0e0; padding: 2rem; max-width: 900px; margin: 0 auto; line-height: 1.5; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: #0a0a0a; color: #e0e0e0; padding: 2rem; max-width: 800px; margin: 0 auto; line-height: 1.5; }
         .card { background: #1a1a1a; padding: 2rem; border-radius: 12px; border: 1px solid #333; box-shadow: 0 8px 16px rgba(0,0,0,0.5); margin-bottom: 2rem;}
         h1, h2 { font-size: 1.5rem; margin-top: 0; border-bottom: 1px solid #333; padding-bottom: 10px; color: #fff;}
         
@@ -32,14 +32,7 @@
         /* Zabbix Panel Styles */
         .zabbix-panel { display: none; background: #111; padding: 1rem; border-radius: 8px; border: 1px solid #444; }
         .problem-list { color: #ffcccc; font-size: 0.9rem; padding-left: 1.5rem; margin-bottom: 1.5rem;}
-        .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 2rem;}
-        .metric-card { background: #222; padding: 1rem; border-radius: 8px; border: 1px solid #444; }
-        .metric-host-title { margin: 0 0 10px 0; color: #fff; border-bottom: 2px solid #555; padding-bottom: 5px; font-size: 1.1rem;}
-        .metric-row { display: flex; justify-content: space-between; border-bottom: 1px solid #333; padding: 6px 0; font-size: 0.9rem;}
-        .metric-name { color: #aaa; }
-        .metric-value { color: #00ffcc; font-weight: bold; }
-        
-        .device-summary { background: #222; padding: 1rem; border-radius: 6px; font-size: 0.95rem; border: 1px solid #444;}
+        .device-summary { background: #222; padding: 1rem; border-radius: 6px; font-size: 0.95rem; }
         .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; margin-left: 10px; }
         .bg-green { background: #27ae60; color: #fff; }
         .bg-red { background: #c0392b; color: #fff; }
@@ -81,19 +74,13 @@
 </div>
 
 <div class="card">
-    <h2>📡 Live Zabbix Command Center</h2>
-    <button id="zabbixBtn" class="btn-zabbix" onclick="fetchZabbixData()">Tarik Data dari Server Zabbix</button>
-    <div id="zabbixStatus" class="status-text">Klik tombol di atas untuk sinkronisasi.</div>
+    <h2>📡 Live Zabbix Monitoring</h2>
+    <button id="zabbixBtn" class="btn-zabbix" onclick="fetchZabbixData()">Tarik Data dari Zabbix (MikroTik & CCTV)</button>
+    <div id="zabbixStatus" class="status-text">Klik tombol di atas untuk sinkronisasi dengan Server NAS.</div>
     
     <div id="zabbixPanel" class="zabbix-panel">
         <h3 style="color: #ff4d4d; margin-top: 0;">🔴 Alert & Active Problems</h3>
         <ul id="problemList" class="problem-list"></ul>
-
-        <h3 style="color: #f1c40f;">⚖️ ISP Comparison (Real-time)</h3>
-        <div id="ispComparison" class="metric-grid"></div>
-
-        <h3 style="color: #3498db;">📊 Live Performance Metrics</h3>
-        <div id="metricSummary" class="metric-grid"></div>
 
         <h3 style="color: #2ecc71;">🟢 Ringkasan Perangkat (Hosts)</h3>
         <div id="deviceSummary" class="device-summary"></div>
@@ -180,44 +167,61 @@
     }
 
     // --- FUNGSI ZABBIX API ---
-    // FUNGSI ZABBIX API
     async function fetchZabbixData() {
         const btn = document.getElementById('zabbixBtn');
+        const status = document.getElementById('zabbixStatus');
         const panel = document.getElementById('zabbixPanel');
+        const problemList = document.getElementById('problemList');
+        const deviceSummary = document.getElementById('deviceSummary');
+
         btn.disabled = true;
+        status.innerText = "Menghubungi Zabbix API...";
+        panel.style.display = 'none';
+
         try {
             const res = await fetch('/api/zabbix');
             const data = await res.json();
-            
-            // 1. Render Masalah
-            document.getElementById('problemList').innerHTML = data.active_issues.length === 0 ? "<li>✅ Sistem Normal</li>" : data.active_issues.map(i => `<li>⚠️ ${i.description}</li>`).join('');
 
-            // 2. Render Metrik (Pemisahan MikroTik vs ISP)
-            const metricBox = document.getElementById('metricSummary');
-            const ispComparison = document.getElementById('ispComparison');
-            metricBox.innerHTML = ''; ispComparison.innerHTML = '';
+            if (data.error) throw new Error(data.details || data.error);
 
-            const mItems = data.metrics.filter(m => m.hosts[0].name.includes("MikroTik"));
-            const ispItems = data.metrics.filter(m => m.name.includes("Bits"));
-
-            // Tampilkan MikroTik
-            let mHtml = `<div class="metric-card"><h4 class="metric-host-title">Performa MikroTik</h4>`;
-            mItems.forEach(i => mHtml += `<div class="metric-row"><span class="metric-name">${i.name}</span><span class="metric-value">${parseFloat(i.lastvalue).toFixed(1)} ${i.units}</span></div>`);
-            metricBox.innerHTML = mHtml + `</div>`;
-
-            // Tampilkan ISP
-            const ispGroups = { "INDIBIZ": ispItems.filter(i => i.name.includes("ether1")), "DATA BUANA": ispItems.filter(i => i.name.includes("ether2")) };
-            for (const [name, items] of Object.entries(ispGroups)) {
-                let html = `<div class="metric-card"><h4 class="metric-host-title">${name}</h4>`;
-                items.forEach(i => html += `<div class="metric-row"><span class="metric-name">${i.name.split(': ')[1]}</span><span class="metric-value">${(i.lastvalue/1000000).toFixed(2)} Mbps</span></div>`);
-                ispComparison.innerHTML += html + `</div>`;
+            // Render Masalah (Triggers)
+            problemList.innerHTML = '';
+            if (data.active_issues.length === 0) {
+                problemList.innerHTML = "<li style='color: #2ecc71;'>✅ Semua sistem normal. Tidak ada peringatan dari MikroTik.</li>";
+            } else {
+                data.active_issues.forEach(issue => {
+                    problemList.innerHTML += `<li>⚠️ ${issue.description}</li>`;
+                });
             }
 
-            // 3. Render Ringkasan Device
-            const cctv = data.devices.filter(d => d.name.toLowerCase().includes("cctv"));
-            document.getElementById('deviceSummary').innerHTML = `<b>CCTV:</b> ${cctv.filter(d=>d.available=="1").length}/${cctv.length} Online`;
+            // Render Status Perangkat (Hosts)
+            let online = 0, offline = 0;
+            data.devices.forEach(device => {
+                if (device.available === "1") online++; // SNMP/Agent is green
+                else if (device.available === "2") offline++; // Red (Unavailable)
+                else {
+                    // Cek error manual (jika status Unknown/0 tapi tidak bisa di-ping)
+                    if(device.error && device.error.length > 0) offline++;
+                    else online++; // Asumsi normal jika ICMP check tidak menandai error
+                }
+            });
+
+            deviceSummary.innerHTML = `
+                <div style="margin-bottom: 8px;">Total Perangkat Dimonitor: <b>${data.devices.length} Perangkat</b></div>
+                <div>Status Jaringan LAN/CCTV: 
+                    <span class="badge bg-green">${online} Online</span> 
+                    ${offline > 0 ? `<span class="badge bg-red">${offline} Offline</span>` : ''}
+                </div>
+            `;
+
             panel.style.display = 'block';
-        } catch (e) { alert("Error: " + e.message); } finally { btn.disabled = false; }
+            status.innerText = "Data terakhir diperbarui: " + new Date().toLocaleTimeString();
+        } catch (error) {
+            status.innerText = "Gagal memuat data.";
+            alert("Terjadi kesalahan Zabbix: " + error.message);
+        } finally {
+            btn.disabled = false;
+        }
     }
 </script>
 
