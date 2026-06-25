@@ -2,66 +2,308 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>IT Support Pro Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network & Zabbix Command Center</title>
     <style>
-        :root { --bg: #050505; --card: #111; --text: #d1d1d1; --accent: #00ffcc; }
-        body { font-family: 'Consolas', monospace; background: var(--bg); color: var(--text); padding: 20px; }
-        .dashboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-        .card { background: var(--card); padding: 20px; border: 1px solid #222; border-radius: 8px; }
-        .full-width { grid-column: span 3; }
-        .val { font-size: 1.5rem; color: var(--accent); font-weight: bold; }
-        .cctv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-        .status { padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; }
-        .up { background: #1a4731; color: #2ecc71; }
-        .down { background: #4a1f1f; color: #e74c3c; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: #0a0a0a; color: #e0e0e0; padding: 2rem; max-width: 900px; margin: 0 auto; line-height: 1.5; }
+        .card { background: #1a1a1a; padding: 2rem; border-radius: 12px; border: 1px solid #333; box-shadow: 0 8px 16px rgba(0,0,0,0.5); margin-bottom: 2rem;}
+        h1, h2 { font-size: 1.5rem; margin-top: 0; border-bottom: 1px solid #333; padding-bottom: 10px; color: #fff;}
+        
+        button { border: none; padding: 12px 20px; font-size: 1rem; border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold; transition: background 0.3s; margin-bottom: 1rem;}
+        button:disabled { cursor: not-allowed; opacity: 0.7; }
+        
+        .btn-primary { background: #005bb5; color: white; }
+        .btn-primary:hover:not(:disabled) { background: #0070f3; }
+
+        /* Sistem Tab/Menu */
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #333; padding-bottom: 10px; }
+        .tab-btn { background: #252525; color: #aaa; width: auto; margin-bottom: 0; border-radius: 8px 8px 0 0; padding: 10px 20px; }
+        .tab-btn.active { background: #3498db; color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem; }
+        @media (max-width: 600px) { .result-grid { grid-template-columns: 1fr 1fr; } }
+        
+        .result-box { background: #252525; padding: 1rem; border-radius: 8px; border: 1px solid #333; text-align: center; }
+        .label { font-size: 0.75rem; color: #aaa; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; display: block;}
+        .value { font-size: 1.4rem; font-weight: bold; color: #00ff00; }
+        .value.warning { color: #ffaa00; }
+        .value.danger { color: #ff3333; }
+        
+        .status-text { text-align: center; font-style: italic; color: #888; font-size: 0.9rem; margin-bottom: 1rem;}
+        
+        /* Diagnosis Box */
+        .diagnosis-box { background: #1e272e; border-left: 4px solid #3498db; padding: 1.5rem; border-radius: 8px; margin-top: 2rem; display: none; }
+        .diagnosis-box h3 { margin-top: 0; color: #3498db; font-size: 1.2rem; border-bottom: none; }
+        .diagnosis-box ul { margin: 0; padding-left: 1.5rem; color: #d2dae2; }
+        .diagnosis-box li { margin-bottom: 10px; }
+
+        /* Zabbix Panel Styles */
+        .zabbix-panel { background: transparent; }
+        .problem-list { color: #ffcccc; font-size: 0.9rem; padding-left: 1.5rem; margin-bottom: 1.5rem;}
+        .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 2rem;}
+        .metric-card { background: #222; padding: 1rem; border-radius: 8px; border: 1px solid #444; }
+        .metric-host-title { margin: 0 0 10px 0; color: #fff; border-bottom: 2px solid #555; padding-bottom: 5px; font-size: 1.1rem;}
+        .metric-row { display: flex; justify-content: space-between; border-bottom: 1px solid #333; padding: 6px 0; font-size: 0.9rem;}
+        .metric-name { color: #aaa; }
+        .metric-value { color: #00ffcc; font-weight: bold; }
+        
+        .device-summary { background: #222; padding: 1rem; border-radius: 6px; font-size: 0.95rem; border: 1px solid #444;}
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; margin-left: 10px; }
+        .bg-green { background: #27ae60; color: #fff; }
+        .bg-red { background: #c0392b; color: #fff; }
+        
+        .sync-indicator { font-size: 0.8rem; color: #f1c40f; float: right; font-weight: normal; font-style: italic;}
     </style>
 </head>
 <body>
 
-<h1>IT Support Pro Dashboard</h1>
-<div class="dashboard">
-    <div class="card" id="mikrotik-stats"><h3>SYSTEM</h3><div id="sys-content">Loading...</div></div>
-    
-    <div class="card" id="isp-stats"><h3>ISP UPLINK</h3><div id="isp-content">Loading...</div></div>
-    
-    <div class="card"><h3>TOP TALKERS</h3><div id="talkers">Aktifitas terdeteksi...</div></div>
+<div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('zabbixTab', this)">📡 Monitoring Zabbix</button>
+    <button class="tab-btn" onclick="switchTab('networkTab', this)">⚡ Uji Jaringan</button>
+</div>
 
-    <div class="card full-width">
-        <h3>MONITORING CCTV</h3>
-        <div class="cctv-grid" id="cctv-list"></div>
+<div id="zabbixTab" class="tab-content active card">
+    <h2>📡 Live Zabbix Command Center <span id="syncStatus" class="sync-indicator">Menyinkronkan data...</span></h2>
+    
+    <div id="zabbixPanel" class="zabbix-panel">
+        <h3 style="color: #ff4d4d; margin-top: 0;">🔴 Alert & Active Problems</h3>
+        <ul id="problemList" class="problem-list"><li>Memuat data...</li></ul>
+
+        <h3 style="color: #3498db;">📊 Live Performance Metrics</h3>
+        <div id="metricSummary" class="metric-grid">Sedang menarik metrik...</div>
+
+        <h3 style="color: #2ecc71;">🟢 Ringkasan Perangkat (Hosts)</h3>
+        <div id="deviceSummary" class="device-summary">Memuat status perangkat...</div>
     </div>
 </div>
 
+<div id="networkTab" class="tab-content card">
+    <h2>⚡ Uji Kinerja Jaringan (Bufferbloat)</h2>
+    <button id="startBtn" class="btn-primary" onclick="runTest()">Jalankan Uji Jaringan</button>
+    <div id="testStatus" class="status-text">Sistem siap. Uji ini akan membebani jaringan.</div>
+
+    <div class="result-grid">
+        <div class="result-box"><span class="label">Idle Ping</span><div class="value" id="idlePing">-</div></div>
+        <div class="result-box"><span class="label">Jitter</span><div class="value" id="jitter">-</div></div>
+        <div class="result-box"><span class="label">Download</span><div class="value" id="dlSpeed">-</div></div>
+        <div class="result-box"><span class="label">DL Bloat</span><div class="value" id="dlBloat">-</div></div>
+        <div class="result-box"><span class="label">Upload</span><div class="value" id="ulSpeed">-</div></div>
+        <div class="result-box"><span class="label">UL Bloat</span><div class="value" id="ulBloat">-</div></div>
+    </div>
+
+    <div id="diagnosisBox" class="diagnosis-box"></div>
+</div>
+
 <script>
-    async function updateDashboard() {
+    // --- FUNGSI MENU TABS ---
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    // --- FUNGSI ZABBIX API (AUTO RELOAD) ---
+    async function fetchZabbixData() {
+        const syncStatus = document.getElementById('syncStatus');
+        const problemList = document.getElementById('problemList');
+        const metricBox = document.getElementById('metricSummary');
+        const deviceSummary = document.getElementById('deviceSummary');
+
+        syncStatus.innerText = "Menyinkronkan data...";
+        syncStatus.style.color = "#f1c40f";
+
         try {
             const res = await fetch('/api/zabbix');
             const data = await res.json();
-            
-            // Render System (Mikrotik)
-            const sys = data.metrics.filter(m => m.name.includes("utilization") || m.name.includes("Temperature"));
-            document.getElementById('sys-content').innerHTML = sys.map(m => `
-                <div style="margin-bottom:10px">${m.name.split(':')[0]}: <span class="val">${parseFloat(m.lastvalue).toFixed(1)}${m.units}</span></div>
-            `).join('');
+            if (data.error) throw new Error(data.details || data.error);
 
-            // Render ISP
-            const isp = data.metrics.filter(m => m.name.includes("Bits"));
-            document.getElementById('isp-content').innerHTML = isp.map(m => `
-                <div style="margin-bottom:10px">${m.name.split(':')[1]}: <span class="val">${(m.lastvalue/1000000).toFixed(1)} Mbps</span></div>
-            `).join('');
+            // 1. Render Triggers
+            problemList.innerHTML = data.active_issues.length === 0 
+                ? "<li style='color: #2ecc71;'>✅ Semua sistem terpantau normal.</li>" 
+                : data.active_issues.map(issue => `<li>⚠️ ${issue.description}</li>`).join('');
 
-            // Render CCTV
-            document.getElementById('cctv-list').innerHTML = data.devices.filter(d => d.name.toLowerCase().includes("cctv")).map(d => `
-                <div style="padding:10px; border:1px solid #333">
-                    <div>${d.name.replace("CCTV", "")}</div>
-                    <div class="status ${d.available == 1 ? 'up' : 'down'}">${d.available == 1 ? 'ONLINE' : 'OFFLINE'}</div>
-                </div>
-            `).join('');
-            
-        } catch(e) { console.error(e); }
+            // 2. Render Metrics
+            let groupedMetrics = {};
+            if(data.metrics) {
+                data.metrics.forEach(item => {
+                    if(!item.hosts || item.hosts.length === 0) return;
+                    const hostName = item.hosts[0].name;
+                    if (!groupedMetrics[hostName]) groupedMetrics[hostName] = [];
+                    groupedMetrics[hostName].push(item);
+                });
+
+                let metricsFullHtml = '';
+                for (const [host, items] of Object.entries(groupedMetrics)) {
+                    let metricsHtml = items.map(item => {
+                        let val = parseFloat(item.lastvalue);
+                        let unit = item.units || '';
+                        
+                        if (unit === 's') { val = (val * 1000).toFixed(1); unit = 'ms'; }
+                        else if (unit === '%' || unit === 'C' || unit === '°C' || unit === 'V') { val = val.toFixed(1); }
+                        else if (val > 1000) { val = Math.round(val); }
+                        else { val = val.toFixed(2); }
+
+                        return `<div class="metric-row">
+                                    <span class="metric-name">${item.name}</span>
+                                    <span class="metric-value">${val} ${unit}</span>
+                                </div>`;
+                    }).join('');
+
+                    metricsFullHtml += `
+                        <div class="metric-card">
+                            <h4 class="metric-host-title">${host}</h4>
+                            ${metricsHtml}
+                        </div>`;
+                }
+                metricBox.innerHTML = metricsFullHtml || "<p style='color:#888;'>Tidak ada data metrik sensor.</p>";
+            }
+
+            // 3. Render Status Perangkat
+            let online = 0, offline = 0;
+            data.devices.forEach(device => {
+                if (device.available === "1") online++; 
+                else if (device.available === "2" || (device.error && device.error.length > 0)) offline++; 
+                else online++; 
+            });
+
+            deviceSummary.innerHTML = `
+                <div style="margin-bottom: 8px;">Total Perangkat Dimonitor: <b>${data.devices.length} Perangkat</b></div>
+                <div>Status Jaringan LAN/CCTV: 
+                    <span class="badge bg-green">${online} Online</span> 
+                    ${offline > 0 ? `<span class="badge bg-red">${offline} Offline</span>` : ''}
+                </div>`;
+
+            syncStatus.innerText = "Terakhir update: " + new Date().toLocaleTimeString();
+            syncStatus.style.color = "#2ecc71";
+        } catch (error) {
+            syncStatus.innerText = "Koneksi terputus";
+            syncStatus.style.color = "#e74c3c";
+        }
     }
-    setInterval(updateDashboard, 300000);
-    window.onload = updateDashboard;
+
+    // Inisialisasi Zabbix Auto-Refresh (Jalan pertama kali, lalu setiap 60 detik)
+    window.addEventListener('load', () => {
+        fetchZabbixData();
+        setInterval(fetchZabbixData, 60000); // 60.000 ms = 1 Menit
+    });
+
+
+    // --- FUNGSI UJI JARINGAN (BUFFERBLOAT) ---
+    async function measurePing() {
+        const start = performance.now();
+        await fetch(`/api/ping?t=${Date.now()}`, { cache: 'no-store', mode: 'no-cors' });
+        return performance.now() - start;
+    }
+
+    function calculateJitter(pings) {
+        if (pings.length < 2) return 0;
+        let sum = 0;
+        for (let i = 1; i < pings.length; i++) sum += Math.abs(pings[i] - pings[i-1]);
+        return sum / (pings.length - 1);
+    }
+
+    async function runTest() {
+        const btn = document.getElementById('startBtn');
+        const status = document.getElementById('testStatus');
+        const diagBox = document.getElementById('diagnosisBox');
+        
+        btn.disabled = true;
+        diagBox.style.display = 'none';
+
+        ['idlePing', 'jitter', 'dlSpeed', 'dlBloat', 'ulSpeed', 'ulBloat'].forEach(id => {
+            document.getElementById(id).innerText = '-';
+            document.getElementById(id).className = 'value';
+        });
+
+        try {
+            status.innerText = '[1/3] Mengukur Latensi & Jitter...';
+            let pings = [];
+            for(let i=0; i<8; i++) { pings.push(await measurePing()); await new Promise(r => setTimeout(r, 50)); }
+            const avgIdle = pings.reduce((a,b)=>a+b,0)/pings.length;
+            const jitter = calculateJitter(pings);
+            
+            document.getElementById('idlePing').innerText = avgIdle.toFixed(0) + ' ms';
+            document.getElementById('jitter').innerText = jitter.toFixed(1) + ' ms';
+
+            status.innerText = '[2/3] Menguji Bandwidth Download...';
+            let dlPings = []; let isDl = true;
+            const dlLoop = async () => { while(isDl) { dlPings.push(await measurePing()); await new Promise(r=>setTimeout(r, 100)); } };
+            dlLoop();
+
+            const startDl = performance.now();
+            const dlRes = await fetch(`/api/download?t=${Date.now()}`, { cache: 'no-store' });
+            const dlBlob = await dlRes.blob();
+            const dlTime = (performance.now() - startDl) / 1000;
+            isDl = false;
+
+            document.getElementById('dlSpeed').innerText = (((dlBlob.size * 8)/1000000)/dlTime).toFixed(1) + ' Mbps';
+            const dlBloat = (dlPings.reduce((a,b)=>a+b,0)/dlPings.length) - avgIdle;
+            updateUI('dlBloat', '+' + Math.max(0, dlBloat).toFixed(0) + ' ms', dlBloat);
+
+            status.innerText = '[3/3] Menguji Bandwidth Upload...';
+            let ulPings = []; let isUl = true;
+            const ulLoop = async () => { while(isUl) { ulPings.push(await measurePing()); await new Promise(r=>setTimeout(r, 100)); } };
+            ulLoop();
+
+            const payload = new Blob([new ArrayBuffer(2 * 1024 * 1024)]); 
+            const startUl = performance.now();
+            await fetch('/api/upload', { method: 'POST', body: payload });
+            const ulTime = (performance.now() - startUl) / 1000;
+            isUl = false;
+
+            document.getElementById('ulSpeed').innerText = (((payload.size * 8)/1000000)/ulTime).toFixed(1) + ' Mbps';
+            const ulBloat = (ulPings.reduce((a,b)=>a+b,0)/ulPings.length) - avgIdle;
+            updateUI('ulBloat', '+' + Math.max(0, ulBloat).toFixed(0) + ' ms', ulBloat);
+
+            status.innerText = '✅ Uji selesai.';
+            
+            // Generate Diagnosis
+            generateDiagnosis(jitter, dlBloat, ulBloat);
+
+        } catch (e) {
+            status.innerText = '❌ Error: Gagal menguji jaringan.';
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function updateUI(id, text, bloat) {
+        const el = document.getElementById(id);
+        el.innerText = text;
+        if(bloat > 50) el.classList.add('danger'); else if(bloat > 20) el.classList.add('warning');
+    }
+
+    function generateDiagnosis(jitter, dlBloat, ulBloat) {
+        const diagBox = document.getElementById('diagnosisBox');
+        let diagHTML = "<h3>📊 Hasil Analisis & Indikasi Masalah</h3><ul>";
+
+        // Analisis Jitter
+        if (jitter > 30) {
+            diagHTML += "<li>🔴 <b>Jitter Tinggi:</b> Fluktuasi koneksi sangat buruk. Panggilan suara/video (Zoom/WA) dan game online berpotensi lag atau terputus.</li>";
+        } else if (jitter > 10) {
+            diagHTML += "<li>🟡 <b>Jitter Sedang:</b> Koneksi kurang stabil. Pengguna mungkin merasakan sedikit delay sesekali.</li>";
+        } else {
+            diagHTML += "<li>🟢 <b>Jitter Aman:</b> Stabilitas koneksi sangat baik dan responsif.</li>";
+        }
+
+        // Analisis Bufferbloat
+        const maxBloat = Math.max(dlBloat, ulBloat);
+        if (maxBloat > 50) {
+            diagHTML += "<li>🔴 <b>Bufferbloat Buruk (Antrean Penuh):</b> Saat jaringan dipakai penuh (seperti download file besar), ping akan melonjak drastis. <b>Solusi:</b> Diperlukan konfigurasi <i>QoS (Simple Queue / Queue Tree)</i> pada MikroTik Anda untuk membatasi traffic.</li>";
+        } else if (maxBloat > 20) {
+            diagHTML += "<li>🟡 <b>Bufferbloat Sedang:</b> Ada antrean paket yang menumpuk saat beban traffic tinggi, namun masih dalam batas wajar.</li>";
+        } else {
+            diagHTML += "<li>🟢 <b>Bufferbloat Aman:</b> Manajemen traffic (QoS) berjalan optimal, atau kapasitas bandwidth ISP masih sangat lengang.</li>";
+        }
+
+        diagHTML += "</ul>";
+        diagBox.innerHTML = diagHTML;
+        diagBox.style.display = 'block';
+    }
 </script>
+
 </body>
 </html>
