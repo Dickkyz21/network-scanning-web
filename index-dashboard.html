@@ -4,141 +4,190 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DAFFI IT Command Center</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root { 
-            --bg: #0b0c10; 
-            --card-bg: #15181e; 
-            --item-bg: #1c2029; 
-            --accent: #00e5ff; 
-            --text: #8b92a5; 
-            --up: #00e676; 
-            --down: #ff1744; 
-            --title: #ffffff;
-            --border: #2a2e39;
+            --bg: #0b0c10; --side-bg: #0f1115; --card-bg: #15181e; --item-bg: #1c2029; 
+            --accent: #00e5ff; --text: #8b92a5; --up: #00e676; --down: #ff1744; 
+            --title: #ffffff; --border: #2a2e39;
         }
-        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 1.5rem; margin: 0; font-size: 0.9rem;}
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; font-size: 0.9rem; display: flex; height: 100vh; overflow: hidden; }
         h1, h2, h3 { color: var(--title); margin-top: 0; }
         
-        /* Menu Tabs */
-        .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-        .tab-btn { background: var(--card-bg); color: var(--text); border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; border: 1px solid transparent; }
-        .tab-btn.active { background: var(--item-bg); color: var(--accent); border-color: var(--border); }
+        /* Layout Sidebar & Main Content */
+        .sidebar { width: 250px; background: var(--side-bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 20px; box-sizing: border-box; }
+        .main-content { flex: 1; padding: 20px 30px; overflow-y: auto; box-sizing: border-box; }
+        
+        /* Logo & Menu */
+        .brand { font-size: 1.2rem; font-weight: bold; color: var(--accent); margin-bottom: 30px; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; }
+        .menu-btn { background: transparent; color: var(--text); border: none; padding: 12px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; text-align: left; margin-bottom: 10px; transition: all 0.3s; width: 100%; }
+        .menu-btn:hover { background: var(--item-bg); color: var(--title); }
+        .menu-btn.active { background: var(--item-bg); color: var(--accent); border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
-        /* General Layout */
+        /* Header & Sync */
         .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 10px;}
-        .sync-indicator { font-size: 0.8rem; color: var(--up); font-family: monospace; }
+        .sync-indicator { font-size: 0.8rem; color: var(--up); font-family: monospace; background: rgba(0, 230, 118, 0.1); padding: 5px 10px; border-radius: 4px;}
 
         /* Section Container */
         .section-card { background: var(--card-bg); border-radius: 8px; padding: 20px; margin-bottom: 20px; border: 1px solid var(--border); }
-        .section-title { font-size: 0.9rem; color: var(--title); border-bottom: 1px dashed var(--border); padding-bottom: 10px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; font-weight: bold;}
+        .section-title { font-size: 0.9rem; color: var(--title); border-bottom: 1px dashed var(--border); padding-bottom: 10px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;}
         
-        /* Grid untuk Tiap Poin Metrik */
-        .point-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+        /* Alert Box */
+        .alert-box { background: rgba(255, 23, 68, 0.1); border-left: 4px solid var(--down); padding: 15px; margin-bottom: 20px; color: var(--down); display: none; border-radius: 4px;}
+        .alert-box ul { margin: 0; padding-left: 20px; font-weight: bold;}
+
+        /* Grid Poin (Ping & System) */
+        .point-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
         .point-box { background: var(--item-bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px 10px; text-align: center; transition: all 0.2s ease;}
-        .point-box:hover { border-color: var(--accent); }
-        .pb-val { font-size: 1.3rem; font-weight: bold; color: var(--accent); font-family: 'Consolas', monospace; line-height: 1.2;}
+        .pb-val { font-size: 1.2rem; font-weight: bold; color: var(--accent); font-family: 'Consolas', monospace; line-height: 1.2;}
         .pb-unit { font-size: 0.75rem; color: #666; }
         .pb-label { font-size: 0.7rem; color: var(--text); margin-top: 5px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        /* CCTV Grid (Lebih Compact) */
-        .cctv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+        /* Traffic Group Card (TX/RX) */
+        .traffic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; }
+        .traffic-card { background: var(--item-bg); border: 1px solid var(--border); border-radius: 6px; padding: 15px; transition: all 0.2s; }
+        .traffic-card.dead { border-color: var(--down); background: rgba(255, 23, 68, 0.05); }
+        .tc-title { font-size: 0.8rem; font-weight: bold; color: var(--title); text-transform: uppercase; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px; text-align: center;}
+        .tc-data { display: flex; justify-content: space-between; align-items: center;}
+        .tc-col { text-align: center; flex: 1; }
+        .tc-val { font-size: 1.1rem; font-weight: bold; font-family: 'Consolas', monospace; }
+        .tc-lbl { font-size: 0.65rem; color: #888; }
+        .tc-alert { font-size: 0.65rem; color: var(--down); text-align: center; margin-top: 10px; font-weight: bold; background: rgba(255, 23, 68, 0.1); padding: 3px; border-radius: 3px; }
+
+        /* CCTV Grid */
+        .cctv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
         .cctv-card { background: var(--item-bg); border-radius: 6px; padding: 10px; text-align: center; border: 1px solid var(--border); border-top: 3px solid var(--border);}
         .cctv-card.online { border-top-color: var(--up); }
         .cctv-card.offline { border-top-color: var(--down); background: #1f1414; }
         .cctv-name { font-size: 0.75rem; color: var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: bold; margin-bottom: 5px; text-transform: uppercase;}
-        .cctv-ping { font-size: 1.1rem; color: var(--accent); font-family: monospace; margin-bottom: 5px;}
-        .cctv-status { font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; display: inline-block; font-weight: bold; text-transform: uppercase;}
+        .cctv-ping { font-size: 1.1rem; font-family: monospace; margin-bottom: 5px;}
+        .cctv-card.online .cctv-ping { color: var(--accent); }
+        .cctv-card.offline .cctv-ping { color: var(--down); }
+        .cctv-status { font-size: 0.65rem; padding: 3px 6px; border-radius: 4px; display: inline-block; font-weight: bold; text-transform: uppercase;}
         .cctv-card.online .cctv-status { background: rgba(0, 230, 118, 0.1); color: var(--up); }
         .cctv-card.offline .cctv-status { background: rgba(255, 23, 68, 0.1); color: var(--down); }
 
-        /* Bufferbloat UI */
+        /* Chart & Bufferbloat */
+        .chart-wrapper { height: 250px; width: 100%; }
         .btn-primary { background: var(--item-bg); color: var(--accent); border: 1px solid var(--accent); padding: 12px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; margin-bottom: 15px;}
         .btn-primary:hover { background: var(--accent); color: #000; }
         .diag-box { background: rgba(0, 229, 255, 0.05); border-left: 4px solid var(--accent); padding: 15px; margin-top: 20px; border-radius: 6px; display: none;}
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4a4e59; }
     </style>
 </head>
 <body>
 
-<div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('zabbixTab', this)">💻 Live Monitoring</button>
-    <button class="tab-btn" onclick="switchTab('networkTab', this)">⚡ Network Test</button>
-</div>
+<aside class="sidebar">
+    <div class="brand">🚀 DAFFI IT</div>
+    <button class="menu-btn active" onclick="switchTab('zabbixTab', this)">💻 Live Monitoring</button>
+    <button class="menu-btn" onclick="switchTab('networkTab', this)">⚡ Network Test</button>
+    <div style="margin-top: auto; font-size: 0.7rem; color: #555; text-align: center;">Command Center v2.0</div>
+</aside>
 
-<div id="zabbixTab" class="tab-content active">
-    <div class="header-bar">
-        <h2>Dashboard</h2>
-        <div id="syncStatus" class="sync-indicator">⏳ Sinkronisasi data...</div>
-    </div>
-
-    <div class="section-card" style="border-left: 4px solid var(--down); padding: 15px;">
-        <div class="section-title" style="color: var(--down); border: none; margin: 0 0 5px 0;">🔴 Alert Sistem</div>
-        <ul id="problemList" style="margin: 0; padding-left: 20px; font-size: 0.85rem;"><li>Memuat data...</li></ul>
-    </div>
-
-    <div class="section-card">
-        <div class="section-title">🖥️ Sistem MikroTik</div>
-        <div id="sysGrid" class="point-grid">Sedang memuat...</div>
-    </div>
-
-    <div class="section-card">
-        <div class="section-title">🌐 ISP Uplink Traffic</div>
-        <div id="ispGrid" class="point-grid">Sedang memuat...</div>
-    </div>
-
-    <div class="section-card">
-        <div class="section-title">🖧 Jaringan Lokal & VLAN Traffic</div>
-        <div id="lanGrid" class="point-grid">Sedang memuat...</div>
-    </div>
-
-    <div class="section-card">
-        <div class="section-title">📡 Latensi Perangkat (Non-CCTV)</div>
-        <div id="pingGrid" class="point-grid">Sedang memuat...</div>
-    </div>
-
-    <div class="section-card">
-        <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border); padding-bottom: 10px; margin-bottom: 15px;">
-            <div class="section-title" style="border: none; margin: 0; padding: 0;">📹 Status CCTV</div>
-            <span id="cctvSummary" style="font-size: 0.8rem; font-weight: bold; color: var(--accent);">-</span>
+<main class="main-content">
+    
+    <div id="zabbixTab" class="tab-content active">
+        <div class="header-bar">
+            <h2>Dashboard Utama</h2>
+            <div id="syncStatus" class="sync-indicator">⏳ Sinkronisasi data...</div>
         </div>
-        <div id="cctvGrid" class="cctv-grid">Sedang memuat...</div>
-    </div>
-</div>
 
-<div id="networkTab" class="tab-content">
-    <div class="section-card">
-        <h2>Uji Kualitas Jaringan</h2>
-        <button id="startBtn" class="btn-primary" onclick="runTest()">JALANKAN UJI</button>
-        <div id="testStatus" style="text-align: center; color: #888; margin-bottom: 15px; font-style: italic;">Sistem siap...</div>
-
-        <div class="point-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
-            <div class="point-box"><div class="pb-label">IDLE PING</div><div id="idlePing" class="pb-val">-</div></div>
-            <div class="point-box"><div class="pb-label">JITTER</div><div id="jitter" class="pb-val">-</div></div>
-            <div class="point-box"><div class="pb-label">DOWNLOAD</div><div id="dlSpeed" class="pb-val">-</div></div>
-            <div class="point-box"><div class="pb-label">DL BLOAT</div><div id="dlBloat" class="pb-val">-</div></div>
-            <div class="point-box"><div class="pb-label">UPLOAD</div><div id="ulSpeed" class="pb-val">-</div></div>
-            <div class="point-box"><div class="pb-label">UL BLOAT</div><div id="ulBloat" class="pb-val">-</div></div>
+        <div id="alertBox" class="alert-box">
+            <div style="font-weight:bold; margin-bottom:5px;">🔴 PERINGATAN SISTEM:</div>
+            <ul id="problemList"></ul>
         </div>
-        <div id="diagBox" class="diag-box"></div>
+
+        <div class="section-card">
+            <div class="section-title">📊 Visualisasi Traffic Uplink (INDIBIZ & OMN)</div>
+            <div class="chart-wrapper"><canvas id="trafficChart"></canvas></div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-title">🖥️ Status Resource MikroTik</div>
+            <div id="sysGrid" class="point-grid">Sedang memuat...</div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-title">🌐 Kecepatan Jaringan (Uplink & Local VLAN)</div>
+            <div id="trafficGrid" class="traffic-grid">Sedang memuat...</div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-title">📡 Latensi Perangkat Jaringan (Ping Non-CCTV)</div>
+            <div id="pingGrid" class="point-grid">Sedang memuat...</div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-title">
+                📹 Status CCTV Aktif
+                <span id="cctvSummary" style="font-size: 0.8rem; font-weight: bold; color: var(--accent); background: var(--item-bg); padding: 5px 10px; border-radius: 4px;">-</span>
+            </div>
+            <div id="cctvGrid" class="cctv-grid">Sedang memuat...</div>
+        </div>
     </div>
-</div>
+
+    <div id="networkTab" class="tab-content">
+        <div class="header-bar"><h2>Uji Kualitas Jaringan</h2></div>
+        <div class="section-card">
+            <button id="startBtn" class="btn-primary" onclick="runTest()">JALANKAN UJI BUFFERBLOAT</button>
+            <div id="testStatus" style="text-align: center; color: #888; margin-bottom: 15px; font-style: italic;">Sistem siap. Uji akan membebani jaringan sesaat.</div>
+
+            <div class="point-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+                <div class="point-box"><div class="pb-label">IDLE PING</div><div id="idlePing" class="pb-val">-</div></div>
+                <div class="point-box"><div class="pb-label">JITTER</div><div id="jitter" class="pb-val">-</div></div>
+                <div class="point-box"><div class="pb-label">DOWNLOAD</div><div id="dlSpeed" class="pb-val">-</div></div>
+                <div class="point-box"><div class="pb-label">DL BLOAT</div><div id="dlBloat" class="pb-val">-</div></div>
+                <div class="point-box"><div class="pb-label">UPLOAD</div><div id="ulSpeed" class="pb-val">-</div></div>
+                <div class="point-box"><div class="pb-label">UL BLOAT</div><div id="ulBloat" class="pb-val">-</div></div>
+            </div>
+            <div id="diagBox" class="diag-box"></div>
+        </div>
+    </div>
+
+</main>
 
 <script>
+    // --- Inisialisasi Chart.js ---
+    const ctx = document.getElementById('trafficChart').getContext('2d');
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [
+                { label: 'Indibiz RX (DL)', borderColor: '#00e5ff', backgroundColor: 'rgba(0, 229, 255, 0.1)', data: [], fill: true, tension: 0.3 },
+                { label: 'OMN RX (DL)', borderColor: '#00e676', backgroundColor: 'transparent', data: [], borderDash: [5, 5], tension: 0.3 }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#2a2e39' }, ticks: { color: '#8b92a5', callback: (val) => val + ' Mbps' } },
+                x: { grid: { display: false }, ticks: { color: '#8b92a5' } }
+            },
+            plugins: { legend: { labels: { color: '#fff' } } }
+        }
+    });
+
+    // --- Tab Switcher ---
     function switchTab(tabId, btn) {
         document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.menu-btn').forEach(el => el.classList.remove('active'));
         document.getElementById(tabId).classList.add('active');
         btn.classList.add('active');
     }
 
-    // Fungsi pembersih nama yang sangat spesifik dari zabbix.js Anda
+    // --- Pembersih Nama Metrik ---
     function cleanName(name) {
         let n = name.toUpperCase();
-        // ISP
         if (n.includes('ETHER1')) return n.includes('RECEIVED') ? 'INDIBIZ Rx' : 'INDIBIZ Tx';
         if (n.includes('ETHER2')) return n.includes('RECEIVED') ? 'OMN Rx' : 'OMN Tx';
-        // LOKAL
         if (n.includes('ETHER3')) return n.includes('RECEIVED') ? 'WEBHOSTING Rx' : 'WEBHOSTING Tx';
         if (n.includes('ETHER4')) return n.includes('RECEIVED') ? 'TOKO/MKT Rx' : 'TOKO/MKT Tx';
         if (n.includes('ETHER5')) return n.includes('RECEIVED') ? 'NASS Rx' : 'NASS Tx';
@@ -150,105 +199,149 @@
         if (n.includes('VLAN-WIFI.ID')) return n.includes('RECEIVED') ? 'WIFI.ID Rx' : 'WIFI.ID Tx';
         if (n.includes('VLAN-PC')) return n.includes('RECEIVED') ? 'VLAN PC Rx' : 'VLAN PC Tx';
         if (n.includes('INTERFACE NAS()')) return n.includes('RECEIVED') ? 'NAS Rx' : 'NAS Tx';
-        // SYSTEM
         if (n.includes('TEMPERATURE') || n.includes('SUHU')) return 'TEMPERATURE';
         if (n.includes('MEMORY UTILIZATION') || n.includes('RAM')) return 'RAM USAGE';
         if (n.includes('TOTAL MEMORY')) return 'TOTAL RAM';
         if (n.includes('USED MEMORY')) return 'USED RAM';
         if (n.includes('CPU UTILIZATION')) return 'CPU CORE ' + name.split(':')[0];
-        
         return name;
     }
 
+    // --- Fetch & Proses Data Zabbix ---
     async function fetchZabbixData() {
         const syncStatus = document.getElementById('syncStatus');
-        syncStatus.innerText = "⏳ Sinkronisasi data...";
-
+        
         try {
             const res = await fetch('/api/zabbix');
             const data = await res.json();
             if (data.error) throw new Error(data.details);
 
-            // 1. Alerts
+            // 1. Render Zabbix Alert (Merah di Atas)
+            const alertBox = document.getElementById('alertBox');
             const probList = document.getElementById('problemList');
-            probList.innerHTML = data.active_issues.length === 0 
-                ? "<li style='color: var(--up); list-style:none;'>✅ Sistem terpantau aman.</li>" 
-                : data.active_issues.map(i => `<li>${i.description}</li>`).join('');
+            if (data.active_issues.length > 0) {
+                alertBox.style.display = 'block';
+                probList.innerHTML = data.active_issues.map(i => `<li>${i.description}</li>`).join('');
+            } else {
+                alertBox.style.display = 'none';
+            }
 
-            // Inisialisasi HTML untuk masing-masing grid poin
-            let sysHtml = '', ispHtml = '', lanHtml = '', pingHtml = '';
+            let sysHtml = '', pingHtml = '';
             const pingMap = {};
+            const trafficGroups = {}; // Menyimpan gabungan RX/TX
+            let indibizRxForChart = 0, omnRxForChart = 0;
 
-            // 2. Loop Data
+            // 2. Loop Data Metrik
             data.metrics.forEach(item => {
                 let val = parseFloat(item.lastvalue);
                 let unit = item.units || '';
                 const nameOriginal = item.name;
                 const hostName = item.hosts[0].name;
-                const cName = cleanName(nameOriginal);
+                const cName = cleanName(nameOriginal); // cName misalnya: "INDIBIZ Rx"
 
-                // Ekstrak nilai Ping untuk dimasukkan ke kartu CCTV nanti
+                // A. Ekstrak Ping CCTV
                 if (hostName.toLowerCase().includes('cctv') && nameOriginal.includes("ICMP")) {
                     pingMap[hostName] = (val * 1000).toFixed(1);
                     return; 
                 }
 
-                // Formatting Nilai Cerdas (Sesuai Konversi MB/Mbps)
+                // B. Konversi Nilai
                 if (nameOriginal.includes("Bits") || unit === 'bps') { val = (val / 1000000).toFixed(2); unit = 'Mbps'; }
                 else if (unit === 's') { val = (val * 1000).toFixed(1); unit = 'ms'; }
                 else if (unit === 'B') { val = (val / 1048576).toFixed(0); unit = 'MB'; }
                 else if (unit === '%' || unit === 'C' || unit === '°C') { val = val.toFixed(1); }
                 else { val = val.toFixed(2); }
 
-                // Template Kartu Poin Individu
-                const pointCard = `<div class="point-box"><div class="pb-val">${val} <span class="pb-unit">${unit}</span></div><div class="pb-label">${cName}</div></div>`;
+                // C. Pengelompokan Data
+                if (cName.includes('Rx') || cName.includes('Tx')) {
+                    // Masukkan ke grup Traffic
+                    let baseName = cName.replace(' Rx', '').replace(' Tx', '').trim();
+                    if (!trafficGroups[baseName]) trafficGroups[baseName] = { rx: '0.00', tx: '0.00' };
+                    if (cName.includes('Rx')) trafficGroups[baseName].rx = val;
+                    if (cName.includes('Tx')) trafficGroups[baseName].tx = val;
 
-                // Klasifikasikan kartu ke section yang tepat
-                if (cName.includes('INDIBIZ') || cName.includes('OMN')) {
-                    ispHtml += pointCard;
-                } else if (nameOriginal.includes('Bits')) {
-                    lanHtml += pointCard;
-                } else if (cName.includes('TEMPERATURE') || cName.includes('RAM') || cName.includes('CPU')) {
-                    sysHtml += pointCard;
-                } else if (nameOriginal.includes('Ping') || nameOriginal.includes('ICMP')) {
-                    // Untuk ping non-cctv, ubah label menjadi nama host-nya
+                    // Simpan data spesifik untuk Chart
+                    if(baseName === 'INDIBIZ' && cName.includes('Rx')) indibizRxForChart = parseFloat(val);
+                    if(baseName === 'OMN' && cName.includes('Rx')) omnRxForChart = parseFloat(val);
+                } 
+                else if (cName.includes('TEMPERATURE') || cName.includes('RAM') || cName.includes('CPU')) {
+                    // System (Kotak Tunggal)
+                    sysHtml += `<div class="point-box"><div class="pb-val">${val} <span class="pb-unit">${unit}</span></div><div class="pb-label">${cName}</div></div>`;
+                } 
+                else if (nameOriginal.includes('Ping') || nameOriginal.includes('ICMP')) {
+                    // Ping Device Biasa (Kotak Tunggal)
                     pingHtml += `<div class="point-box"><div class="pb-val">${val} <span class="pb-unit">${unit}</span></div><div class="pb-label">${hostName}</div></div>`;
                 }
             });
 
-            document.getElementById('sysGrid').innerHTML = sysHtml || '<span style="color:#555">Data kosong</span>';
-            document.getElementById('ispGrid').innerHTML = ispHtml || '<span style="color:#555">Data kosong</span>';
-            document.getElementById('lanGrid').innerHTML = lanHtml || '<span style="color:#555">Data kosong</span>';
-            document.getElementById('pingGrid').innerHTML = pingHtml || '<span style="color:#555">Data kosong</span>';
+            // 3. Render Grid Traffic (TX & RX digabung)
+            let trafficHtml = '';
+            for (const [tName, tData] of Object.entries(trafficGroups)) {
+                // Deteksi jika tidak ada traffic sama sekali
+                let isDead = (parseFloat(tData.rx) === 0 && parseFloat(tData.tx) === 0);
+                
+                trafficHtml += `
+                <div class="traffic-card ${isDead ? 'dead' : ''}">
+                    <div class="tc-title">${tName}</div>
+                    <div class="tc-data">
+                        <div class="tc-col">
+                            <div class="tc-lbl" title="Kecepatan Download">⬇️ RX (DL)</div>
+                            <div class="tc-val" style="color: ${parseFloat(tData.rx) === 0 ? 'var(--down)' : 'var(--accent)'}">${tData.rx} <span style="font-size:0.7rem; font-weight:normal;">Mbps</span></div>
+                        </div>
+                        <div style="border-left:1px solid #333; height:30px; margin:0 10px;"></div>
+                        <div class="tc-col">
+                            <div class="tc-lbl" title="Kecepatan Upload">⬆️ TX (UL)</div>
+                            <div class="tc-val" style="color: ${parseFloat(tData.tx) === 0 ? 'var(--down)' : 'var(--up)'}">${tData.tx} <span style="font-size:0.7rem; font-weight:normal;">Mbps</span></div>
+                        </div>
+                    </div>
+                    ${isDead ? '<div class="tc-alert">⚠️ KONEKSI / TRAFFIC MATI (0 Mbps)</div>' : ''}
+                </div>`;
+            }
 
-            // 3. CCTV Grid
+            // 4. Render CCTV Grid
             const cctvDevices = data.devices.filter(d => d.name.toLowerCase().includes("cctv"));
             let cctvOnline = 0;
             
-            document.getElementById('cctvGrid').innerHTML = cctvDevices.map(d => {
+            let cctvHtml = cctvDevices.map(d => {
                 const pingVal = pingMap[d.name];
-                const isUp = (d.available === "1") || (pingVal !== undefined && !isNaN(pingVal));
+                // MATI jika ping tidak ada ATAU ping == 0
+                const isUp = (pingVal !== undefined && parseFloat(pingVal) > 0);
                 if(isUp) cctvOnline++;
                 
                 const shortName = d.name.replace(/cctv\s*[-_]?\s*/i, '').toUpperCase();
-                const pingDisplay = pingVal ? `${pingVal} ms` : 'N/A';
                 
                 return `
                 <div class="cctv-card ${isUp ? 'online' : 'offline'}">
                     <div class="cctv-name" title="${d.name}">${shortName}</div>
-                    <div class="cctv-ping">${pingDisplay}</div>
+                    <div class="cctv-ping">${isUp ? pingVal + ' ms' : 'RTO/MATI'}</div>
                     <div class="cctv-status">${isUp ? 'ONLINE' : 'OFFLINE'}</div>
                 </div>`;
             }).join('');
 
+            // Terapkan ke DOM
+            document.getElementById('sysGrid').innerHTML = sysHtml || '<span style="color:#555">Data kosong</span>';
+            document.getElementById('trafficGrid').innerHTML = trafficHtml || '<span style="color:#555">Data kosong</span>';
+            document.getElementById('pingGrid').innerHTML = pingHtml || '<span style="color:#555">Data kosong</span>';
+            document.getElementById('cctvGrid').innerHTML = cctvHtml || '<span style="color:#555">Tidak ada CCTV.</span>';
             document.getElementById('cctvSummary').innerText = `TOTAL: ${cctvOnline}/${cctvDevices.length} AKTIF`;
-            syncStatus.innerHTML = `✔️ Terakhir Update: ${new Date().toLocaleTimeString()}`;
+
+            // Update Chart
+            const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            if (chart.data.labels.length > 15) { chart.data.labels.shift(); chart.data.datasets.forEach(d => d.data.shift()); }
+            chart.data.labels.push(timeNow);
+            chart.data.datasets[0].data.push(indibizRxForChart);
+            chart.data.datasets[1].data.push(omnRxForChart);
+            chart.update();
+
+            syncStatus.innerHTML = `✔️ Update Terakhir: ${new Date().toLocaleTimeString()}`;
+            syncStatus.style.color = 'var(--up)';
         } catch (error) {
-            syncStatus.innerHTML = `<span style="color:var(--down)">❌ Gagal Menarik Data</span>`;
+            syncStatus.innerHTML = `❌ Gagal Menarik Data Zabbix API`;
+            syncStatus.style.color = 'var(--down)';
         }
     }
 
-    // Eksekusi Auto-Refresh setiap 30 Detik
+    // Mulai Auto-Refresh 30 Detik
     window.addEventListener('load', () => { fetchZabbixData(); setInterval(fetchZabbixData, 30000); });
 
     // --- FUNGSI BUFFERBLOAT ---
