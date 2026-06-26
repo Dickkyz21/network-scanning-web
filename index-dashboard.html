@@ -118,7 +118,7 @@
 
 <aside class="sidebar" id="sidebar">
     <div class="brand-container">
-        <div class="brand"><span class="menu-icon">🚀</span> <span class="hide-on-min">DAFFI IT</span></div>
+        <div class="brand"><span class="hide-on-min">DAFFI IT</span></div>
         <button class="toggle-btn" onclick="toggleSidebar()" title="Minimize/Maximize">☰</button>
     </div>
     
@@ -131,16 +131,16 @@
         </button>
     </div>
 
-    <div id="footerText" class="hide-on-min" style="margin-top: auto; font-size: 0.7rem; color: #555; text-align: center; white-space: nowrap;">
+    <!-- <div id="footerText" class="hide-on-min" style="margin-top: auto; font-size: 0.7rem; color: #555; text-align: center; white-space: nowrap;">
         Command Center v2.5
-    </div>
+    </div> -->
 </aside>
 
 <main class="main-content">
     
     <div id="zabbixTab" class="tab-content active">
         <div class="header-bar">
-            <h2>Dashboard Utama</h2>
+            <h2>Dashboard</h2>
             <div id="syncStatus" class="sync-indicator">⏳ Sinkronisasi...</div>
         </div>
 
@@ -376,10 +376,10 @@
             chartObj.data.datasets[1].data.push(omnRxForChart);
             chartObj.update();
 
-            syncStatus.innerHTML = `✔️ Update Terakhir: ${new Date().toLocaleTimeString()}`;
+            syncStatus.innerHTML = `Update Terakhir: ${new Date().toLocaleTimeString()}`;
             syncStatus.style.color = 'var(--up)';
         } catch (error) {
-            syncStatus.innerHTML = `❌ Gagal Menarik Data API`;
+            syncStatus.innerHTML = `Gagal Menarik Data API`;
             syncStatus.style.color = 'var(--down)';
         }
     }
