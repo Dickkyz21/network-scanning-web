@@ -239,8 +239,8 @@
     // --- Pembersih Nama Metrik ---
     function cleanName(name) {
         let n = name.toUpperCase();
-        if (n.includes('ETHER1')) return n.includes('RECEIVED') ? 'ETR1 INDIBIZ Rx' : 'ETR1 INDIBIZ Tx';
-        if (n.includes('ETHER2')) return n.includes('RECEIVED') ? 'ETR2 OMN Rx' : 'ETR2 OMN Tx';
+        if (n.includes('ETHER1')) return n.includes('RECEIVED') ? 'INDIBIZ Rx' : 'INDIBIZ Tx';
+        if (n.includes('ETHER2')) return n.includes('RECEIVED') ? 'OMN Rx' : 'OMN Tx';
         if (n.includes('ETHER3')) return n.includes('RECEIVED') ? 'ETR3 WEBHOSTING Rx' : 'ETR3 WEBHOSTING Tx';
         if (n.includes('ETHER4')) return n.includes('RECEIVED') ? 'ETR4 TOKO/MARKETING Rx' : 'ETR4 TOKO/MARKETING Tx';
         if (n.includes('ETHER5')) return n.includes('RECEIVED') ? 'ETR5 NASS Rx' : 'ETR5 NASS Tx';
