@@ -1,4 +1,15 @@
 export default async function handler(req, res) {
+  // Ambil PIN Rahasia dari Vercel Environment Variables
+  const DASHBOARD_PIN = process.env.DASHBOARD_PIN;
+  
+  // Baca PIN yang dikirim oleh Frontend Dashboard (melalui Headers)
+  const clientPin = req.headers['x-dashboard-pin'];
+
+  // Jika PIN diset di Vercel, tetapi PIN yang dimasukkan user tidak cocok/kosong, tolak akses!
+  if (DASHBOARD_PIN && clientPin !== DASHBOARD_PIN) {
+    return res.status(401).json({ error: 'Unauthorized', message: 'PIN Salah atau Kosong!' });
+  }
+  
   // Mengambil pengaturan kredensial dari Vercel Environment Variables
   const ZABBIX_URL = process.env.ZABBIX_URL || 'http://31.57.178.154:8080/api_jsonrpc.php'; 
   const ZABBIX_TOKEN = process.env.ZABBIX_TOKEN; 
