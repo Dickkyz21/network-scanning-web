@@ -14,81 +14,126 @@
         body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; font-size: 0.9rem; display: flex; height: 100vh; overflow: hidden; }
         h1, h2, h3 { color: var(--title); margin-top: 0; }
         
-        /* Layout Sidebar & Main Content */
-        .sidebar { width: 250px; background: var(--side-bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 20px; box-sizing: border-box; }
-        .main-content { flex: 1; padding: 20px 30px; overflow-y: auto; box-sizing: border-box; }
+        /* Layout Sidebar */
+        .sidebar { width: 250px; background: var(--side-bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 20px; box-sizing: border-box; transition: width 0.3s ease; z-index: 50; }
+        .sidebar.minimized { width: 80px; padding: 20px 10px; }
+        .sidebar.minimized .hide-on-min { display: none; }
+        .sidebar.minimized .brand-container { justify-content: center; }
+        .sidebar.minimized .menu-btn { justify-content: center; padding: 12px 0; }
         
-        /* Logo & Menu */
-        .brand { font-size: 1.2rem; font-weight: bold; color: var(--accent); margin-bottom: 30px; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; }
-        .menu-btn { background: transparent; color: var(--text); border: none; padding: 12px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; text-align: left; margin-bottom: 10px; transition: all 0.3s; width: 100%; }
+        .brand-container { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .brand { font-size: 1.2rem; font-weight: bold; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; white-space: nowrap; overflow: hidden; }
+        .toggle-btn { background: transparent; border: none; color: var(--text); font-size: 1.2rem; cursor: pointer; transition: color 0.3s; padding: 0; display: flex; align-items: center; justify-content: center;}
+        .toggle-btn:hover { color: var(--accent); }
+
+        .menu-container { display: flex; flex-direction: column; width: 100%; gap: 5px;}
+        .menu-btn { display: flex; align-items: center; gap: 10px; background: transparent; color: var(--text); border: none; padding: 12px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; text-align: left; transition: all 0.3s; width: 100%; white-space: nowrap; overflow: hidden; }
         .menu-btn:hover { background: var(--item-bg); color: var(--title); }
         .menu-btn.active { background: var(--item-bg); color: var(--accent); border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0; }
-        .tab-content { display: none; }
+        .menu-icon { font-size: 1.2rem; }
+        
+        /* Main Content */
+        .main-content { flex: 1; padding: 20px 30px; overflow-y: auto; box-sizing: border-box; transition: padding 0.3s ease; }
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
         .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
         /* Header & Sync */
         .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 10px;}
-        .sync-indicator { font-size: 0.8rem; color: var(--up); font-family: monospace; background: rgba(0, 230, 118, 0.1); padding: 5px 10px; border-radius: 4px;}
+        .sync-indicator { font-size: 0.8rem; color: var(--up); font-family: monospace; background: rgba(0, 230, 118, 0.1); padding: 5px 10px; border-radius: 4px; display: flex; align-items: center; gap: 8px;}
 
         /* Section Container */
-        .section-card { background: var(--card-bg); border-radius: 8px; padding: 20px; margin-bottom: 20px; border: 1px solid var(--border); }
+        .section-card { background: var(--card-bg); border-radius: 8px; padding: 20px; margin-bottom: 20px; border: 1px solid var(--border); box-shadow: 0 4px 6px rgba(0,0,0,0.15);}
         .section-title { font-size: 0.9rem; color: var(--title); border-bottom: 1px dashed var(--border); padding-bottom: 10px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;}
         
         /* Alert Box */
         .alert-box { background: rgba(255, 23, 68, 0.1); border-left: 4px solid var(--down); padding: 15px; margin-bottom: 20px; color: var(--down); display: none; border-radius: 4px;}
         .alert-box ul { margin: 0; padding-left: 20px; font-weight: bold;}
 
-        /* Grid Poin (Ping & System) */
+        /* Grid Poin */
         .point-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
         .point-box { background: var(--item-bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px 10px; text-align: center; transition: all 0.2s ease;}
+        .point-box:hover { border-color: var(--accent); transform: translateY(-2px); }
         .pb-val { font-size: 1.2rem; font-weight: bold; color: var(--accent); font-family: 'Consolas', monospace; line-height: 1.2;}
         .pb-unit { font-size: 0.75rem; color: #666; }
         .pb-label { font-size: 0.7rem; color: var(--text); margin-top: 5px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         /* Traffic Group Card (TX/RX) */
-        .traffic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; }
+        .traffic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 15px; }
         .traffic-card { background: var(--item-bg); border: 1px solid var(--border); border-radius: 6px; padding: 15px; transition: all 0.2s; }
+        .traffic-card:hover { border-color: var(--text); }
         .traffic-card.dead { border-color: var(--down); background: rgba(255, 23, 68, 0.05); }
-        .tc-title { font-size: 0.8rem; font-weight: bold; color: var(--title); text-transform: uppercase; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px; text-align: center;}
+        .tc-title { font-size: 0.85rem; font-weight: bold; color: var(--title); text-transform: uppercase; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px; text-align: center;}
         .tc-data { display: flex; justify-content: space-between; align-items: center;}
         .tc-col { text-align: center; flex: 1; }
-        .tc-val { font-size: 1.1rem; font-weight: bold; font-family: 'Consolas', monospace; }
+        .tc-val { font-size: 1.15rem; font-weight: bold; font-family: 'Consolas', monospace; }
         .tc-lbl { font-size: 0.65rem; color: #888; }
-        .tc-alert { font-size: 0.65rem; color: var(--down); text-align: center; margin-top: 10px; font-weight: bold; background: rgba(255, 23, 68, 0.1); padding: 3px; border-radius: 3px; }
+        .tc-alert { font-size: 0.65rem; color: var(--down); text-align: center; margin-top: 10px; font-weight: bold; background: rgba(255, 23, 68, 0.1); padding: 4px; border-radius: 3px; }
 
         /* CCTV Grid */
         .cctv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
-        .cctv-card { background: var(--item-bg); border-radius: 6px; padding: 10px; text-align: center; border: 1px solid var(--border); border-top: 3px solid var(--border);}
+        .cctv-card { background: var(--item-bg); border-radius: 6px; padding: 10px; text-align: center; border: 1px solid var(--border); border-top: 3px solid var(--border); transition: transform 0.2s;}
+        .cctv-card:hover { transform: translateY(-2px); }
         .cctv-card.online { border-top-color: var(--up); }
         .cctv-card.offline { border-top-color: var(--down); background: #1f1414; }
         .cctv-name { font-size: 0.75rem; color: var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: bold; margin-bottom: 5px; text-transform: uppercase;}
-        .cctv-ping { font-size: 1.1rem; font-family: monospace; margin-bottom: 5px;}
+        .cctv-ping { font-size: 1.1rem; font-family: 'Consolas', monospace; margin-bottom: 5px;}
         .cctv-card.online .cctv-ping { color: var(--accent); }
         .cctv-card.offline .cctv-ping { color: var(--down); }
         .cctv-status { font-size: 0.65rem; padding: 3px 6px; border-radius: 4px; display: inline-block; font-weight: bold; text-transform: uppercase;}
         .cctv-card.online .cctv-status { background: rgba(0, 230, 118, 0.1); color: var(--up); }
         .cctv-card.offline .cctv-status { background: rgba(255, 23, 68, 0.1); color: var(--down); }
 
-        /* Chart & Bufferbloat */
-        .chart-wrapper { height: 250px; width: 100%; }
-        .btn-primary { background: var(--item-bg); color: var(--accent); border: 1px solid var(--accent); padding: 12px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; margin-bottom: 15px;}
-        .btn-primary:hover { background: var(--accent); color: #000; }
+        /* Chart & UI */
+        .chart-wrapper { height: 250px; width: 100%; position: relative; }
+        .btn-primary { background: var(--item-bg); color: var(--accent); border: 1px solid var(--accent); padding: 12px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; margin-bottom: 15px; transition: all 0.2s;}
+        .btn-primary:hover:not(:disabled) { background: var(--accent); color: #000; }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
         .diag-box { background: rgba(0, 229, 255, 0.05); border-left: 4px solid var(--accent); padding: 15px; margin-top: 20px; border-radius: 6px; display: none;}
         
         /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: var(--bg); }
-        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #4a4e59; }
+        ::-webkit-scrollbar-thumb { background: #3c4250; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        /* Media Queries (Responsive) */
+        @media (max-width: 850px) {
+            body { flex-direction: column; overflow: auto; }
+            .sidebar { width: 100% !important; height: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 10px 20px; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; z-index: 100; position: sticky; top: 0; }
+            .brand-container { margin-bottom: 0; width: auto; }
+            .toggle-btn { display: none; } /* Sembunyikan tombol toggle di mobile */
+            .sidebar .hide-on-min { display: inline-block !important; }
+            .menu-container { flex-direction: row; width: 100%; margin-top: 15px; gap: 10px; overflow-x: auto; padding-bottom: 5px;}
+            .menu-btn { flex: 1; justify-content: center; border-radius: 6px; padding: 10px; }
+            .menu-btn.active { border-left: none; border-bottom: 3px solid var(--accent); border-radius: 6px 6px 0 0; }
+            .main-content { overflow-y: visible; height: auto; padding: 15px; }
+            .traffic-grid, .point-grid { grid-template-columns: repeat(auto-fill, minmax(100%, 1fr)); }
+            .header-bar h2 { font-size: 1.2rem; }
+            #footerText { display: none; }
+        }
     </style>
 </head>
 <body>
 
-<aside class="sidebar">
-    <div class="brand">🚀 DAFFI IT</div>
-    <button class="menu-btn active" onclick="switchTab('zabbixTab', this)">💻 Live Monitoring</button>
-    <button class="menu-btn" onclick="switchTab('networkTab', this)">⚡ Network Test</button>
-    <div style="margin-top: auto; font-size: 0.7rem; color: #555; text-align: center;">Command Center v2.0</div>
+<aside class="sidebar" id="sidebar">
+    <div class="brand-container">
+        <div class="brand"><span class="menu-icon">🚀</span> <span class="hide-on-min">DAFFI IT</span></div>
+        <button class="toggle-btn" onclick="toggleSidebar()" title="Minimize/Maximize">☰</button>
+    </div>
+    
+    <div class="menu-container">
+        <button class="menu-btn active" onclick="switchTab('zabbixTab', this)" title="Live Monitoring">
+            <span class="menu-icon">💻</span> <span class="hide-on-min">Live Monitoring</span>
+        </button>
+        <button class="menu-btn" onclick="switchTab('networkTab', this)" title="Network Test">
+            <span class="menu-icon">⚡</span> <span class="hide-on-min">Network Test</span>
+        </button>
+    </div>
+
+    <div id="footerText" class="hide-on-min" style="margin-top: auto; font-size: 0.7rem; color: #555; text-align: center; white-space: nowrap;">
+        Command Center v2.5
+    </div>
 </aside>
 
 <main class="main-content">
@@ -96,7 +141,7 @@
     <div id="zabbixTab" class="tab-content active">
         <div class="header-bar">
             <h2>Dashboard Utama</h2>
-            <div id="syncStatus" class="sync-indicator">⏳ Sinkronisasi data...</div>
+            <div id="syncStatus" class="sync-indicator">⏳ Sinkronisasi...</div>
         </div>
 
         <div id="alertBox" class="alert-box">
@@ -156,26 +201,34 @@
 <script>
     // --- Inisialisasi Chart.js ---
     const ctx = document.getElementById('trafficChart').getContext('2d');
-    const chart = new Chart(ctx, {
+    let chartObj = new Chart(ctx, {
         type: 'line',
         data: {
             labels: [],
             datasets: [
-                { label: 'Indibiz RX (DL)', borderColor: '#00e5ff', backgroundColor: 'rgba(0, 229, 255, 0.1)', data: [], fill: true, tension: 0.3 },
-                { label: 'OMN RX (DL)', borderColor: '#00e676', backgroundColor: 'transparent', data: [], borderDash: [5, 5], tension: 0.3 }
+                { label: 'Indibiz RX (DL)', borderColor: '#00e5ff', backgroundColor: 'rgba(0, 229, 255, 0.1)', data: [], fill: true, tension: 0.3, pointRadius: 2 },
+                { label: 'OMN RX (DL)', borderColor: '#00e676', backgroundColor: 'transparent', data: [], borderDash: [5, 5], tension: 0.3, pointRadius: 2 }
             ]
         },
         options: {
             responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
             scales: {
                 y: { beginAtZero: true, grid: { color: '#2a2e39' }, ticks: { color: '#8b92a5', callback: (val) => val + ' Mbps' } },
-                x: { grid: { display: false }, ticks: { color: '#8b92a5' } }
+                x: { grid: { display: false }, ticks: { color: '#8b92a5', maxTicksLimit: 10 } }
             },
-            plugins: { legend: { labels: { color: '#fff' } } }
+            plugins: { legend: { labels: { color: '#fff', usePointStyle: true, boxWidth: 8 } } }
         }
     });
 
-    // --- Tab Switcher ---
+    // --- UI Interactions ---
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        sidebar.classList.toggle('minimized');
+        // Trigger resize untuk Chart.js agar menyesuaikan layout baru
+        setTimeout(() => { if (chartObj) chartObj.resize(); }, 310);
+    }
+
     function switchTab(tabId, btn) {
         document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
         document.querySelectorAll('.menu-btn').forEach(el => el.classList.remove('active'));
@@ -216,7 +269,7 @@
             const data = await res.json();
             if (data.error) throw new Error(data.details);
 
-            // 1. Render Zabbix Alert (Merah di Atas)
+            // 1. Zabbix Alert (Merah di Atas)
             const alertBox = document.getElementById('alertBox');
             const probList = document.getElementById('problemList');
             if (data.active_issues.length > 0) {
@@ -228,7 +281,7 @@
 
             let sysHtml = '', pingHtml = '';
             const pingMap = {};
-            const trafficGroups = {}; // Menyimpan gabungan RX/TX
+            const trafficGroups = {}; 
             let indibizRxForChart = 0, omnRxForChart = 0;
 
             // 2. Loop Data Metrik
@@ -237,47 +290,39 @@
                 let unit = item.units || '';
                 const nameOriginal = item.name;
                 const hostName = item.hosts[0].name;
-                const cName = cleanName(nameOriginal); // cName misalnya: "INDIBIZ Rx"
+                const cName = cleanName(nameOriginal); 
 
-                // A. Ekstrak Ping CCTV
                 if (hostName.toLowerCase().includes('cctv') && nameOriginal.includes("ICMP")) {
                     pingMap[hostName] = (val * 1000).toFixed(1);
                     return; 
                 }
 
-                // B. Konversi Nilai
                 if (nameOriginal.includes("Bits") || unit === 'bps') { val = (val / 1000000).toFixed(2); unit = 'Mbps'; }
                 else if (unit === 's') { val = (val * 1000).toFixed(1); unit = 'ms'; }
                 else if (unit === 'B') { val = (val / 1048576).toFixed(0); unit = 'MB'; }
                 else if (unit === '%' || unit === 'C' || unit === '°C') { val = val.toFixed(1); }
                 else { val = val.toFixed(2); }
 
-                // C. Pengelompokan Data
                 if (cName.includes('Rx') || cName.includes('Tx')) {
-                    // Masukkan ke grup Traffic
                     let baseName = cName.replace(' Rx', '').replace(' Tx', '').trim();
                     if (!trafficGroups[baseName]) trafficGroups[baseName] = { rx: '0.00', tx: '0.00' };
                     if (cName.includes('Rx')) trafficGroups[baseName].rx = val;
                     if (cName.includes('Tx')) trafficGroups[baseName].tx = val;
 
-                    // Simpan data spesifik untuk Chart
                     if(baseName === 'INDIBIZ' && cName.includes('Rx')) indibizRxForChart = parseFloat(val);
                     if(baseName === 'OMN' && cName.includes('Rx')) omnRxForChart = parseFloat(val);
                 } 
                 else if (cName.includes('TEMPERATURE') || cName.includes('RAM') || cName.includes('CPU')) {
-                    // System (Kotak Tunggal)
                     sysHtml += `<div class="point-box"><div class="pb-val">${val} <span class="pb-unit">${unit}</span></div><div class="pb-label">${cName}</div></div>`;
                 } 
                 else if (nameOriginal.includes('Ping') || nameOriginal.includes('ICMP')) {
-                    // Ping Device Biasa (Kotak Tunggal)
                     pingHtml += `<div class="point-box"><div class="pb-val">${val} <span class="pb-unit">${unit}</span></div><div class="pb-label">${hostName}</div></div>`;
                 }
             });
 
-            // 3. Render Grid Traffic (TX & RX digabung)
+            // 3. Render Grid Traffic
             let trafficHtml = '';
             for (const [tName, tData] of Object.entries(trafficGroups)) {
-                // Deteksi jika tidak ada traffic sama sekali
                 let isDead = (parseFloat(tData.rx) === 0 && parseFloat(tData.tx) === 0);
                 
                 trafficHtml += `
@@ -285,12 +330,12 @@
                     <div class="tc-title">${tName}</div>
                     <div class="tc-data">
                         <div class="tc-col">
-                            <div class="tc-lbl" title="Kecepatan Download">⬇️ RX (DL)</div>
+                            <div class="tc-lbl" title="Download">⬇️ RX (DL)</div>
                             <div class="tc-val" style="color: ${parseFloat(tData.rx) === 0 ? 'var(--down)' : 'var(--accent)'}">${tData.rx} <span style="font-size:0.7rem; font-weight:normal;">Mbps</span></div>
                         </div>
-                        <div style="border-left:1px solid #333; height:30px; margin:0 10px;"></div>
+                        <div style="border-left:1px solid var(--border); height:30px; margin:0 10px;"></div>
                         <div class="tc-col">
-                            <div class="tc-lbl" title="Kecepatan Upload">⬆️ TX (UL)</div>
+                            <div class="tc-lbl" title="Upload">⬆️ TX (UL)</div>
                             <div class="tc-val" style="color: ${parseFloat(tData.tx) === 0 ? 'var(--down)' : 'var(--up)'}">${tData.tx} <span style="font-size:0.7rem; font-weight:normal;">Mbps</span></div>
                         </div>
                     </div>
@@ -304,7 +349,6 @@
             
             let cctvHtml = cctvDevices.map(d => {
                 const pingVal = pingMap[d.name];
-                // MATI jika ping tidak ada ATAU ping == 0
                 const isUp = (pingVal !== undefined && parseFloat(pingVal) > 0);
                 if(isUp) cctvOnline++;
                 
@@ -318,7 +362,6 @@
                 </div>`;
             }).join('');
 
-            // Terapkan ke DOM
             document.getElementById('sysGrid').innerHTML = sysHtml || '<span style="color:#555">Data kosong</span>';
             document.getElementById('trafficGrid').innerHTML = trafficHtml || '<span style="color:#555">Data kosong</span>';
             document.getElementById('pingGrid').innerHTML = pingHtml || '<span style="color:#555">Data kosong</span>';
@@ -326,17 +369,17 @@
             document.getElementById('cctvSummary').innerText = `TOTAL: ${cctvOnline}/${cctvDevices.length} AKTIF`;
 
             // Update Chart
-            const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            if (chart.data.labels.length > 15) { chart.data.labels.shift(); chart.data.datasets.forEach(d => d.data.shift()); }
-            chart.data.labels.push(timeNow);
-            chart.data.datasets[0].data.push(indibizRxForChart);
-            chart.data.datasets[1].data.push(omnRxForChart);
-            chart.update();
+            const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            if (chartObj.data.labels.length > 20) { chartObj.data.labels.shift(); chartObj.data.datasets.forEach(d => d.data.shift()); }
+            chartObj.data.labels.push(timeNow);
+            chartObj.data.datasets[0].data.push(indibizRxForChart);
+            chartObj.data.datasets[1].data.push(omnRxForChart);
+            chartObj.update();
 
             syncStatus.innerHTML = `✔️ Update Terakhir: ${new Date().toLocaleTimeString()}`;
             syncStatus.style.color = 'var(--up)';
         } catch (error) {
-            syncStatus.innerHTML = `❌ Gagal Menarik Data Zabbix API`;
+            syncStatus.innerHTML = `❌ Gagal Menarik Data API`;
             syncStatus.style.color = 'var(--down)';
         }
     }
