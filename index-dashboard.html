@@ -239,19 +239,19 @@
     // --- Pembersih Nama Metrik ---
     function cleanName(name) {
         let n = name.toUpperCase();
-        if (n.includes('ETHER1')) return n.includes('RECEIVED') ? 'INDIBIZ Rx' : 'INDIBIZ Tx';
-        if (n.includes('ETHER2')) return n.includes('RECEIVED') ? 'OMN Rx' : 'OMN Tx';
-        if (n.includes('ETHER3')) return n.includes('RECEIVED') ? 'WEBHOSTING Rx' : 'WEBHOSTING Tx';
-        if (n.includes('ETHER4')) return n.includes('RECEIVED') ? 'TOKO/MKT Rx' : 'TOKO/MKT Tx';
-        if (n.includes('ETHER5')) return n.includes('RECEIVED') ? 'NASS Rx' : 'NASS Tx';
-        if (n.includes('ETHER6')) return n.includes('RECEIVED') ? 'MESS PUTRI Rx' : 'MESS PUTRI Tx';
-        if (n.includes('ETHER7')) return n.includes('RECEIVED') ? 'RMH ATAS Rx' : 'RMH ATAS Tx';
-        if (n.includes('VLAN-WIFI()')) return n.includes('RECEIVED') ? 'WIFI Rx' : 'WIFI Tx';
-        if (n.includes('VLAN-CCTV-01')) return n.includes('RECEIVED') ? 'VLAN CCTV-01 Rx' : 'VLAN CCTV-01 Tx';
-        if (n.includes('VLAN-CCTV-11')) return n.includes('RECEIVED') ? 'VLAN CCTV-11 Rx' : 'VLAN CCTV-11 Tx';
-        if (n.includes('VLAN-WIFI.ID')) return n.includes('RECEIVED') ? 'WIFI.ID Rx' : 'WIFI.ID Tx';
-        if (n.includes('VLAN-PC')) return n.includes('RECEIVED') ? 'VLAN PC Rx' : 'VLAN PC Tx';
-        if (n.includes('INTERFACE NAS()')) return n.includes('RECEIVED') ? 'NAS Rx' : 'NAS Tx';
+        if (n.includes('ETHER1')) return n.includes('RECEIVED') ? 'ETR1 INDIBIZ Rx' : 'ETR1 INDIBIZ Tx';
+        if (n.includes('ETHER2')) return n.includes('RECEIVED') ? 'ETR2 OMN Rx' : 'ETR2 OMN Tx';
+        if (n.includes('ETHER3')) return n.includes('RECEIVED') ? 'ETR3 WEBHOSTING Rx' : 'ETR3 WEBHOSTING Tx';
+        if (n.includes('ETHER4')) return n.includes('RECEIVED') ? 'ETR4 TOKO/MARKETING Rx' : 'ETR4 TOKO/MARKETING Tx';
+        if (n.includes('ETHER5')) return n.includes('RECEIVED') ? 'ETR5 NASS Rx' : 'ETR5 NASS Tx';
+        if (n.includes('ETHER6')) return n.includes('RECEIVED') ? 'ETR6 MESS PUTRI Rx' : 'ETR6 MESS PUTRI Tx';
+        if (n.includes('ETHER7')) return n.includes('RECEIVED') ? 'ETR7 RUMAH ATAS Rx' : 'ETR7 RUMAH ATAS Tx';
+        if (n.includes('VLAN-WIFI()')) return n.includes('RECEIVED') ? 'ETR8 VLAN WIFI Rx' : 'ETR8 VLAN WIFI Tx';
+        if (n.includes('VLAN-CCTV-01')) return n.includes('RECEIVED') ? 'ETR8 VLAN CCTV-01 Rx' : 'ETR8 VLAN CCTV-01 Tx';
+        if (n.includes('VLAN-CCTV-11')) return n.includes('RECEIVED') ? 'ETR8 VLAN CCTV-11 Rx' : 'ETR8 VLAN CCTV-11 Tx';
+        if (n.includes('VLAN-WIFI.ID')) return n.includes('RECEIVED') ? 'ETR8 VLAN WIFI.ID Rx' : 'ETR8 VLAN WIFI.ID Tx';
+        if (n.includes('VLAN-PC')) return n.includes('RECEIVED') ? 'ETR8 VLAN PC Rx' : 'ETR8 VLAN PC Tx';
+        if (n.includes('INTERFACE NAS()')) return n.includes('RECEIVED') ? 'BRIDGE NAS Rx' : 'BRIDGE NAS Tx';
         if (n.includes('TEMPERATURE') || n.includes('SUHU')) return 'TEMPERATURE';
         if (n.includes('MEMORY UTILIZATION') || n.includes('RAM')) return 'RAM USAGE';
         if (n.includes('TOTAL MEMORY')) return 'TOTAL RAM';
