@@ -164,7 +164,7 @@
     
     <div id="zabbixTab" class="tab-content active">
         <div class="header-bar">
-            <h2>Dashboard Utama</h2>
+            <h2>Dashboard</h2>
             <div id="syncStatus" class="sync-indicator">⏳ Standby...</div>
         </div>
 
@@ -174,7 +174,7 @@
         </div>
 
         <div class="section-card">
-            <div class="section-title">📊 Visualisasi Traffic Uplink (INDIBIZ & OMN)</div>
+            <div class="section-title">📊 Traffic Uplink (INDIBIZ & OMN)</div>
             <div class="chart-wrapper"><canvas id="trafficChart"></canvas></div>
         </div>
 
@@ -184,12 +184,12 @@
         </div>
 
         <div class="section-card">
-            <div class="section-title">🌐 Kecepatan Jaringan (Uplink & Local VLAN)</div>
+            <div class="section-title">🌐 Network (Uplink & Local VLAN)</div>
             <div id="trafficGrid" class="traffic-grid">Sedang memuat...</div>
         </div>
 
         <div class="section-card">
-            <div class="section-title">📡 Latensi Perangkat Jaringan (Ping Non-CCTV)</div>
+            <div class="section-title">📡 Latensi Network (Ping Non-CCTV)</div>
             <div id="pingGrid" class="cctv-grid">Sedang memuat...</div>
         </div>
 
@@ -468,10 +468,10 @@
             chartObj.data.datasets[1].data.push(omnRxForChart);
             chartObj.update();
 
-            syncStatus.innerHTML = `✔️ Update Terakhir: ${new Date().toLocaleTimeString()}`;
+            syncStatus.innerHTML = `Update Terakhir: ${new Date().toLocaleTimeString()}`;
             syncStatus.style.color = 'var(--up)';
         } catch (error) {
-            syncStatus.innerHTML = `❌ Gagal Menarik Data API`;
+            syncStatus.innerHTML = `Gagal Menarik Data API`;
             syncStatus.style.color = 'var(--down)';
         }
     }
