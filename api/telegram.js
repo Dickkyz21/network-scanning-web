@@ -8,6 +8,7 @@ export default async function handler(req, res) {
         return res.status(500).json({ error: 'Environment variables belum lengkap.' });
     }
 
+    
     const headers = { 'Content-Type': 'application/json-rpc', 'Authorization': `Bearer ${ZABBIX_TOKEN}` };
 
     try {
