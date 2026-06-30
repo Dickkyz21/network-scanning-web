@@ -1,4 +1,4 @@
-export default async function handler(req, res) {
+module.exports = async (req, res) => {
     const ZABBIX_URL = process.env.ZABBIX_URL; 
     const ZABBIX_TOKEN = process.env.ZABBIX_TOKEN;
     const TELEGRAM_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
