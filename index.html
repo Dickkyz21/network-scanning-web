@@ -381,6 +381,16 @@
                 const hostName = item.hosts[0].name;
                 const cName = cleanName(nameOriginal); 
 
+                // TANGKAP UPTIME (HARDWARE) DI SINI
+                if (nameOriginal.toLowerCase().includes('uptime')) {
+                    let uptimeSec = parseInt(item.lastvalue, 10);
+                    let d = Math.floor(uptimeSec / 86400);
+                    let h = Math.floor((uptimeSec % 86400) / 3600);
+                    let m = Math.floor((uptimeSec % 3600) / 60);
+                    document.getElementById('routerUptime').innerText = `⏱️ Uptime: ${d}h ${h}j ${m}m`;
+                    return; // Skip agar tidak masuk ke grid di bawah
+                }
+
                 if (hostName.toLowerCase().includes('cctv') && nameOriginal.includes("ICMP")) {
                     pingMap[hostName] = (val * 1000).toFixed(1);
                     return; 
