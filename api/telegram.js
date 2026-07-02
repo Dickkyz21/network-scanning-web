@@ -1,4 +1,4 @@
-export default async function handler(req, res) {
+const handler = async (req, res) => {
     const ZABBIX_URL = process.env.ZABBIX_URL; 
     const ZABBIX_TOKEN = process.env.ZABBIX_TOKEN;
     const TELEGRAM_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
@@ -11,7 +11,7 @@ export default async function handler(req, res) {
     const headers = { 'Content-Type': 'application/json-rpc', 'Authorization': `Bearer ${ZABBIX_TOKEN}` };
 
     // --- Fungsi Helper Pembersih Nama ---
-    function cleanName(name) {
+    const cleanName = (name) => {
         let n = name.toUpperCase();
         if (n.includes('ETHER1')) return n.includes('RECEIVED') ? 'INDIBIZ Rx' : 'INDIBIZ Tx';
         if (n.includes('ETHER2')) return n.includes('RECEIVED') ? 'OMN Rx' : 'OMN Tx';
@@ -29,23 +29,23 @@ export default async function handler(req, res) {
         if (n.includes('MEMORY')) return n.includes('TOTAL') ? 'TOTAL RAM' : (n.includes('USED') ? 'USED RAM' : 'RAM USAGE');
         if (n.includes('CPU UTILIZATION')) return 'CPU CORE ' + name.split(':')[0];
         return name;
-    }
+    };
 
     // --- Fungsi Format Traffic & Kondisi Jaringan ---
-    function formatTrafficStr(valRaw) {
+    const formatTrafficStr = (valRaw) => {
         if (valRaw === 0) return '0.00 Mbps';
         if (valRaw < 1000000) return (valRaw/1000).toFixed(1) + ' Kbps';
         return (valRaw/1000000).toFixed(2) + ' Mbps';
-    }
+    };
     
-    function getCondition(rx, tx) {
+    const getCondition = (rx, tx) => {
         if (rx === 0 && tx === 0) return '🔴 MATI';
         if (rx < 1000000 && tx < 1000000) return '🟠 IDLE';
         return '🟢 NORMAL';
-    }
+    };
 
     try {
-        // 1. Tarik Data dari Zabbix API (Sama dengan format zabbix.js)
+        // 1. Tarik Data dari Zabbix API
         const [triggerRes, metricRes] = await Promise.all([
             fetch(ZABBIX_URL, { method: 'POST', headers, body: JSON.stringify({ jsonrpc: "2.0", method: "trigger.get", params: { output: ["description"], filter: { value: 1 }, sortfield: "priority", sortorder: "DESC", skipDependent: true }, id: 1 }) }),
             fetch(ZABBIX_URL, { method: 'POST', headers, body: JSON.stringify({ jsonrpc: "2.0", method: "item.get", params: { output: ["name", "lastvalue", "units"], selectHosts: ["name"], searchByAny: true, search: { name: ["CPU", "Temperature", "Uptime (hardware)", "ICMP response time", "Memory", "Interface ether1", "Interface ether2", "Interface ether3", "Interface ether4", "Interface ether5", "Interface ether6", "Interface ether7", "vlan-wifi", "vlan-CCTV", "vlan-WIFI.ID", "vlan-PC", "Interface nas"] }, filter: { status: 0 }, limit: 150 }, id: 3 }) })
@@ -108,7 +108,7 @@ export default async function handler(req, res) {
             }
         });
 
-        // 3. Merakit Pesan (Menggunakan parse_mode: HTML untuk menghindari error Markdown)
+        // 3. Merakit Pesan 
         let msg = `<b>📊 DAFFI IT - LAPORAN KONDISI JARINGAN</b>\n\n`;
 
         // ALERT
@@ -158,8 +158,11 @@ export default async function handler(req, res) {
             body: JSON.stringify({ chat_id: CHAT_ID, text: msg, parse_mode: 'HTML' })
         });
 
-        res.status(200).json({ success: true, message: 'Laporan Detail berhasil dikirim ke Telegram.' });
+        return res.status(200).json({ success: true, message: 'Laporan Detail berhasil dikirim ke Telegram.' });
     } catch (error) {
-        res.status(500).json({ error: 'Gagal membuat laporan telegram', details: error.message });
+        return res.status(500).json({ error: 'Gagal membuat laporan telegram', details: error.message });
     }
-}
+};
+
+// ES6 Default Export yang diinginkan GitHub/Vercel
+export default handler;
