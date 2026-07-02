@@ -1,4 +1,4 @@
-const handler = async (req, res) => {
+export default async (req, res) => {
     const ZABBIX_URL = process.env.ZABBIX_URL; 
     const ZABBIX_TOKEN = process.env.ZABBIX_TOKEN;
     const TELEGRAM_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
@@ -10,7 +10,7 @@ const handler = async (req, res) => {
 
     const headers = { 'Content-Type': 'application/json-rpc', 'Authorization': `Bearer ${ZABBIX_TOKEN}` };
 
-    // --- Fungsi Helper Pembersih Nama ---
+    // --- Fungsi Helper (Menggunakan Arrow Function murni) ---
     const cleanName = (name) => {
         let n = name.toUpperCase();
         if (n.includes('ETHER1')) return n.includes('RECEIVED') ? 'INDIBIZ Rx' : 'INDIBIZ Tx';
@@ -31,7 +31,6 @@ const handler = async (req, res) => {
         return name;
     };
 
-    // --- Fungsi Format Traffic & Kondisi Jaringan ---
     const formatTrafficStr = (valRaw) => {
         if (valRaw === 0) return '0.00 Mbps';
         if (valRaw < 1000000) return (valRaw/1000).toFixed(1) + ' Kbps';
@@ -63,28 +62,25 @@ const handler = async (req, res) => {
         let cctvTotal = 0, cctvOnline = 0, offlineCCTVNames = [];
 
         // 2. Parsing Data
-        (metrics.result || []).forEach(item => {
+        (metrics.result || []).forEach((item) => {
             let val = parseFloat(item.lastvalue);
             let unit = item.units || '';
             const nameOriginal = item.name;
             const hostName = item.hosts[0]?.name || '';
             const cName = cleanName(nameOriginal);
 
-            // A. Uptime Hardware
             if (nameOriginal.toLowerCase().includes('uptime')) {
                 let d = Math.floor(val / 86400), h = Math.floor((val % 86400) / 3600), m = Math.floor((val % 3600) / 60);
                 systemInfo.uptime = `${d}h ${h}j ${m}m`;
                 return;
             }
 
-            // B. CCTV Status (Berdasarkan ICMP/Ping)
             if (hostName.toLowerCase().includes('cctv') && nameOriginal.includes("ICMP")) {
                 cctvTotal++;
                 if (val > 0) { cctvOnline++; } else { offlineCCTVNames.push(hostName.replace(/cctv\s*[-_]?\s*/i, '').toUpperCase()); }
                 return;
             }
 
-            // C. Traffic Interfaces (Bits)
             if (cName.includes('Rx') || cName.includes('Tx')) {
                 let baseName = cName.replace(' Rx', '').replace(' Tx', '').trim();
                 let bitValue = (nameOriginal.includes("Bits") || unit === 'bps') ? val : val; 
@@ -93,7 +89,6 @@ const handler = async (req, res) => {
                 if (cName.includes('Rx')) trafficGroups[baseName].rxRaw = bitValue;
                 if (cName.includes('Tx')) trafficGroups[baseName].txRaw = bitValue;
             }
-            // D. System Resource
             else if (cName.includes('TEMPERATURE') || cName.includes('RAM') || cName.includes('CPU')) {
                 if (unit === 'B') { val = (val / 1048576).toFixed(0) + ' MB'; } 
                 else if (unit === '%' || unit === 'C' || unit === '°C') { val = val.toFixed(1) + (unit==='%'?' %':' °C'); }
@@ -102,28 +97,24 @@ const handler = async (req, res) => {
                 if (cName.includes('RAM USAGE')) systemInfo.ram = val;
                 if (cName.includes('TEMPERATURE')) systemInfo.temp = val;
             }
-            // E. Ping Non-CCTV (Access Point, dsb)
             else if (nameOriginal.includes('Ping') || nameOriginal.includes('ICMP')) {
                 pingList.push({ name: hostName, val: val });
             }
         });
 
-        // 3. Merakit Pesan 
+        // 3. Merakit Pesan
         let msg = `<b>📊 DAFFI IT - LAPORAN KONDISI JARINGAN</b>\n\n`;
 
-        // ALERT
         msg += `<b>🚨 ALERT SISTEM (${activeAlerts.length})</b>\n`;
         if (activeAlerts.length === 0) { msg += `✅ Semua sistem normal tanpa kendala.\n\n`; } 
         else { activeAlerts.forEach(a => msg += `• ❌ ${a.description}\n`); msg += `\n`; }
 
-        // MIKROTIK
         msg += `<b>🖥️ STATUS MIKROTIK</b>\n`;
         msg += `⏱ Uptime : <code>${systemInfo.uptime}</code>\n`;
         msg += `🌡 Suhu   : <code>${systemInfo.temp}</code>\n`;
         msg += `🧠 CPU    : <code>${systemInfo.cpu}</code>\n`;
         msg += `💾 RAM    : <code>${systemInfo.ram}</code>\n\n`;
 
-        // UPLINK & LOCAL TRAFFIC
         let uplinkTxt = '', localTxt = '';
         for (const [tName, tData] of Object.entries(trafficGroups)) {
             let cond = getCondition(tData.rxRaw, tData.txRaw);
@@ -134,7 +125,6 @@ const handler = async (req, res) => {
         msg += `<b>🌐 JARINGAN UPLINK (ISP)</b>\n${uplinkTxt || 'Data tidak tersedia\n'}\n`;
         msg += `<b>🖧 JARINGAN LOKAL & VLAN</b>\n${localTxt || 'Data tidak tersedia\n'}\n`;
 
-        // PING PERANGKAT
         msg += `<b>📡 LATENSI PERANGKAT (NON-CCTV)</b>\n`;
         if (pingList.length === 0) { msg += `Data tidak tersedia\n\n`; }
         else {
@@ -145,7 +135,6 @@ const handler = async (req, res) => {
             msg += `\n`;
         }
 
-        // CCTV STATUS
         msg += `<b>📹 STATUS CCTV (${cctvOnline}/${cctvTotal} ONLINE)</b>\n`;
         if (offlineCCTVNames.length > 0) { msg += `⚠️ <b>OFFLINE:</b> ${offlineCCTVNames.join(', ')}\n`; } 
         else { msg += `✅ Seluruh CCTV terpantau hidup dan responsif.\n`; }
@@ -163,6 +152,3 @@ const handler = async (req, res) => {
         return res.status(500).json({ error: 'Gagal membuat laporan telegram', details: error.message });
     }
 };
-
-// ES6 Default Export yang diinginkan GitHub/Vercel
-export default handler;
