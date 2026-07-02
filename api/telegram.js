@@ -1,4 +1,4 @@
-export default async (req, res) => {
+const telegramHandler = async (req, res) => {
     const ZABBIX_URL = process.env.ZABBIX_URL; 
     const ZABBIX_TOKEN = process.env.ZABBIX_TOKEN;
     const TELEGRAM_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
@@ -10,7 +10,7 @@ export default async (req, res) => {
 
     const headers = { 'Content-Type': 'application/json-rpc', 'Authorization': `Bearer ${ZABBIX_TOKEN}` };
 
-    // --- Fungsi Helper (Menggunakan Arrow Function murni) ---
+    // --- Fungsi Helper (Menggunakan Arrow Function) ---
     const cleanName = (name) => {
         let n = name.toUpperCase();
         if (n.includes('ETHER1')) return n.includes('RECEIVED') ? 'INDIBIZ Rx' : 'INDIBIZ Tx';
@@ -152,3 +152,5 @@ export default async (req, res) => {
         return res.status(500).json({ error: 'Gagal membuat laporan telegram', details: error.message });
     }
 };
+
+export default telegramHandler;
