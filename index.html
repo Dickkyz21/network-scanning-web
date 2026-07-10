@@ -483,6 +483,14 @@
                                 <div class="wf-pill">◷ Elapsed <strong id="wfElapsedLive">00:00</strong></div>
                             </div>
                             <div class="wf-chart-grid">
+                                <div class="wf-chart-box latency">
+                                    <div class="wf-chart-box-head">
+                                        <span class="wf-chart-box-title">Latency</span>
+                                        <span id="wfLatencyChartValue" class="wf-chart-box-value">- ms</span>
+                                    </div>
+                                    <div class="wf-main-chart-wrap"><canvas id="wfLatencyChart" class="wf-main-chart"></canvas></div>
+                                    <div class="wf-chart-time"><span>0 sec</span><span>30 sec</span></div>
+                                </div>
                                 <div class="wf-chart-box download">
                                     <div class="wf-chart-box-head">
                                         <span class="wf-chart-box-title">Download</span>
@@ -497,14 +505,6 @@
                                         <span id="wfUploadChartValue" class="wf-chart-box-value">0.00 Mbps</span>
                                     </div>
                                     <div class="wf-main-chart-wrap"><canvas id="wfUploadChart" class="wf-main-chart"></canvas></div>
-                                    <div class="wf-chart-time"><span>0 sec</span><span>30 sec</span></div>
-                                </div>
-                                <div class="wf-chart-box latency">
-                                    <div class="wf-chart-box-head">
-                                        <span class="wf-chart-box-title">Latency</span>
-                                        <span id="wfLatencyChartValue" class="wf-chart-box-value">- ms</span>
-                                    </div>
-                                    <div class="wf-main-chart-wrap"><canvas id="wfLatencyChart" class="wf-main-chart"></canvas></div>
                                     <div class="wf-chart-time"><span>0 sec</span><span>30 sec</span></div>
                                 </div>
                             </div>
@@ -1348,25 +1348,41 @@
         if (valueEl) valueEl.innerText = formatNumber(mbps, 2);
     }
 
-    const wfChartState = { points: [], renderedPoints: [], maxSeconds: 30, animationFrame: null };
+    const wfChartState = {
+        series: { latency: [], download: [], upload: [] },
+        renderedSeries: { latency: [], download: [], upload: [] },
+        phaseStartedAt: { latency: performance.now(), download: performance.now(), upload: performance.now() },
+        maxSeconds: 30,
+        animationFrame: null
+    };
 
     function resetWfChart() {
-        wfChartState.points = [];
-        wfChartState.renderedPoints = [];
+        wfChartState.series = { latency: [], download: [], upload: [] };
+        wfChartState.renderedSeries = { latency: [], download: [], upload: [] };
+        const now = performance.now();
+        wfChartState.phaseStartedAt = { latency: now, download: now, upload: now };
         ['wfDownloadChartValue', 'wfUploadChartValue'].forEach(id => document.getElementById(id).innerText = '0.00 Mbps');
         document.getElementById('wfLatencyChartValue').innerText = '- ms';
         drawWfMainChart();
     }
 
+    function startWfChartPhase(field) {
+        wfChartState.phaseStartedAt[field] = performance.now();
+        wfChartState.series[field] = [];
+        wfChartState.renderedSeries[field] = [];
+        scheduleWfChartDraw();
+    }
+
     function addWfChartPoint(testStartedAt, patch) {
-        const previous = wfChartState.points[wfChartState.points.length - 1] || { download: 0, upload: 0, latency: 0 };
-        wfChartState.points.push({
-            t: Math.min(wfChartState.maxSeconds, (performance.now() - testStartedAt) / 1000),
-            download: patch.download ?? previous.download ?? 0,
-            upload: patch.upload ?? previous.upload ?? 0,
-            latency: patch.latency ?? previous.latency ?? 0
+        ['latency', 'download', 'upload'].forEach(field => {
+            if (patch[field] === undefined) return;
+            const series = wfChartState.series[field];
+            series.push({
+                t: Math.min(wfChartState.maxSeconds, (performance.now() - wfChartState.phaseStartedAt[field]) / 1000),
+                value: patch[field] || 0
+            });
+            if (series.length > 220) series.shift();
         });
-        if (wfChartState.points.length > 220) wfChartState.points.shift();
         scheduleWfChartDraw();
     }
 
@@ -1379,50 +1395,40 @@
     }
 
     function drawWfMainChart() {
-        const targetPoints = wfChartState.points;
-        if (wfChartState.renderedPoints.length > targetPoints.length) {
-            wfChartState.renderedPoints = wfChartState.renderedPoints.slice(0, targetPoints.length);
-        }
-        while (wfChartState.renderedPoints.length < targetPoints.length) {
-            const target = targetPoints[wfChartState.renderedPoints.length];
-            const previous = wfChartState.renderedPoints[wfChartState.renderedPoints.length - 1] || { download: 0, upload: 0, latency: 0 };
-            wfChartState.renderedPoints.push({
-                t: target.t,
-                download: previous.download || 0,
-                upload: previous.upload || 0,
-                latency: previous.latency || 0
-            });
-        }
-
         let needsMoreFrames = false;
-        wfChartState.renderedPoints = wfChartState.renderedPoints.map((point, index) => {
-            const target = targetPoints[index] || point;
-            const next = {
-                t: target.t,
-                download: point.download + ((target.download || 0) - (point.download || 0)) * 0.24,
-                upload: point.upload + ((target.upload || 0) - (point.upload || 0)) * 0.24,
-                latency: point.latency + ((target.latency || 0) - (point.latency || 0)) * 0.24
-            };
-            if (
-                Math.abs((target.download || 0) - next.download) > 0.05 ||
-                Math.abs((target.upload || 0) - next.upload) > 0.05 ||
-                Math.abs((target.latency || 0) - next.latency) > 0.5
-            ) {
-                needsMoreFrames = true;
+        ['latency', 'download', 'upload'].forEach(field => {
+            const targetSeries = wfChartState.series[field];
+            const renderedSeries = wfChartState.renderedSeries[field];
+            if (renderedSeries.length > targetSeries.length) {
+                wfChartState.renderedSeries[field] = renderedSeries.slice(0, targetSeries.length);
             }
-            return next;
+            while (wfChartState.renderedSeries[field].length < targetSeries.length) {
+                const target = targetSeries[wfChartState.renderedSeries[field].length];
+                const previous = wfChartState.renderedSeries[field][wfChartState.renderedSeries[field].length - 1] || { value: 0 };
+                wfChartState.renderedSeries[field].push({ t: target.t, value: previous.value || 0 });
+            }
+            wfChartState.renderedSeries[field] = wfChartState.renderedSeries[field].map((point, index) => {
+                const target = targetSeries[index] || point;
+                const next = {
+                    t: target.t,
+                    value: point.value + ((target.value || 0) - (point.value || 0)) * 0.24
+                };
+                const tolerance = field === 'latency' ? 0.5 : 0.05;
+                if (Math.abs((target.value || 0) - next.value) > tolerance) needsMoreFrames = true;
+                return next;
+            });
         });
 
         drawSingleWfChart('wfDownloadChart', 'download', '#58dff5', 'Mbps', 100);
         drawSingleWfChart('wfUploadChart', 'upload', '#42f2a2', 'Mbps', 100);
         drawSingleWfChart('wfLatencyChart', 'latency', '#a875ff', 'ms', 250);
 
-        const last = wfChartState.points[wfChartState.points.length - 1];
-        if (last) {
-            document.getElementById('wfDownloadChartValue').innerText = `${formatNumber(last.download, 2)} Mbps`;
-            document.getElementById('wfUploadChartValue').innerText = `${formatNumber(last.upload, 2)} Mbps`;
-            document.getElementById('wfLatencyChartValue').innerText = `${formatNumber(last.latency, 1)} ms`;
-        }
+        const lastDownload = wfChartState.series.download[wfChartState.series.download.length - 1];
+        const lastUpload = wfChartState.series.upload[wfChartState.series.upload.length - 1];
+        const lastLatency = wfChartState.series.latency[wfChartState.series.latency.length - 1];
+        if (lastDownload) document.getElementById('wfDownloadChartValue').innerText = `${formatNumber(lastDownload.value, 2)} Mbps`;
+        if (lastUpload) document.getElementById('wfUploadChartValue').innerText = `${formatNumber(lastUpload.value, 2)} Mbps`;
+        if (lastLatency) document.getElementById('wfLatencyChartValue').innerText = `${formatNumber(lastLatency.value, 1)} ms`;
         if (needsMoreFrames) scheduleWfChartDraw();
     }
 
@@ -1438,8 +1444,8 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, width, height);
 
-        const points = wfChartState.renderedPoints;
-        const maxValue = Math.max(minimumMax, ...wfChartState.points.map(p => p[field] || 0)) * 1.08;
+        const points = wfChartState.renderedSeries[field];
+        const maxValue = Math.max(minimumMax, ...wfChartState.series[field].map(p => p.value || 0)) * 1.08;
         const plotX = value => Math.max(0, Math.min(width, (value / wfChartState.maxSeconds) * width));
         const plotY = value => height - Math.max(0, Math.min(1, value / maxValue)) * height;
 
@@ -1478,14 +1484,14 @@
         ctx.beginPath();
         points.forEach((point, index) => {
             const x = plotX(point.t);
-            const y = plotY(point[field] || 0);
+                const y = plotY(point.value || 0);
             if (index === 0) {
                 ctx.moveTo(x, y);
                 return;
             }
             const previous = points[index - 1];
             const previousX = plotX(previous.t);
-            const previousY = plotY(previous[field] || 0);
+            const previousY = plotY(previous.value || 0);
             const midX = (previousX + x) / 2;
             ctx.bezierCurveTo(midX, previousY, midX, y, x, y);
         });
@@ -1494,7 +1500,7 @@
         const last = points[points.length - 1];
         ctx.fillStyle = color;
         ctx.beginPath();
-        ctx.arc(plotX(last.t), plotY(last[field] || 0), 4, 0, Math.PI * 2);
+        ctx.arc(plotX(last.t), plotY(last.value || 0), 4, 0, Math.PI * 2);
         ctx.fill();
     }
 
@@ -1752,6 +1758,7 @@
             resetWfLiveUi();
 
             setWfPhase('Latency');
+            startWfChartPhase('latency');
             document.getElementById('wfRunTitle').innerText = 'Measuring baseline latency';
             setWfStatus('Mengukur baseline latency');
             const idleLiveSamples = [];
@@ -1760,7 +1767,7 @@
                 updateWfElapsed(testStartedAt);
                 document.getElementById('wfLatencyLive').innerText = `${formatNumber(sample, 1)} ms`;
                 document.getElementById('wfLatencyValue').innerText = `${formatNumber(sample, 1)} ms`;
-                addWfChartPoint(testStartedAt, { latency: sample, download: 0, upload: 0 });
+                addWfChartPoint(testStartedAt, { latency: sample });
                 drawSparkline('wfLatencySpark', idleLiveSamples);
                 setWfProgress((index / count) * 22);
             });
@@ -1769,6 +1776,7 @@
             drawSparkline('wfLatencySpark', idleSamples);
 
             setWfPhase('Download');
+            startWfChartPhase('download');
             document.getElementById('wfRunTitle').innerText = 'Measuring download throughput';
             setWfStatus('Mengukur download dan latency saat jaringan dibebani');
             const downloadResult = await measureExternalLoadedLatency('download', progress => {
@@ -1780,13 +1788,14 @@
                     const liveDelta = Math.max(0, liveStats.mean - unloaded.mean);
                     document.getElementById('wfLoadedLatencyValue').innerText = `${formatNumber(liveStats.mean, 1)} ms`;
                     document.getElementById('wfIncreaseValue').innerText = `+${formatNumber(liveDelta, 1)} ms`;
-                    addWfChartPoint(testStartedAt, { download: progress.speed?.mbps || 0, upload: 0, latency: progress.latestLatency });
+                    addWfChartPoint(testStartedAt, { download: progress.speed?.mbps || 0 });
                     drawSparkline('wfDownloadSpark', progress.samples);
                 }
                 setWfProgress(22 + (progress.progress || 0) * 39);
             });
 
             setWfPhase('Upload');
+            startWfChartPhase('upload');
             document.getElementById('wfRunTitle').innerText = 'Measuring upload throughput';
             setWfStatus('Mengukur upload dan latency saat jaringan dibebani');
             const uploadResult = await measureExternalLoadedLatency('upload', progress => {
@@ -1798,7 +1807,7 @@
                     const liveDelta = Math.max(0, liveStats.mean - unloaded.mean);
                     document.getElementById('wfLoadedLatencyValue').innerText = `${formatNumber(liveStats.mean, 1)} ms`;
                     document.getElementById('wfIncreaseValue').innerText = `+${formatNumber(liveDelta, 1)} ms`;
-                    addWfChartPoint(testStartedAt, { download: downloadResult.speed.mbps, upload: progress.speed?.mbps || 0, latency: progress.latestLatency });
+                    addWfChartPoint(testStartedAt, { upload: progress.speed?.mbps || 0 });
                     drawSparkline('wfUploadSpark', progress.samples);
                 }
                 setWfProgress(61 + (progress.progress || 0) * 39);
