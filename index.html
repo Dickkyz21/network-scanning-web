@@ -265,11 +265,12 @@
         .wf-main-chart-wrap { position: relative; height: 96px; }
         .wf-main-chart { width: 100%; height: 100%; display: block; }
         .wf-chart-time { display: none; }
-        .wf-live-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
-        .wf-live-card { background: rgba(11, 22, 40, 0.72); border: 1px solid #1d3553; border-radius: 6px; padding: 10px 12px; text-align: left; }
-        .wf-live-label { color: #8fb0d8; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
-        .wf-live-value { color: var(--title); font-family: "Consolas", monospace; font-size: 1.08rem; font-weight: 900; white-space: nowrap; }
-        .wf-live-sub { color: #8fb0d8; font-family: "Consolas", monospace; font-size: 0.72rem; margin-top: 4px; min-height: 16px; }
+        .wf-stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; overflow: hidden; border: 1px solid #1d3553; border-radius: 10px; background: rgba(11, 22, 40, 0.72); }
+        .wf-stat-cell { min-height: 76px; padding: 14px 18px; border-right: 1px solid #1d3553; border-bottom: 1px solid #1d3553; box-sizing: border-box; }
+        .wf-stat-cell:nth-child(4n) { border-right: none; }
+        .wf-stat-cell:nth-child(n+5) { border-bottom: none; }
+        .wf-stat-label { color: #8fb0d8; font-size: 0.78rem; margin-bottom: 14px; }
+        .wf-stat-value { color: var(--title); font-family: "Consolas", monospace; font-size: 0.95rem; font-weight: 900; white-space: nowrap; }
         .wf-quality-panel { padding: 24px; }
         .wf-quality-title { color: #fff; font-size: 1.1rem; font-weight: 900; margin-bottom: 26px; }
         .wf-score-row { display: flex; align-items: center; gap: 20px; padding-bottom: 26px; border-bottom: 1px solid #203856; }
@@ -355,7 +356,11 @@
             .iqt-flow { padding: 18px 0; }
             .wf-shell { padding: 16px; }
             .wf-header { align-items: flex-start; }
-            .wf-dashboard-grid, .wf-live-grid, .wf-app-panel { grid-template-columns: 1fr; }
+            .wf-dashboard-grid, .wf-app-panel { grid-template-columns: 1fr; }
+            .wf-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .wf-stat-cell, .wf-stat-cell:nth-child(4n), .wf-stat-cell:nth-child(n+5) { border-right: 1px solid #1d3553; border-bottom: 1px solid #1d3553; }
+            .wf-stat-cell:nth-child(2n) { border-right: none; }
+            .wf-stat-cell:nth-child(n+7) { border-bottom: none; }
             .wf-chart-panel, .wf-quality-panel { padding: 16px; }
             .wf-chart-head { flex-direction: column; }
             .wf-chart-title { font-size: 1.35rem; }
@@ -511,27 +516,15 @@
                                     <div class="wf-chart-time"><span>-30 sec</span><span>now</span></div>
                                 </div>
                             </div>
-                            <div class="wf-live-grid">
-                                <div class="wf-live-card">
-                                    <div class="wf-live-label">Download</div>
-                                    <div id="wfDownloadLive" class="wf-live-value">0.00 Mbps</div>
-                                    <div id="wfDownloadBytes" class="wf-live-sub">0.00 MB</div>
-                                </div>
-                                <div class="wf-live-card">
-                                    <div class="wf-live-label">Upload</div>
-                                    <div id="wfUploadLive" class="wf-live-value">0.00 Mbps</div>
-                                    <div id="wfUploadBytes" class="wf-live-sub">0.00 MB</div>
-                                </div>
-                                <div class="wf-live-card">
-                                    <div class="wf-live-label">Realtime latency</div>
-                                    <div id="wfLatencyLive" class="wf-live-value">- ms</div>
-                                    <div class="wf-live-sub">sample aktif</div>
-                                </div>
-                                <div class="wf-live-card">
-                                    <div class="wf-live-label">Packet loss</div>
-                                    <div id="wfPacketLossLive" class="wf-live-value">0.0%</div>
-                                    <div class="wf-live-sub">browser fetch</div>
-                                </div>
+                            <div class="wf-stats-grid">
+                                <div class="wf-stat-cell"><div class="wf-stat-label">Jitter</div><div id="wfStatJitter" class="wf-stat-value">- ms</div></div>
+                                <div class="wf-stat-cell"><div class="wf-stat-label">Min</div><div id="wfStatMin" class="wf-stat-value">- ms</div></div>
+                                <div class="wf-stat-cell"><div class="wf-stat-label">Max</div><div id="wfStatMax" class="wf-stat-value">- ms</div></div>
+                                <div class="wf-stat-cell"><div class="wf-stat-label">Mean</div><div id="wfStatMean" class="wf-stat-value">- ms</div></div>
+                                <div class="wf-stat-cell"><div class="wf-stat-label">Median</div><div id="wfStatMedian" class="wf-stat-value">- ms</div></div>
+                                <div class="wf-stat-cell"><div class="wf-stat-label">25th percentile</div><div id="wfStatP25" class="wf-stat-value">- ms</div></div>
+                                <div class="wf-stat-cell"><div class="wf-stat-label">75th percentile</div><div id="wfStatP75" class="wf-stat-value">- ms</div></div>
+                                <div class="wf-stat-cell"><div class="wf-stat-label">95th percentile</div><div id="wfStatP95" class="wf-stat-value">- ms</div></div>
                             </div>
                         </div>
 
@@ -1288,16 +1281,11 @@
         setWfPhase('Latency');
         document.getElementById('wfRunTitle').innerText = 'Measuring baseline latency';
         document.getElementById('wfElapsedLive').innerText = '00:00';
-        document.getElementById('wfDownloadLive').innerText = '0.00 Mbps';
-        document.getElementById('wfUploadLive').innerText = '0.00 Mbps';
-        document.getElementById('wfDownloadBytes').innerText = '0.00 MB';
-        document.getElementById('wfUploadBytes').innerText = '0.00 MB';
-        document.getElementById('wfLatencyLive').innerText = '- ms';
+        updateWfLatencyStats();
         document.getElementById('wfLatencyValue').innerText = '- ms';
         document.getElementById('wfLoadedLatencyValue').innerText = '- ms';
         document.getElementById('wfIncreaseValue').innerText = '- ms';
         document.getElementById('wfPacketLossValue').innerText = '0.0%';
-        document.getElementById('wfPacketLossLive').innerText = '0.0%';
         document.getElementById('wfGradeValue').innerText = '--';
         document.getElementById('wfGradeState').innerText = 'Running';
         document.getElementById('wfQualityHeadline').innerText = 'Testing';
@@ -1315,16 +1303,11 @@
         document.getElementById('wfRunTitle').innerText = 'Network quality dashboard';
         setWfStatus('Dashboard siap. Klik Mulai speed test untuk menjalankan pengukuran realtime.');
         document.getElementById('wfElapsedLive').innerText = '00:00';
-        document.getElementById('wfDownloadLive').innerText = '0.00 Mbps';
-        document.getElementById('wfUploadLive').innerText = '0.00 Mbps';
-        document.getElementById('wfDownloadBytes').innerText = '0.00 MB';
-        document.getElementById('wfUploadBytes').innerText = '0.00 MB';
-        document.getElementById('wfLatencyLive').innerText = '- ms';
+        updateWfLatencyStats();
         document.getElementById('wfLatencyValue').innerText = '- ms';
         document.getElementById('wfLoadedLatencyValue').innerText = '- ms';
         document.getElementById('wfIncreaseValue').innerText = '- ms';
         document.getElementById('wfPacketLossValue').innerText = '0.0%';
-        document.getElementById('wfPacketLossLive').innerText = '0.0%';
         updateWfQuality();
         updateWfApplications();
         resetWfChart();
@@ -1338,17 +1321,28 @@
     }
 
     function updateWfSpeedLive(type, stat) {
-        const targetId = type === 'download' ? 'wfDownloadLive' : 'wfUploadLive';
         const valueId = type === 'download' ? 'wfDownloadValue' : 'wfUploadValue';
-        const bytesId = type === 'download' ? 'wfDownloadBytes' : 'wfUploadBytes';
         const chartValueId = type === 'download' ? 'wfDownloadChartValue' : 'wfUploadChartValue';
         const mbps = stat?.mbps || 0;
-        const megabytes = (stat?.bytes || 0) / 1000000;
-        document.getElementById(targetId).innerText = `${formatNumber(mbps, 2)} Mbps`;
         document.getElementById(chartValueId).innerText = `${formatNumber(mbps, 2)} Mbps`;
-        document.getElementById(bytesId).innerText = `${formatNumber(megabytes, 2)} MB`;
         const valueEl = document.getElementById(valueId);
         if (valueEl) valueEl.innerText = formatNumber(mbps, 2);
+    }
+
+    function updateWfLatencyStats(stats) {
+        const set = (id, value) => document.getElementById(id).innerText = value;
+        if (!stats || !stats.samples?.length) {
+            ['wfStatJitter', 'wfStatMin', 'wfStatMax', 'wfStatMean', 'wfStatMedian', 'wfStatP25', 'wfStatP75', 'wfStatP95'].forEach(id => set(id, '- ms'));
+            return;
+        }
+        set('wfStatJitter', `${formatNumber(stats.jitter, 1)} ms`);
+        set('wfStatMin', `${formatNumber(stats.min, 1)} ms`);
+        set('wfStatMax', `${formatNumber(stats.max, 1)} ms`);
+        set('wfStatMean', `${formatNumber(stats.mean, 1)} ms`);
+        set('wfStatMedian', `${formatNumber(stats.median, 1)} ms`);
+        set('wfStatP25', `${formatNumber(stats.p25, 1)} ms`);
+        set('wfStatP75', `${formatNumber(stats.p75, 1)} ms`);
+        set('wfStatP95', `${formatNumber(stats.p95, 1)} ms`);
     }
 
     const wfChartState = {
@@ -1757,14 +1751,15 @@
             const idleSamples = await measureExternalLatencySeries(18, (sample, index, count) => {
                 idleLiveSamples.push(sample);
                 updateWfElapsed(testStartedAt);
-                document.getElementById('wfLatencyLive').innerText = `${formatNumber(sample, 1)} ms`;
                 document.getElementById('wfLatencyValue').innerText = `${formatNumber(sample, 1)} ms`;
+                updateWfLatencyStats(getStats(idleLiveSamples));
                 addWfChartPoint(testStartedAt, { latency: sample });
                 drawSparkline('wfLatencySpark', idleLiveSamples);
                 setWfProgress((index / count) * 22);
             });
             const unloaded = getStats(idleSamples);
             document.getElementById('wfLatencyValue').innerText = `${formatNumber(unloaded.mean, 1)} ms`;
+            updateWfLatencyStats(unloaded);
             drawSparkline('wfLatencySpark', idleSamples);
 
             setWfPhase('Download');
@@ -1774,13 +1769,13 @@
             const downloadResult = await measureExternalLoadedLatency('download', progress => {
                 updateWfElapsed(testStartedAt);
                 updateWfSpeedLive('download', progress.speed);
-                document.getElementById('wfLatencyLive').innerText = `${formatNumber(progress.latestLatency, 1)} ms`;
                 if (progress.samples.length) {
                     const liveStats = getStats(progress.samples);
                     const liveDelta = Math.max(0, liveStats.mean - unloaded.mean);
                     document.getElementById('wfLoadedLatencyValue').innerText = `${formatNumber(liveStats.mean, 1)} ms`;
                     document.getElementById('wfIncreaseValue').innerText = `+${formatNumber(liveDelta, 1)} ms`;
                     document.getElementById('wfDownloadLatencyValue').innerText = `${formatNumber(liveStats.mean, 1)} ms`;
+                    updateWfLatencyStats(liveStats);
                     addWfChartPoint(testStartedAt, { download: progress.speed?.mbps || 0 });
                     drawSparkline('wfDownloadSpark', progress.samples);
                 }
@@ -1794,13 +1789,13 @@
             const uploadResult = await measureExternalLoadedLatency('upload', progress => {
                 updateWfElapsed(testStartedAt);
                 updateWfSpeedLive('upload', progress.speed);
-                document.getElementById('wfLatencyLive').innerText = `${formatNumber(progress.latestLatency, 1)} ms`;
                 if (progress.samples.length) {
                     const liveStats = getStats(progress.samples);
                     const liveDelta = Math.max(0, liveStats.mean - unloaded.mean);
                     document.getElementById('wfLoadedLatencyValue').innerText = `${formatNumber(liveStats.mean, 1)} ms`;
                     document.getElementById('wfIncreaseValue').innerText = `+${formatNumber(liveDelta, 1)} ms`;
                     document.getElementById('wfUploadLatencyValue').innerText = `${formatNumber(liveStats.mean, 1)} ms`;
+                    updateWfLatencyStats(liveStats);
                     addWfChartPoint(testStartedAt, { upload: progress.speed?.mbps || 0 });
                     drawSparkline('wfUploadSpark', progress.samples);
                 }
@@ -1836,6 +1831,11 @@
             updateWfElapsed(testStartedAt);
             updateWfQuality(results);
             updateWfApplications(results);
+            updateWfLatencyStats(getStats([
+                ...idleSamples,
+                ...downloadResult.stats.samples,
+                ...uploadResult.stats.samples
+            ]));
 
             drawSparkline('wfLatencySpark', idleSamples);
             drawSparkline('wfDownloadSpark', downloadResult.stats.samples);
