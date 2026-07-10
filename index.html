@@ -101,6 +101,51 @@
         .btn-primary:hover:not(:disabled) { background: var(--accent); color: #000; }
         .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
         .diag-box { background: rgba(0, 229, 255, 0.05); border-left: 4px solid var(--accent); padding: 15px; margin-top: 20px; border-radius: 6px; display: none;}
+
+        /* Bufferbloat Test */
+        .bufferbloat-shell { background: #f1f1f1; color: #223; border-radius: 8px; overflow: hidden; border: 1px solid #d7d7d7; }
+        .bufferbloat-actions { display: flex; gap: 12px; align-items: center; padding: 14px 16px; background: #ffffff; border-bottom: 1px solid #d8d8d8; }
+        .bufferbloat-actions .btn-primary { width: auto; min-width: 220px; margin-bottom: 0; background: #85095d; color: #fff; border: none; }
+        .bufferbloat-actions .btn-primary:hover:not(:disabled) { background: #6b064b; color: #fff; }
+        .test-status-text { color: #334; font-weight: 700; }
+        .result-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px; }
+        .result-panel { min-height: 168px; color: #fff; padding: 20px; box-sizing: border-box; }
+        .panel-grade { background: linear-gradient(90deg, #4f0638, #8e0d68); text-align: center; }
+        .panel-latency { background: #6d8100; }
+        .panel-connection { background: #3f9298; }
+        .panel-speed { background: #0877a7; }
+        .panel-title { color: #fff; text-align: center; font-size: 1.05rem; letter-spacing: 4px; font-weight: 900; margin-bottom: 18px; text-transform: uppercase; }
+        .grade-letter { color: #fff; font-size: 4rem; font-weight: 900; line-height: 1; margin-bottom: 14px; }
+        .grade-copy { color: #fff; font-size: 0.95rem; line-height: 1.5; }
+        .metric-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; }
+        .metric-columns.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .metric-cell { padding: 10px 12px; border-left: 1px solid rgba(255,255,255,0.3); }
+        .metric-cell:first-child { border-left: none; }
+        .metric-label { font-size: 0.9rem; color: rgba(255,255,255,0.92); margin-bottom: 22px; }
+        .metric-value { color: #fff; font-size: 2.9rem; line-height: 1; font-weight: 300; white-space: nowrap; }
+        .metric-unit { font-size: 0.9rem; margin-left: 4px; }
+        .connection-table { width: 100%; border-collapse: collapse; color: #fff; font-size: 0.78rem; }
+        .connection-table th { font-size: 0.65rem; font-weight: 500; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.65); padding: 0 6px 5px; }
+        .connection-table td { border-bottom: 1px solid rgba(255,255,255,0.18); padding: 3px 6px; text-align: center; }
+        .connection-table td:first-child { text-align: left; font-weight: 700; }
+        .conn-pass { font-size: 1rem; font-weight: 900; }
+        .conn-warn { font-size: 1rem; font-weight: 900; }
+        .read-more { display: inline-block; color: #fff; font-weight: 800; margin-top: 12px; text-decoration: underline; }
+        .latency-distribution { padding: 14px 18px 24px; background: #f1f1f1; }
+        .distribution-row { display: grid; grid-template-columns: 82px minmax(220px, 1fr) 220px; gap: 16px; align-items: center; min-height: 72px; border-bottom: 4px solid #fff; }
+        .distribution-row:last-child { border-bottom: none; }
+        .distribution-label { font-weight: 900; color: #222; }
+        .distribution-plot { height: 52px; position: relative; }
+        .plot-line { position: absolute; left: 0; right: 0; top: 25px; border-top: 2px solid #c8c8c8; }
+        .plot-whisker { position: absolute; top: 20px; height: 12px; border-left: 1px solid #aaa; }
+        .plot-box { position: absolute; top: 16px; height: 16px; background: rgba(255,255,255,0.65); border: 2px solid #b9b9b9; }
+        .plot-median { position: absolute; top: 15px; height: 20px; border-left: 2px solid #999; }
+        .plot-dot { position: absolute; top: 42px; width: 5px; height: 5px; margin-left: -2px; background: #3f91e8; border-radius: 50%; }
+        .distribution-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 12px; color: #334; font-size: 0.62rem; line-height: 1.2; }
+        .analysis-box { background: #fff; border-top: 1px solid #d8d8d8; padding: 16px 18px; color: #223; }
+        .analysis-box h3 { color: #223; margin: 0 0 8px 0; font-size: 1rem; }
+        .analysis-box p { margin: 0 0 8px 0; line-height: 1.5; }
+        .analysis-list { margin: 0; padding-left: 18px; line-height: 1.5; }
         
         /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -120,6 +165,14 @@
             .menu-btn.active { border-left: none; border-bottom: 3px solid var(--accent); border-radius: 6px 6px 0 0; }
             .main-content { overflow-y: visible; height: auto; padding: 15px; }
             .traffic-grid, .point-grid { grid-template-columns: repeat(auto-fill, minmax(100%, 1fr)); }
+            .result-panels { grid-template-columns: 1fr; }
+            .bufferbloat-actions { flex-direction: column; align-items: stretch; }
+            .bufferbloat-actions .btn-primary { width: 100%; min-width: 0; }
+            .metric-columns, .metric-columns.two { grid-template-columns: 1fr; }
+            .metric-cell { border-left: none; border-top: 1px solid rgba(255,255,255,0.3); }
+            .metric-cell:first-child { border-top: none; }
+            .distribution-row { grid-template-columns: 1fr; gap: 6px; padding: 14px 0; }
+            .distribution-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .header-bar h2 { font-size: 1.2rem; }
             #footerText { display: none; }
         }
@@ -207,19 +260,78 @@
 
     <div id="networkTab" class="tab-content">
         <div class="header-bar"><h2>Uji Kualitas Jaringan</h2></div>
-        <div class="section-card">
-            <button id="startBtn" class="btn-primary" onclick="runTest()">JALANKAN UJI BUFFERBLOAT</button>
-            <div id="testStatus" style="text-align: center; color: #888; margin-bottom: 15px; font-style: italic;">Sistem siap. Uji akan membebani jaringan sesaat.</div>
-
-            <div class="point-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
-                <div class="point-box"><div class="pb-label">IDLE PING</div><div id="idlePing" class="pb-val">-</div></div>
-                <div class="point-box"><div class="pb-label">JITTER</div><div id="jitter" class="pb-val">-</div></div>
-                <div class="point-box"><div class="pb-label">DOWNLOAD</div><div id="dlSpeed" class="pb-val">-</div></div>
-                <div class="point-box"><div class="pb-label">DL BLOAT</div><div id="dlBloat" class="pb-val">-</div></div>
-                <div class="point-box"><div class="pb-label">UPLOAD</div><div id="ulSpeed" class="pb-val">-</div></div>
-                <div class="point-box"><div class="pb-label">UL BLOAT</div><div id="ulBloat" class="pb-val">-</div></div>
+        <div class="bufferbloat-shell">
+            <div class="bufferbloat-actions">
+                <button id="startBtn" class="btn-primary" onclick="runTest()">JALANKAN BUFFERBLOAT TEST</button>
+                <div id="testStatus" class="test-status-text">Siap menguji unloaded latency, download active, dan upload active.</div>
             </div>
-            <div id="diagBox" class="diag-box"></div>
+
+            <div class="result-panels">
+                <section class="result-panel panel-grade">
+                    <div class="panel-title">Bufferbloat Grade</div>
+                    <div id="bufferGrade" class="grade-letter">-</div>
+                    <div id="gradeSummary" class="grade-copy">Jalankan test untuk melihat seberapa besar latency naik saat jaringan diberi beban.</div>
+                </section>
+
+                <section class="result-panel panel-latency">
+                    <div class="panel-title">Latency</div>
+                    <div class="metric-columns">
+                        <div class="metric-cell">
+                            <div class="metric-label">Unloaded</div>
+                            <div class="metric-value"><span id="idlePing">-</span><span class="metric-unit">ms</span></div>
+                        </div>
+                        <div class="metric-cell">
+                            <div class="metric-label">Download Active</div>
+                            <div class="metric-value">+<span id="dlBloat">-</span><span class="metric-unit">ms</span></div>
+                        </div>
+                        <div class="metric-cell">
+                            <div class="metric-label">Upload Active</div>
+                            <div class="metric-value">+<span id="ulBloat">-</span><span class="metric-unit">ms</span></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="result-panel panel-connection">
+                    <div class="panel-title">Your Connection</div>
+                    <table class="connection-table">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Under Ideal Conditions</th>
+                                <th>Currently, Due To Bufferbloat</th>
+                            </tr>
+                        </thead>
+                        <tbody id="connectionRows">
+                            <tr><td>Web Browsing</td><td>-</td><td>-</td></tr>
+                            <tr><td>Audio Calls</td><td>-</td><td>-</td></tr>
+                            <tr><td>4K Video Streaming</td><td>-</td><td>-</td></tr>
+                            <tr><td>Video Conferencing</td><td>-</td><td>-</td></tr>
+                            <tr><td>Low Latency Gaming</td><td>-</td><td>-</td></tr>
+                        </tbody>
+                    </table>
+                    <a class="read-more" href="https://www.waveform.com/tools/bufferbloat" target="_blank" rel="noopener noreferrer">Read More</a>
+                </section>
+
+                <section class="result-panel panel-speed">
+                    <div class="panel-title">Speed</div>
+                    <div class="metric-columns two">
+                        <div class="metric-cell">
+                            <div class="metric-label">↓ Download</div>
+                            <div class="metric-value"><span id="dlSpeed">-</span><span class="metric-unit">Mbps</span></div>
+                        </div>
+                        <div class="metric-cell">
+                            <div class="metric-label">↑ Upload</div>
+                            <div class="metric-value"><span id="ulSpeed">-</span><span class="metric-unit">Mbps</span></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div id="latencyDistribution" class="latency-distribution"></div>
+            <div id="diagBox" class="analysis-box">
+                <h3>Analisa Jaringan</h3>
+                <p>Hasil akan menjelaskan baseline latency, kenaikan latency saat download/upload aktif, jitter, grade bufferbloat, dan rekomendasi singkat.</p>
+            </div>
         </div>
     </div>
 
@@ -503,59 +615,317 @@
     window.addEventListener('load', () => { setInterval(fetchZabbixData, 30000); });
 
     // --- FUNGSI BUFFERBLOAT ---
+    const TEST_DURATION_MS = 7000;
+    const DOWNLOAD_WORKERS = 4;
+    const UPLOAD_WORKERS = 3;
+    const UPLOAD_PAYLOAD = new Blob([new ArrayBuffer(2 * 1024 * 1024)]);
+
     async function measurePing() {
         const start = performance.now();
-        await fetch(`/api/ping?t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`/api/ping?t=${Date.now()}-${Math.random()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Ping endpoint gagal.');
         return performance.now() - start;
     }
 
-    async function measurePingSeries(count = 6) {
+    async function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function measurePingSeries(count = 12, delay = 80) {
         const results = [];
         for (let i = 0; i < count; i++) {
             results.push(await measurePing());
-            await new Promise(resolve => setTimeout(resolve, 50));
+            await sleep(delay);
         }
         return results;
     }
 
     function average(values) {
+        if (!values.length) return 0;
         return values.reduce((sum, value) => sum + value, 0) / values.length;
     }
 
+    function percentile(values, percent) {
+        if (!values.length) return 0;
+        const sorted = [...values].sort((a, b) => a - b);
+        const index = (sorted.length - 1) * percent;
+        const lower = Math.floor(index);
+        const upper = Math.ceil(index);
+        if (lower === upper) return sorted[lower];
+        return sorted[lower] + (sorted[upper] - sorted[lower]) * (index - lower);
+    }
+
     function jitter(values) {
-        const avg = average(values);
-        return average(values.map(value => Math.abs(value - avg)));
+        if (values.length < 2) return 0;
+        const diffs = [];
+        for (let i = 1; i < values.length; i++) {
+            diffs.push(Math.abs(values[i] - values[i - 1]));
+        }
+        return average(diffs);
+    }
+
+    function getStats(samples) {
+        return {
+            samples,
+            min: Math.min(...samples),
+            p25: percentile(samples, 0.25),
+            median: percentile(samples, 0.5),
+            p75: percentile(samples, 0.75),
+            p95: percentile(samples, 0.95),
+            max: Math.max(...samples),
+            mean: average(samples),
+            jitter: jitter(samples)
+        };
+    }
+
+    function formatNumber(value, digits = 1) {
+        if (!Number.isFinite(value)) return '0.0';
+        return value.toFixed(digits);
+    }
+
+    function getGrade(unloaded, downloadDelta, uploadDelta, activeJitter) {
+        const worstDelta = Math.max(downloadDelta, uploadDelta);
+        if (unloaded > 180 || worstDelta > 300 || activeJitter > 120) return 'F';
+        if (unloaded > 140 || worstDelta > 200 || activeJitter > 90) return 'D';
+        if (unloaded > 100 || worstDelta > 120 || activeJitter > 60) return 'C';
+        if (unloaded > 75 || worstDelta > 60 || activeJitter > 40) return 'B';
+        if (worstDelta > 30 || activeJitter > 25) return 'A';
+        return 'A+';
+    }
+
+    function getGradeText(grade, worstDelta) {
+        if (grade === 'A+') return 'Latency hampir tidak meningkat saat jaringan diberi beban. Koneksi sangat responsif.';
+        if (grade === 'A') return 'Latency meningkat sedikit saat jaringan aktif. Koneksi masih nyaman untuk mayoritas aktivitas.';
+        if (grade === 'B') return 'Latency meningkat sedang di bawah beban. Aktivitas real-time masih bisa terasa sesekali tertahan.';
+        if (grade === 'C') return 'Bufferbloat mulai terasa. Panggilan video dan game bisa mengalami delay saat ada download/upload.';
+        if (grade === 'D') return 'Bufferbloat berat. QoS/SQM sangat disarankan untuk menahan antrean paket.';
+        return `Latency naik sangat tinggi sampai sekitar ${formatNumber(worstDelta, 0)} ms. Jaringan perlu optimasi serius.`;
+    }
+
+    async function runDownloadLoad(durationMs) {
+        let bytes = 0;
+        let stop = false;
+        const startedAt = performance.now();
+
+        const worker = async () => {
+            while (!stop) {
+                const res = await fetch(`/api/download?t=${Date.now()}-${Math.random()}`, { cache: 'no-store' });
+                if (!res.ok) throw new Error('Download endpoint gagal.');
+                const blob = await res.blob();
+                bytes += blob.size;
+                if (performance.now() - startedAt >= durationMs) stop = true;
+            }
+        };
+
+        const workers = Array.from({ length: DOWNLOAD_WORKERS }, worker);
+        await Promise.all(workers);
+        const elapsed = (performance.now() - startedAt) / 1000;
+        return { mbps: (bytes * 8) / 1000000 / elapsed, bytes };
+    }
+
+    async function runUploadLoad(durationMs) {
+        let bytes = 0;
+        let stop = false;
+        const startedAt = performance.now();
+
+        const worker = async () => {
+            while (!stop) {
+                const res = await fetch(`/api/upload?t=${Date.now()}-${Math.random()}`, {
+                    method: 'POST',
+                    cache: 'no-store',
+                    body: UPLOAD_PAYLOAD
+                });
+                if (!res.ok) throw new Error('Upload endpoint gagal.');
+                bytes += UPLOAD_PAYLOAD.size;
+                if (performance.now() - startedAt >= durationMs) stop = true;
+            }
+        };
+
+        const workers = Array.from({ length: UPLOAD_WORKERS }, worker);
+        await Promise.all(workers);
+        const elapsed = (performance.now() - startedAt) / 1000;
+        return { mbps: (bytes * 8) / 1000000 / elapsed, bytes };
+    }
+
+    async function measureLoadedLatency(type, durationMs) {
+        const loadPromise = type === 'download' ? runDownloadLoad(durationMs) : runUploadLoad(durationMs);
+        const samples = [];
+        const deadline = performance.now() + durationMs;
+
+        await sleep(350);
+        while (performance.now() < deadline) {
+            samples.push(await measurePing());
+            await sleep(120);
+        }
+
+        const speed = await loadPromise;
+        return { stats: getStats(samples), speed };
+    }
+
+    function passMark(pass) {
+        return pass ? '<span class="conn-pass">✓</span>' : '<span class="conn-warn">▲</span>';
+    }
+
+    function renderConnectionTable(results) {
+        const ideal = {
+            browsing: true,
+            audio: results.unloaded.mean < 150 && results.unloaded.jitter < 50,
+            streaming: results.downloadSpeed >= 25,
+            conferencing: results.downloadSpeed >= 5 && results.uploadSpeed >= 3,
+            gaming: results.unloaded.mean < 60 && results.unloaded.jitter < 20
+        };
+
+        const current = {
+            browsing: results.loadedWorst < 180,
+            audio: results.loadedWorst < 160 && results.activeJitter < 60,
+            streaming: results.downloadSpeed >= 25 && results.downloadDelta < 150,
+            conferencing: results.downloadSpeed >= 5 && results.uploadSpeed >= 3 && results.loadedWorst < 180 && results.activeJitter < 70,
+            gaming: results.unloaded.mean < 60 && results.worstDelta <= 35 && results.activeJitter < 25
+        };
+
+        document.getElementById('connectionRows').innerHTML = `
+            <tr><td>Web Browsing</td><td>${passMark(ideal.browsing)}</td><td>${passMark(current.browsing)}</td></tr>
+            <tr><td>Audio Calls</td><td>${passMark(ideal.audio)}</td><td>${passMark(current.audio)}</td></tr>
+            <tr><td>4K Video Streaming</td><td>${passMark(ideal.streaming)}</td><td>${passMark(current.streaming)}</td></tr>
+            <tr><td>Video Conferencing</td><td>${passMark(ideal.conferencing)}</td><td>${passMark(current.conferencing)}</td></tr>
+            <tr><td>Low Latency Gaming</td><td>${passMark(ideal.gaming)}</td><td>${passMark(current.gaming)}</td></tr>
+        `;
+    }
+
+    function plotPosition(value, maxValue) {
+        if (!maxValue) return 0;
+        return Math.max(0, Math.min(100, (value / maxValue) * 100));
+    }
+
+    function renderDistributionRow(label, stats, maxValue) {
+        const dots = stats.samples.map(sample => {
+            const left = plotPosition(sample, maxValue);
+            return `<span class="plot-dot" style="left:${left}%"></span>`;
+        }).join('');
+        const min = plotPosition(stats.min, maxValue);
+        const p25 = plotPosition(stats.p25, maxValue);
+        const median = plotPosition(stats.median, maxValue);
+        const p75 = plotPosition(stats.p75, maxValue);
+        const max = plotPosition(stats.max, maxValue);
+
+        return `
+            <div class="distribution-row">
+                <div class="distribution-label">${label}</div>
+                <div class="distribution-plot">
+                    <div class="plot-line"></div>
+                    <span class="plot-whisker" style="left:${min}%"></span>
+                    <span class="plot-whisker" style="left:${max}%"></span>
+                    <span class="plot-box" style="left:${p25}%; width:${Math.max(2, p75 - p25)}%"></span>
+                    <span class="plot-median" style="left:${median}%"></span>
+                    ${dots}
+                </div>
+                <div class="distribution-stats">
+                    <span>Min: ${formatNumber(stats.min)} ms</span>
+                    <span>25th %ile: ${formatNumber(stats.p25)} ms</span>
+                    <span>Median: ${formatNumber(stats.median)} ms</span>
+                    <span>75th %ile: ${formatNumber(stats.p75)} ms</span>
+                    <span>Max: ${formatNumber(stats.max)} ms</span>
+                    <span>95th %ile: ${formatNumber(stats.p95)} ms</span>
+                    <span>Mean: ${formatNumber(stats.mean)} ms</span>
+                    <span>Jitter: ${formatNumber(stats.jitter)} ms</span>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderLatencyDistribution(unloaded, download, upload) {
+        const maxValue = Math.max(unloaded.max, download.max, upload.max, 100) * 1.08;
+        document.getElementById('latencyDistribution').innerHTML = [
+            renderDistributionRow('Unloaded', unloaded, maxValue),
+            renderDistributionRow('↓ Active', download, maxValue),
+            renderDistributionRow('↑ Active', upload, maxValue)
+        ].join('');
+    }
+
+    function renderAnalysis(results) {
+        const recommendations = [];
+        if (results.worstDelta > 60) recommendations.push('Aktifkan SQM/CAKE/FQ-CoDel di router dan set bandwidth shaping sekitar 85-95% dari kapasitas real.');
+        if (results.uploadDelta > results.downloadDelta + 20) recommendations.push('Upload adalah sumber antrean paling besar; prioritaskan limit upload dan QoS untuk perangkat meeting/CCTV.');
+        if (results.downloadDelta > results.uploadDelta + 20) recommendations.push('Download load lebih dominan; cek queue/limit di sisi WAN download dan hindari saturasi dari update/cloud backup.');
+        if (results.activeJitter > 40) recommendations.push('Jitter tinggi; cek Wi-Fi interference, packet loss, dan perangkat yang memakai bandwidth besar.');
+        if (!recommendations.length) recommendations.push('Kondisi jaringan responsif. Tetap pantau saat jam ramai untuk memastikan hasil konsisten.');
+
+        document.getElementById('diagBox').innerHTML = `
+            <h3>Analisa Jaringan</h3>
+            <p>Baseline latency ${formatNumber(results.unloaded.mean)} ms. Saat download aktif naik +${formatNumber(results.downloadDelta, 0)} ms, saat upload aktif naik +${formatNumber(results.uploadDelta, 0)} ms. Jitter aktif rata-rata ${formatNumber(results.activeJitter)} ms.</p>
+            <ul class="analysis-list">${recommendations.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+        `;
+    }
+
+    function resetBufferbloatUi() {
+        document.getElementById('bufferGrade').innerText = '-';
+        document.getElementById('gradeSummary').innerText = 'Test sedang berjalan. Jangan pindah jaringan atau menutup tab.';
+        ['idlePing', 'dlSpeed', 'dlBloat', 'ulSpeed', 'ulBloat'].forEach(id => document.getElementById(id).innerText = '-');
+        document.getElementById('latencyDistribution').innerHTML = '';
+        document.getElementById('connectionRows').innerHTML = `
+            <tr><td>Web Browsing</td><td>-</td><td>-</td></tr>
+            <tr><td>Audio Calls</td><td>-</td><td>-</td></tr>
+            <tr><td>4K Video Streaming</td><td>-</td><td>-</td></tr>
+            <tr><td>Video Conferencing</td><td>-</td><td>-</td></tr>
+            <tr><td>Low Latency Gaming</td><td>-</td><td>-</td></tr>
+        `;
+        document.getElementById('diagBox').innerHTML = '<h3>Analisa Jaringan</h3><p>Test sedang berjalan. Hasil analisa akan muncul setelah semua tahap selesai.</p>';
     }
     
     async function runTest() {
         if(!sessionPin) return;
         const btn = document.getElementById('startBtn'), status = document.getElementById('testStatus');
-        btn.disabled = true; document.getElementById('diagBox').style.display = 'none';
-        ['idlePing', 'jitter', 'dlSpeed', 'dlBloat', 'ulSpeed', 'ulBloat'].forEach(id => document.getElementById(id).innerText = '-');
+        btn.disabled = true;
+        resetBufferbloatUi();
 
         try {
-            status.innerText = 'Mengukur Latensi & Jitter...';
-            const pings = await measurePingSeries(8);
-            const avgIdle = average(pings);
-            document.getElementById('idlePing').innerText = avgIdle.toFixed(0) + ' ms';
-            document.getElementById('jitter').innerText = jitter(pings).toFixed(1) + ' ms';
+            status.innerText = 'Tahap 1/3: mengukur unloaded latency...';
+            const unloaded = getStats(await measurePingSeries(18, 90));
+            document.getElementById('idlePing').innerText = formatNumber(unloaded.mean, 0);
 
-            status.innerText = 'Menghitung Download Bandwidth...';
-            const startDl = performance.now(); const dlRes = await fetch(`/api/download?t=${Date.now()}`, { cache: 'no-store' }); const dlBlob = await dlRes.blob();
-            document.getElementById('dlSpeed').innerText = (((dlBlob.size * 8)/1000000)/((performance.now() - startDl) / 1000)).toFixed(1) + ' Mbps';
-            const dlPing = average(await measurePingSeries(4));
-            document.getElementById('dlBloat').innerText = '+' + Math.max(0, dlPing - avgIdle).toFixed(0) + ' ms';
+            status.innerText = 'Tahap 2/3: mengukur download active latency dan speed...';
+            const downloadResult = await measureLoadedLatency('download', TEST_DURATION_MS);
+            document.getElementById('dlSpeed').innerText = formatNumber(downloadResult.speed.mbps, 1);
 
-            status.innerText = 'Menghitung Upload Bandwidth...';
-            const payload = new Blob([new ArrayBuffer(1024 * 1024)]); const startUl = performance.now(); await fetch('/api/upload', { method: 'POST', body: payload });
-            document.getElementById('ulSpeed').innerText = (((payload.size * 8)/1000000)/((performance.now() - startUl) / 1000)).toFixed(1) + ' Mbps';
-            const ulPing = average(await measurePingSeries(4));
-            document.getElementById('ulBloat').innerText = '+' + Math.max(0, ulPing - avgIdle).toFixed(0) + ' ms';
+            status.innerText = 'Tahap 3/3: mengukur upload active latency dan speed...';
+            const uploadResult = await measureLoadedLatency('upload', TEST_DURATION_MS);
+            document.getElementById('ulSpeed').innerText = formatNumber(uploadResult.speed.mbps, 1);
 
-            status.innerText = '✅ Pengujian Selesai.';
-            document.getElementById('diagBox').innerHTML = "<h3 style='color:var(--accent); margin:0 0 10px 0;'>Analisis Jaringan</h3><p style='margin:0; color:var(--text);'>Jaringan stabil. Manajemen bandwidth/QoS berjalan dengan baik.</p>";
-            document.getElementById('diagBox').style.display = 'block';
-        } catch (e) { status.innerText = '❌ Uji jaringan gagal.'; } finally { btn.disabled = false; }
+            const downloadDelta = Math.max(0, downloadResult.stats.mean - unloaded.mean);
+            const uploadDelta = Math.max(0, uploadResult.stats.mean - unloaded.mean);
+            const worstDelta = Math.max(downloadDelta, uploadDelta);
+            const activeJitter = Math.max(downloadResult.stats.jitter, uploadResult.stats.jitter);
+            const grade = getGrade(unloaded.mean, downloadDelta, uploadDelta, activeJitter);
+
+            const results = {
+                unloaded,
+                download: downloadResult.stats,
+                upload: uploadResult.stats,
+                downloadSpeed: downloadResult.speed.mbps,
+                uploadSpeed: uploadResult.speed.mbps,
+                downloadDelta,
+                uploadDelta,
+                worstDelta,
+                activeJitter,
+                loadedWorst: Math.max(downloadResult.stats.mean, uploadResult.stats.mean)
+            };
+
+            document.getElementById('dlBloat').innerText = formatNumber(downloadDelta, 0);
+            document.getElementById('ulBloat').innerText = formatNumber(uploadDelta, 0);
+            document.getElementById('bufferGrade').innerText = grade;
+            document.getElementById('gradeSummary').innerText = getGradeText(grade, worstDelta);
+
+            renderConnectionTable(results);
+            renderLatencyDistribution(unloaded, downloadResult.stats, uploadResult.stats);
+            renderAnalysis(results);
+
+            status.innerText = 'Test selesai. Hasil di bawah menunjukkan dampak bufferbloat saat jaringan diberi beban.';
+        } catch (e) {
+            status.innerText = 'Uji jaringan gagal. Pastikan endpoint /api/ping, /api/download, dan /api/upload aktif.';
+            document.getElementById('gradeSummary').innerText = e.message || 'Terjadi kesalahan saat menjalankan test.';
+        } finally {
+            btn.disabled = false;
+        }
     }
 </script>
 </body>
