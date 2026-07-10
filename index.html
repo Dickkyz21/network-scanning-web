@@ -163,6 +163,68 @@
         .analysis-box h3 { color: #223; margin: 0 0 8px 0; font-size: 1rem; }
         .analysis-box p { margin: 0 0 8px 0; line-height: 1.5; }
         .analysis-list { margin: 0; padding-left: 18px; line-height: 1.5; }
+
+        /* Internet Quality Test Launcher */
+        .iqt-shell { background: radial-gradient(circle at 0 0, rgba(0, 204, 255, 0.12), transparent 28%), #061121; color: #eaf4ff; border: 1px solid #1b3554; border-radius: 8px; padding: 24px; }
+        .iqt-top { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 22px; }
+        .iqt-brand { display: flex; align-items: center; gap: 18px; min-width: 0; }
+        .iqt-logo { width: 42px; height: 42px; border: 1px solid #70dcff; border-radius: 10px; display: grid; place-items: center; color: #70dcff; font-weight: 900; }
+        .iqt-brand-title { font-size: 1.35rem; font-weight: 800; color: #fff; }
+        .iqt-brand-subtitle { color: #94b7df; font-size: 0.85rem; margin-top: 3px; }
+        .iqt-nav { display: flex; align-items: center; gap: 18px; color: #b7cdf0; font-size: 0.78rem; }
+        .iqt-running { color: #35f06a; font-weight: 800; }
+        .iqt-start { background: transparent; border: 1px solid #07aeea; color: #fff; border-radius: 999px; padding: 12px 26px; cursor: pointer; font-weight: 800; }
+        .iqt-start:hover { background: rgba(7, 174, 234, 0.14); }
+        .iqt-main { display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 12px; }
+        .iqt-card { background: rgba(6, 18, 35, 0.84); border: 1px solid #213a5d; border-radius: 6px; }
+        .iqt-chart-card { padding: 24px; min-height: 420px; }
+        .iqt-heading-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+        .iqt-heading { margin: 0; color: #fff; font-size: 1.8rem; line-height: 1.1; }
+        .iqt-copy { color: #a9c3e9; margin: 6px 0 0; }
+        .iqt-elapsed { background: #152846; border: 1px solid #2d4770; border-radius: 999px; padding: 9px 14px; color: #bcd4f6; white-space: nowrap; }
+        .iqt-elapsed strong { color: #fff; font-size: 1rem; margin-left: 6px; }
+        .iqt-legend { display: flex; justify-content: center; gap: 28px; margin: 32px 0 18px; color: #d8eaff; font-size: 0.78rem; }
+        .iqt-legend span::before { content: ""; display: inline-block; width: 22px; height: 1px; vertical-align: middle; margin-right: 8px; background: currentColor; }
+        .iqt-legend .download { color: #66dcff; }
+        .iqt-legend .upload { color: #5bffb8; }
+        .iqt-legend .latency { color: #a36cff; }
+        .iqt-plot { height: 280px; margin: 0 42px; position: relative; border-left: 1px solid #294261; border-bottom: 1px solid #294261; border-right: 1px solid #294261; background: repeating-linear-gradient(to bottom, transparent 0, transparent 68px, rgba(74, 105, 145, 0.16) 69px), repeating-linear-gradient(to right, transparent 0, transparent 110px, rgba(74, 105, 145, 0.08) 111px); }
+        .iqt-y-left, .iqt-y-right { position: absolute; top: -7px; bottom: -8px; display: flex; flex-direction: column; justify-content: space-between; color: #b9cae0; font-size: 0.72rem; }
+        .iqt-y-left { left: -34px; }
+        .iqt-y-right { right: -34px; text-align: right; }
+        .iqt-glow { position: absolute; left: 12px; top: 0; bottom: 0; width: 54px; background: linear-gradient(90deg, rgba(58, 216, 255, 0.28), transparent); }
+        .iqt-bar { position: absolute; bottom: 0; width: 4px; border-radius: 3px 3px 0 0; }
+        .iqt-bar.dl { left: 14px; height: 94%; background: #66dcff; }
+        .iqt-bar.ul { left: 20px; height: 46%; background: #5bffb8; }
+        .iqt-bar.lat { left: 8px; height: 30%; background: #a36cff; }
+        .iqt-dot { position: absolute; left: 19px; top: 136px; width: 9px; height: 9px; border-radius: 50%; background: #66dcff; box-shadow: 0 0 18px #66dcff; }
+        .iqt-axis { display: flex; justify-content: space-between; margin: 18px 18px 0; color: #b9cae0; font-size: 0.8rem; }
+        .iqt-quality { padding: 24px; }
+        .iqt-quality h3 { color: #fff; margin: 0 0 28px; font-size: 1.25rem; }
+        .iqt-score { display: flex; align-items: center; gap: 24px; margin-bottom: 28px; }
+        .iqt-score-circle { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; background: #152846; border: 1px solid #315078; color: #c5d7ef; font-size: 1.8rem; font-weight: 900; }
+        .iqt-state { color: #86a7cf; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; }
+        .iqt-waiting { color: #fff; font-weight: 900; font-size: 1.45rem; margin-top: 4px; }
+        .iqt-quality p { margin: 4px 0 0; color: #bfd6f7; line-height: 1.35; }
+        .iqt-metric { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #213a5d; padding: 17px 0; color: #dbeaff; }
+        .iqt-metric strong { color: #fff; font-size: 1.1rem; }
+        .iqt-metric .orange { color: #ff8a24; }
+        .iqt-apps { margin-top: 12px; padding: 26px 20px; display: grid; grid-template-columns: 260px repeat(6, minmax(100px, 1fr)); gap: 12px; align-items: center; }
+        .iqt-app-title h3 { color: #fff; margin: 0 0 6px; font-size: 1.25rem; }
+        .iqt-app-title p { margin: 0; color: #9fbbe0; line-height: 1.3; }
+        .iqt-app { display: flex; align-items: center; gap: 10px; border-left: 1px solid #203a5b; padding-left: 18px; }
+        .iqt-app-icon { width: 38px; height: 38px; border: 1px solid #00c8ff; color: #00c8ff; border-radius: 50%; display: grid; place-items: center; font-weight: 900; }
+        .iqt-app strong { display: block; color: #fff; line-height: 1; }
+        .iqt-app span { display: block; color: #b9cae0; line-height: 1; margin-top: 2px; }
+        .iqt-app .poor { color: #ff6b3d; font-weight: 800; }
+        .iqt-flow { margin-top: 12px; padding: 18px 44px; }
+        .iqt-line { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+        .iqt-line::before { content: ""; position: absolute; left: 4%; right: 4%; top: 18px; height: 2px; background: #203a5b; }
+        .iqt-step { position: relative; text-align: center; color: #9fbbe0; padding-top: 48px; }
+        .iqt-step::before { content: attr(data-icon); position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #10213c; border: 1px solid #2a456b; color: #90b0d9; font-weight: 900; }
+        .iqt-step.active::before { background: #248dff; border-color: #45a7ff; color: #fff; }
+        .iqt-step.active { color: #fff; font-weight: 800; }
+        .iqt-footer { color: #7894b7; text-align: center; margin-top: 14px; font-size: 0.75rem; }
         
         /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -186,6 +248,12 @@
             .bufferbloat-actions { flex-direction: column; align-items: stretch; }
             .bufferbloat-actions .btn-primary { width: 100%; min-width: 0; }
             .btn-secondary { width: 100%; min-width: 0; }
+            .iqt-shell { padding: 16px; }
+            .iqt-top, .iqt-nav { flex-direction: column; align-items: stretch; }
+            .iqt-main, .iqt-apps { grid-template-columns: 1fr; }
+            .iqt-plot { margin: 0 34px; }
+            .iqt-app { border-left: none; border-top: 1px solid #203a5b; padding: 14px 0 0; }
+            .iqt-flow { padding: 18px 0; }
             .progress-steps { grid-template-columns: 1fr; }
             .progress-topline { flex-direction: column; gap: 4px; }
             .metric-columns, .metric-columns.two { grid-template-columns: 1fr; }
@@ -280,103 +348,91 @@
 
     <div id="networkTab" class="tab-content">
         <div class="header-bar"><h2>Uji Kualitas Jaringan</h2></div>
-        <div class="bufferbloat-shell">
-            <div class="bufferbloat-actions">
-                <button class="btn-primary" onclick="openLibreQoSTest()">BUKA LIBREQOS TEST</button>
-                <button class="btn-secondary" onclick="openWaveformTest()">BUKA WAVEFORM</button>
-                <button id="startBtn" class="btn-secondary" onclick="runTest()">TEST LOKAL VERCEL</button>
-                <div id="testStatus" class="test-status-text">Mode akurat memakai LibreQoS/Waveform. Test lokal hanya diagnostik endpoint aplikasi.</div>
-            </div>
-
-            <div class="external-test-note">
-                <strong>Rekomendasi:</strong> gunakan LibreQoS atau Waveform untuk hasil bufferbloat paling akurat. Test lokal memakai Vercel Function, sehingga bisa timeout dan hasilnya dipengaruhi region, cold start, serta batas serverless.
-            </div>
-
-            <div id="testProgress" class="test-progress hidden">
-                <div class="progress-topline">
-                    <span id="progressTitle">Menyiapkan test...</span>
-                    <span id="progressPercent">0%</span>
+        <div class="iqt-shell">
+            <div class="iqt-top">
+                <div class="iqt-brand">
+                    <div class="iqt-logo">IQ</div>
+                    <div>
+                        <div class="iqt-brand-title">Internet Quality Test</div>
+                        <div class="iqt-brand-subtitle">Powered by Waveform, styled for IT monitoring</div>
+                    </div>
                 </div>
-                <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
-                <div class="progress-steps">
-                    <div id="stepPrepare" class="progress-step"><strong>Prepare</strong><span>Warm-up endpoint</span></div>
-                    <div id="stepIdle" class="progress-step"><strong>Unloaded</strong><span>Baseline latency</span></div>
-                    <div id="stepDownload" class="progress-step"><strong>Download</strong><span>Latency under download</span></div>
-                    <div id="stepUpload" class="progress-step"><strong>Upload</strong><span>Latency under upload</span></div>
+                <div class="iqt-nav">
+                    <span>Advanced</span>
+                    <span>Household</span>
+                    <span>ISP Toolkit</span>
+                    <span class="iqt-running">• Ready</span>
+                    <button class="iqt-start" onclick="openWaveformTest()">Start Test</button>
                 </div>
-                <div id="progressMeta" class="progress-meta"></div>
             </div>
 
-            <div id="resultPlaceholder" class="result-placeholder">Hasil lengkap akan muncul setelah semua tahap pengujian selesai.</div>
-
-            <div id="testResults" class="test-results hidden">
-                <div class="result-panels">
-                    <section class="result-panel panel-grade">
-                        <div class="panel-title">Bufferbloat Grade</div>
-                        <div id="bufferGrade" class="grade-letter">-</div>
-                        <div id="gradeSummary" class="grade-copy">Jalankan test untuk melihat seberapa besar latency naik saat jaringan diberi beban.</div>
-                    </section>
-
-                    <section class="result-panel panel-latency">
-                        <div class="panel-title">Latency</div>
-                        <div class="metric-columns">
-                            <div class="metric-cell">
-                                <div class="metric-label">Unloaded</div>
-                                <div class="metric-value"><span id="idlePing">-</span><span class="metric-unit">ms</span></div>
-                            </div>
-                            <div class="metric-cell">
-                                <div class="metric-label">Download Active</div>
-                                <div class="metric-value">+<span id="dlBloat">-</span><span class="metric-unit">ms</span></div>
-                            </div>
-                            <div class="metric-cell">
-                                <div class="metric-label">Upload Active</div>
-                                <div class="metric-value">+<span id="ulBloat">-</span><span class="metric-unit">ms</span></div>
-                            </div>
+            <div class="iqt-main">
+                <section class="iqt-card iqt-chart-card">
+                    <div class="iqt-heading-row">
+                        <div>
+                            <h2 class="iqt-heading">Ready to measure quality</h2>
+                            <p class="iqt-copy">Run a Waveform bufferbloat test to measure speed, loaded latency, responsiveness, and packet loss.</p>
                         </div>
-                    </section>
+                        <div class="iqt-elapsed">Source <strong>Waveform</strong></div>
+                    </div>
+                    <div class="iqt-legend">
+                        <span class="download">Download (Mbps)</span>
+                        <span class="upload">Upload (Mbps)</span>
+                        <span class="latency">Latency (ms)</span>
+                    </div>
+                    <div class="iqt-plot">
+                        <div class="iqt-y-left"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
+                        <div class="iqt-y-right"><span>250</span><span>188</span><span>125</span><span>63</span><span>0</span></div>
+                        <div class="iqt-glow"></div>
+                        <span class="iqt-bar dl"></span>
+                        <span class="iqt-bar ul"></span>
+                        <span class="iqt-bar lat"></span>
+                        <span class="iqt-dot"></span>
+                    </div>
+                    <div class="iqt-axis"><span>0 sec</span><span>60 sec</span></div>
+                </section>
 
-                    <section class="result-panel panel-connection">
-                        <div class="panel-title">Your Connection</div>
-                        <table class="connection-table">
-                            <thead>
-                                <tr>
-                                    <th></th>
-                                    <th>Under Ideal Conditions</th>
-                                    <th>Currently, Due To Bufferbloat</th>
-                                </tr>
-                            </thead>
-                            <tbody id="connectionRows">
-                                <tr><td>Web Browsing</td><td>-</td><td>-</td></tr>
-                                <tr><td>Audio Calls</td><td>-</td><td>-</td></tr>
-                                <tr><td>4K Video Streaming</td><td>-</td><td>-</td></tr>
-                                <tr><td>Video Conferencing</td><td>-</td><td>-</td></tr>
-                                <tr><td>Low Latency Gaming</td><td>-</td><td>-</td></tr>
-                            </tbody>
-                        </table>
-                        <a class="read-more" href="https://www.waveform.com/tools/bufferbloat" target="_blank" rel="noopener noreferrer">Read More</a>
-                    </section>
-
-                    <section class="result-panel panel-speed">
-                        <div class="panel-title">Speed</div>
-                        <div class="metric-columns two">
-                            <div class="metric-cell">
-                                <div class="metric-label">↓ Download</div>
-                                <div class="metric-value"><span id="dlSpeed">-</span><span class="metric-unit">Mbps</span></div>
-                            </div>
-                            <div class="metric-cell">
-                                <div class="metric-label">↑ Upload</div>
-                                <div class="metric-value"><span id="ulSpeed">-</span><span class="metric-unit">Mbps</span></div>
-                            </div>
+                <aside class="iqt-card iqt-quality">
+                    <h3>Overall quality</h3>
+                    <div class="iqt-score">
+                        <div class="iqt-score-circle">--</div>
+                        <div>
+                            <div class="iqt-state">Ready</div>
+                            <div class="iqt-waiting">Waiting</div>
+                            <p>Start a test to calculate your final quality score.</p>
                         </div>
-                    </section>
-                </div>
-
-                <div id="latencyDistribution" class="latency-distribution"></div>
-                <div id="diagBox" class="analysis-box">
-                    <h3>Analisa Jaringan</h3>
-                    <p>Hasil akan menjelaskan baseline latency, kenaikan latency saat download/upload aktif, jitter, grade bufferbloat, dan rekomendasi singkat.</p>
-                </div>
+                    </div>
+                    <div class="iqt-metric"><span>Idle latency</span><strong>-- ms</strong></div>
+                    <div class="iqt-metric"><span>Loaded latency</span><strong>-- ms</strong></div>
+                    <div class="iqt-metric"><span>Increase from idle</span><strong class="orange">-- ms</strong></div>
+                    <div class="iqt-metric"><span>Packet loss</span><strong>--%</strong></div>
+                </aside>
             </div>
+
+            <section class="iqt-card iqt-apps">
+                <div class="iqt-app-title">
+                    <h3>Application quality</h3>
+                    <p>How your connection is performing right now</p>
+                </div>
+                <div class="iqt-app"><div class="iqt-app-icon">🌐</div><div><strong>Browsing</strong><span class="poor">Waiting</span></div></div>
+                <div class="iqt-app"><div class="iqt-app-icon">▻</div><div><strong>Streaming</strong><span>Waiting</span></div></div>
+                <div class="iqt-app"><div class="iqt-app-icon">☎</div><div><strong>Calls</strong><span>Waiting</span></div></div>
+                <div class="iqt-app"><div class="iqt-app-icon">✣</div><div><strong>Gaming</strong><span>Waiting</span></div></div>
+                <div class="iqt-app"><div class="iqt-app-icon">⇧</div><div><strong>Backup</strong><span>Waiting</span></div></div>
+                <div class="iqt-app"><div class="iqt-app-icon">☏</div><div><strong>Phone</strong><span>Waiting</span></div></div>
+            </section>
+
+            <section class="iqt-card iqt-flow">
+                <div class="iqt-line">
+                    <div class="iqt-step active" data-icon="✓">Baseline</div>
+                    <div class="iqt-step" data-icon="↗">Download</div>
+                    <div class="iqt-step" data-icon="↑">Upload</div>
+                    <div class="iqt-step" data-icon="↔">Responsiveness</div>
+                    <div class="iqt-step" data-icon="↓">Cooldown</div>
+                </div>
+            </section>
+
+            <div class="iqt-footer">Use Waveform for the measured result. Local Vercel functions are not used for this primary test.</div>
         </div>
     </div>
 
