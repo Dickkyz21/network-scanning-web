@@ -227,13 +227,13 @@
         .iqt-footer { color: #7894b7; text-align: center; margin-top: 14px; font-size: 0.75rem; }
 
         /* Waveform-style Speed Test */
-        .wf-shell { background: #07101e; color: var(--text); border: 1px solid #1a304d; border-radius: 8px; padding: 22px; box-shadow: 0 4px 6px rgba(0,0,0,0.15); }
-        .wf-header { display: flex; align-items: center; gap: 16px; max-width: 1248px; margin: 0 auto 18px; }
+        .wf-shell { background: #07101e; color: var(--text); border: 1px solid #1a304d; border-radius: 8px; padding: 22px; box-shadow: 0 4px 6px rgba(0,0,0,0.15); width: 100%; box-sizing: border-box; }
+        .wf-header { display: flex; align-items: center; gap: 16px; width: 100%; margin: 0 0 18px; }
         .wf-icon { width: 52px; height: 52px; border-radius: 8px; display: grid; place-items: center; background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.45); color: var(--accent); font-size: 1.7rem; box-shadow: inset 0 0 18px rgba(0, 229, 255, 0.06); }
         .wf-title { color: var(--title); font-size: 1.22rem; font-weight: 900; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
         .wf-badge { background: rgba(0, 230, 118, 0.1); color: var(--up); border: 1px solid rgba(0, 230, 118, 0.25); border-radius: 4px; padding: 4px 9px; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
         .wf-subtitle { color: #a9c8ee; margin-top: 4px; font-size: 0.82rem; }
-        .wf-intro, .wf-panel { max-width: 1248px; margin: 0 auto 14px; border: 1px solid #1d3553; border-radius: 8px; background: #0b1728; overflow: hidden; }
+        .wf-intro, .wf-panel { width: 100%; margin: 0 0 14px; border: 1px solid #1d3553; border-radius: 8px; background: #0b1728; overflow: hidden; }
         .wf-intro-body { padding: 18px 20px; line-height: 1.55; font-size: 0.86rem; color: #b8cff0; }
         .wf-intro-body p { margin: 0; }
         .wf-intro-actions { border-top: 1px solid #1d3553; padding: 16px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -242,7 +242,7 @@
         .wf-run:disabled { opacity: 0.55; cursor: not-allowed; }
         .wf-powered { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-size: 0.82rem; }
         .wf-powered a { color: inherit; text-decoration: underline; }
-        .wf-hero { max-width: 1248px; margin: 0 auto 12px; display: none; }
+        .wf-hero { width: 100%; margin: 0 0 12px; display: block; }
         .wf-hero.active { display: block; }
         .wf-hero-inner { width: 100%; }
         .wf-dashboard-grid { display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 12px; }
@@ -288,7 +288,7 @@
         .wf-qicon.green { color: var(--up); }
         .wf-quality-metric strong { color: #fff; font-family: "Consolas", monospace; font-size: 1.05rem; white-space: nowrap; }
         .wf-quality-metric .warn { color: var(--warn); }
-        .wf-app-panel { max-width: 1248px; margin: 12px auto; padding: 26px 20px; display: grid; grid-template-columns: 260px repeat(6, minmax(100px, 1fr)); gap: 12px; align-items: center; }
+        .wf-app-panel { width: 100%; margin: 12px 0; padding: 26px 20px; display: grid; grid-template-columns: 260px repeat(6, minmax(100px, 1fr)); gap: 12px; align-items: center; box-sizing: border-box; }
         .wf-app-title h3 { color: #fff; margin: 0 0 6px; font-size: 1.15rem; }
         .wf-app-title p { margin: 0; color: #a9c8ee; line-height: 1.25; }
         .wf-app { display: flex; align-items: center; gap: 10px; border-left: 1px solid #203856; padding-left: 18px; min-height: 46px; }
@@ -301,7 +301,7 @@
         .wf-app span { display: block; color: #b9cae0; line-height: 1; margin-top: 4px; font-size: 0.76rem; font-weight: 800; }
         .wf-app span.poor { color: #ff6d3b; }
         .wf-app span.good { color: var(--up); }
-        .wf-timeline-panel { max-width: 1248px; margin: 0 auto 14px; padding: 18px 44px; }
+        .wf-timeline-panel { width: 100%; margin: 0 0 14px; padding: 18px 44px; box-sizing: border-box; }
         .wf-progress-track { height: 2px; background: #203856; margin: 14px 42px 0; position: relative; overflow: hidden; }
         .wf-progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #248dff, var(--accent)); transition: width 0.22s ease; box-shadow: 0 0 18px rgba(36, 141, 255, 0.4); }
         .wf-phase-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: -15px; position: relative; }
@@ -460,25 +460,16 @@
     </div>
 
     <div id="networkTab" class="tab-content">
-        <div class="header-bar"><h2>Uji Kualitas Jaringan</h2></div>
+        <div class="header-bar">
+            <h2>Uji Kualitas Jaringan</h2>
+            <button id="startBtn" class="wf-run" onclick="runTest()">Mulai speed test</button>
+        </div>
         <div class="wf-shell">
             <div class="wf-header">
                 <div class="wf-icon">◴</div>
                 <div>
                     <div class="wf-title">Uji Bufferbloat dan Speed Test <span class="wf-badge">Browser realtime</span></div>
                     <div class="wf-subtitle">Mengukur latency, jitter, download, upload, dan kenaikan ping saat jaringan dibebani.</div>
-                </div>
-            </div>
-
-            <div id="wfIntro" class="wf-intro">
-                <div class="wf-intro-body">
-                    <p>Test ini berjalan langsung dari browser ke endpoint eksternal Cloudflare/Waveform, sehingga transfer data tidak membebani server Vercel project ini.</p>
-                    <br>
-                    <p>Selama proses berjalan, dashboard akan menampilkan detik, Mbps, latency, dan grafik realtime untuk melihat apakah ping naik saat download atau upload aktif.</p>
-                </div>
-                <div class="wf-intro-actions">
-                    <button id="startBtn" class="wf-run" onclick="runTest()">Mulai test jaringan</button>
-                    <span class="wf-powered">↯ Powered by <a href="https://www.waveform.com" target="_blank" rel="noopener noreferrer">Waveform</a></span>
                 </div>
             </div>
 
@@ -583,45 +574,7 @@
                 </div>
             </div>
 
-            <div id="wfResults" class="wf-result-grid">
-                <div id="wfCardLatency" class="wf-metric-card">
-                    <div class="wf-metric-head"><span>Latency</span><strong>- ms</strong></div>
-                    <canvas id="wfLatencySpark" class="wf-spark"></canvas>
-                </div>
-                <div id="wfCardDownload" class="wf-metric-card">
-                    <div class="wf-metric-head"><span>Download</span><strong><span id="wfDownloadValue">-</span> mbps <span id="wfDownloadBloat">- ms</span></strong></div>
-                    <canvas id="wfDownloadSpark" class="wf-spark"></canvas>
-                </div>
-                <div id="wfCardUpload" class="wf-metric-card">
-                    <div class="wf-metric-head"><span>Upload</span><strong><span id="wfUploadValue">-</span> mbps <span id="wfUploadBloat">- ms</span></strong></div>
-                    <canvas id="wfUploadSpark" class="wf-spark"></canvas>
-                </div>
-            </div>
-
-            <div id="wfConnectionPanel" class="wf-panel" style="display:none;">
-                <table class="wf-table">
-                    <thead>
-                        <tr><th>Your connection</th><th>Under ideal conditions</th><th>Due to bufferbloat</th></tr>
-                    </thead>
-                    <tbody id="wfConnectionRows"></tbody>
-                </table>
-            </div>
-
-            <div id="wfMitigation" class="wf-info-card" style="display:none;">
-                <h3>Mitigating bufferbloat</h3>
-                <p id="wfMitigationText">Bufferbloat is high latency that occurs when network buffers are overfilled with data packets during heavy usage.</p>
-            </div>
-
-            <div id="wfSolutions" class="wf-info-card" style="display:none;">
-                <h3>Possible solutions</h3>
-                <ul>
-                    <li>Enable SQM or AQM settings if your router supports them.</li>
-                    <li>Enable QoS and set bandwidth shaping slightly below your real line rate.</li>
-                    <li>Consider OpenWrt with CAKE/FQ-CoDel for better latency under load.</li>
-                </ul>
-            </div>
-
-            <div class="wf-powered" style="max-width:860px;margin:14px auto 0;">↯ Test runs in your browser using external Waveform/Cloudflare speed endpoints, not Vercel functions.</div>
+            <div class="wf-powered" style="margin-top:14px;">↯ Test berjalan langsung dari browser memakai endpoint eksternal Waveform/Cloudflare, bukan Vercel functions.</div>
         </div>
     </div>
 
@@ -718,6 +671,7 @@
         document.querySelectorAll('.menu-btn').forEach(el => el.classList.remove('active'));
         document.getElementById(tabId).classList.add('active');
         btn.classList.add('active');
+        if (tabId === 'networkTab') requestAnimationFrame(drawWfMainChart);
     }
 
     function escapeHtml(value) {
@@ -1343,6 +1297,27 @@
         drawSparkline('wfUploadSpark', [0]);
     }
 
+    function resetWfWaitingUi() {
+        setWfProgress(0);
+        setWfPhase('Waiting');
+        document.getElementById('wfRunTitle').innerText = 'Network quality dashboard';
+        setWfStatus('Dashboard siap. Klik Mulai speed test untuk menjalankan pengukuran realtime.');
+        document.getElementById('wfElapsedLive').innerText = '00:00';
+        document.getElementById('wfDownloadLive').innerText = '0.00 Mbps';
+        document.getElementById('wfUploadLive').innerText = '0.00 Mbps';
+        document.getElementById('wfDownloadBytes').innerText = '0.00 MB';
+        document.getElementById('wfUploadBytes').innerText = '0.00 MB';
+        document.getElementById('wfLatencyLive').innerText = '- ms';
+        document.getElementById('wfLatencyValue').innerText = '- ms';
+        document.getElementById('wfLoadedLatencyValue').innerText = '- ms';
+        document.getElementById('wfIncreaseValue').innerText = '- ms';
+        document.getElementById('wfPacketLossValue').innerText = '0.0%';
+        document.getElementById('wfPacketLossLive').innerText = '0.0%';
+        updateWfQuality();
+        updateWfApplications();
+        resetWfChart();
+    }
+
     function updateWfElapsed(testStartedAt) {
         const totalSeconds = Math.floor((performance.now() - testStartedAt) / 1000);
         const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
@@ -1664,6 +1639,7 @@
 
     function drawSparkline(canvasId, values) {
         const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
         const ctx = canvas.getContext('2d');
         const width = canvas.clientWidth || 240;
         const height = canvas.clientHeight || 58;
@@ -1687,34 +1663,6 @@
         ctx.stroke();
     }
 
-    function renderWfConnection(results) {
-        const ideal = {
-            browsing: true,
-            audio: results.unloaded.mean < 150,
-            streaming: results.downloadSpeed >= 25,
-            conferencing: results.downloadSpeed >= 10 && results.uploadSpeed >= 5,
-            gaming: results.unloaded.mean < 60 && results.unloaded.jitter < 25
-        };
-        const current = {
-            browsing: results.loadedWorst < 180,
-            audio: results.loadedWorst < 160 && results.activeJitter < 60,
-            streaming: results.downloadSpeed >= 25 && results.downloadDelta < 150,
-            conferencing: results.downloadSpeed >= 10 && results.uploadSpeed >= 5 && results.loadedWorst < 180,
-            gaming: results.unloaded.mean < 70 && results.worstDelta < 40 && results.activeJitter < 35
-        };
-        const mark = pass => pass ? '<span class="wf-pass">✓</span>' : '<span class="wf-fail">×</span>';
-        const rows = [
-            ['Web browsing', ideal.browsing, current.browsing],
-            ['Audio calls', ideal.audio, current.audio],
-            ['4K video streaming', ideal.streaming, current.streaming],
-            ['Video conferencing', ideal.conferencing, current.conferencing],
-            ['Low latency gaming', ideal.gaming, current.gaming]
-        ];
-        document.getElementById('wfConnectionRows').innerHTML = rows.map(row => `
-            <tr><td>${row[0]}</td><td>${mark(row[1])}</td><td>${mark(row[2])}</td></tr>
-        `).join('');
-    }
-    
     async function runTest() {
         if(!sessionPin) return;
         const btn = document.getElementById('startBtn');
@@ -1722,12 +1670,6 @@
         const testStartedAt = performance.now();
 
         try {
-            document.getElementById('wfIntro').style.display = 'none';
-            document.getElementById('wfHero').classList.add('active');
-            document.getElementById('wfResults').classList.add('active');
-            document.getElementById('wfConnectionPanel').style.display = 'none';
-            document.getElementById('wfMitigation').style.display = 'none';
-            document.getElementById('wfSolutions').style.display = 'none';
             resetWfLiveUi();
 
             setWfPhase('Latency');
@@ -1759,7 +1701,6 @@
                     const liveDelta = Math.max(0, liveStats.mean - unloaded.mean);
                     document.getElementById('wfLoadedLatencyValue').innerText = `${formatNumber(liveStats.mean, 1)} ms`;
                     document.getElementById('wfIncreaseValue').innerText = `+${formatNumber(liveDelta, 1)} ms`;
-                    document.getElementById('wfDownloadBloat').innerText = `${formatNumber(liveDelta, 1)} ms`;
                     addWfChartPoint(testStartedAt, { download: progress.speed?.mbps || 0, upload: 0, latency: progress.latestLatency });
                     drawSparkline('wfDownloadSpark', progress.samples);
                 }
@@ -1778,7 +1719,6 @@
                     const liveDelta = Math.max(0, liveStats.mean - unloaded.mean);
                     document.getElementById('wfLoadedLatencyValue').innerText = `${formatNumber(liveStats.mean, 1)} ms`;
                     document.getElementById('wfIncreaseValue').innerText = `+${formatNumber(liveDelta, 1)} ms`;
-                    document.getElementById('wfUploadBloat').innerText = `${formatNumber(liveDelta, 1)} ms`;
                     addWfChartPoint(testStartedAt, { download: downloadResult.speed.mbps, upload: progress.speed?.mbps || 0, latency: progress.latestLatency });
                     drawSparkline('wfUploadSpark', progress.samples);
                 }
@@ -1818,12 +1758,6 @@
             drawSparkline('wfLatencySpark', idleSamples);
             drawSparkline('wfDownloadSpark', downloadResult.stats.samples);
             drawSparkline('wfUploadSpark', uploadResult.stats.samples);
-            renderWfConnection(results);
-            document.getElementById('wfMitigationText').innerText = `Bufferbloat increase measured ${formatNumber(worstDelta, 1)} ms from idle. Active jitter averaged ${formatNumber(activeJitter, 1)} ms.`;
-            document.getElementById('wfResults').classList.add('active');
-            document.getElementById('wfConnectionPanel').style.display = 'block';
-            document.getElementById('wfMitigation').style.display = 'block';
-            document.getElementById('wfSolutions').style.display = 'block';
         } catch (e) {
             setWfStatus('Test gagal. Browser tidak bisa mengakses endpoint eksternal.');
             console.error(e);
@@ -1831,6 +1765,7 @@
             btn.disabled = false;
         }
     }
+    resetWfWaitingUi();
 </script>
 </body>
 </html>
