@@ -254,16 +254,17 @@
         .wf-pill { display: inline-flex; align-items: center; gap: 8px; background: #132442; border: 1px solid #2a456b; border-radius: 999px; padding: 10px 16px; color: #d7e8ff; font-weight: 800; font-size: 0.82rem; white-space: nowrap; }
         .wf-pill strong { color: #fff; font-family: "Consolas", monospace; font-size: 1rem; }
         .wf-chart-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-        .wf-chart-box { background: rgba(11, 22, 40, 0.72); border: 1px solid #1d3553; border-radius: 6px; padding: 12px; min-width: 0; }
-        .wf-chart-box-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+        .wf-chart-box { background: rgba(11, 22, 40, 0.72); border: 1px solid #1d3553; border-radius: 10px; padding: 14px 16px 12px; min-width: 0; box-shadow: 0 8px 18px rgba(0,0,0,0.12); }
+        .wf-chart-box-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 18px; margin-bottom: 8px; border-bottom: 1px solid rgba(183, 209, 246, 0.14); padding-bottom: 10px; }
         .wf-chart-box-title { color: #fff; font-size: 0.86rem; font-weight: 900; }
-        .wf-chart-box-value { color: #b7d1f6; font-family: "Consolas", monospace; font-size: 0.8rem; white-space: nowrap; }
+        .wf-chart-box-value { color: #b7d1f6; font-family: "Consolas", monospace; font-size: 0.86rem; white-space: nowrap; font-weight: 900; }
+        .wf-chart-box-subvalue { color: #d7e8ff; font-family: "Consolas", monospace; font-size: 0.86rem; white-space: nowrap; font-weight: 900; }
         .wf-chart-box.download .wf-chart-box-value { color: #58dff5; }
         .wf-chart-box.upload .wf-chart-box-value { color: #42f2a2; }
         .wf-chart-box.latency .wf-chart-box-value { color: #a875ff; }
-        .wf-main-chart-wrap { position: relative; height: 220px; }
+        .wf-main-chart-wrap { position: relative; height: 96px; }
         .wf-main-chart { width: 100%; height: 100%; display: block; }
-        .wf-chart-time { display: flex; justify-content: space-between; padding-top: 8px; color: #8fb0d8; font-family: "Consolas", monospace; font-size: 0.72rem; }
+        .wf-chart-time { display: none; }
         .wf-live-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
         .wf-live-card { background: rgba(11, 22, 40, 0.72); border: 1px solid #1d3553; border-radius: 6px; padding: 10px 12px; text-align: left; }
         .wf-live-label { color: #8fb0d8; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
@@ -495,6 +496,7 @@
                                     <div class="wf-chart-box-head">
                                         <span class="wf-chart-box-title">Download</span>
                                         <span id="wfDownloadChartValue" class="wf-chart-box-value">0.00 Mbps</span>
+                                        <span id="wfDownloadLatencyValue" class="wf-chart-box-subvalue">- ms</span>
                                     </div>
                                     <div class="wf-main-chart-wrap"><canvas id="wfDownloadChart" class="wf-main-chart"></canvas></div>
                                     <div class="wf-chart-time"><span>-30 sec</span><span>now</span></div>
@@ -503,6 +505,7 @@
                                     <div class="wf-chart-box-head">
                                         <span class="wf-chart-box-title">Upload</span>
                                         <span id="wfUploadChartValue" class="wf-chart-box-value">0.00 Mbps</span>
+                                        <span id="wfUploadLatencyValue" class="wf-chart-box-subvalue">- ms</span>
                                     </div>
                                     <div class="wf-main-chart-wrap"><canvas id="wfUploadChart" class="wf-main-chart"></canvas></div>
                                     <div class="wf-chart-time"><span>-30 sec</span><span>now</span></div>
@@ -1363,6 +1366,8 @@
         wfChartState.phaseStartedAt = { latency: now, download: now, upload: now };
         ['wfDownloadChartValue', 'wfUploadChartValue'].forEach(id => document.getElementById(id).innerText = '0.00 Mbps');
         document.getElementById('wfLatencyChartValue').innerText = '- ms';
+        document.getElementById('wfDownloadLatencyValue').innerText = '- ms';
+        document.getElementById('wfUploadLatencyValue').innerText = '- ms';
         drawWfMainChart();
     }
 
@@ -1370,6 +1375,8 @@
         wfChartState.phaseStartedAt[field] = performance.now();
         wfChartState.series[field] = [];
         wfChartState.renderedSeries[field] = [];
+        if (field === 'download') document.getElementById('wfDownloadLatencyValue').innerText = '- ms';
+        if (field === 'upload') document.getElementById('wfUploadLatencyValue').innerText = '- ms';
         scheduleWfChartDraw();
     }
 
@@ -1437,7 +1444,7 @@
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
         const width = canvas.clientWidth || 260;
-        const height = canvas.clientHeight || 220;
+        const height = canvas.clientHeight || 96;
         const dpr = window.devicePixelRatio || 1;
         canvas.width = width * dpr;
         canvas.height = height * dpr;
@@ -1446,36 +1453,18 @@
 
         const points = wfChartState.renderedSeries[field];
         const maxValue = Math.max(minimumMax, ...wfChartState.series[field].map(p => p.value || 0)) * 1.08;
-        const newestTime = points[points.length - 1]?.t || 0;
-        const windowStart = newestTime - wfChartState.maxSeconds;
-        const plotX = value => Math.max(0, Math.min(width, ((value - windowStart) / wfChartState.maxSeconds) * width));
-        const plotY = value => height - Math.max(0, Math.min(1, value / maxValue)) * height;
+        const plotX = (index, total) => total <= 1 ? 0 : (index / (total - 1)) * width;
+        const plotY = value => {
+            const usableHeight = height - 14;
+            return height - 7 - Math.max(0, Math.min(1, value / maxValue)) * usableHeight;
+        };
 
-        ctx.strokeStyle = 'rgba(125, 160, 204, 0.16)';
+        ctx.strokeStyle = 'rgba(183, 209, 246, 0.14)';
         ctx.lineWidth = 1;
-        ctx.setLineDash([3, 4]);
-        for (let i = 0; i <= 4; i++) {
-            const y = (height / 4) * i;
-            ctx.beginPath();
-            ctx.moveTo(0, y);
-            ctx.lineTo(width, y);
-            ctx.stroke();
-        }
-        for (let i = 0; i <= 6; i++) {
-            const x = (width / 6) * i;
-            ctx.beginPath();
-            ctx.moveTo(x, 0);
-            ctx.lineTo(x, height);
-            ctx.stroke();
-        }
-        ctx.setLineDash([]);
-        ctx.strokeStyle = 'rgba(183, 209, 246, 0.28)';
-        ctx.strokeRect(0, 0, width, height);
-
-        ctx.fillStyle = 'rgba(187, 210, 237, 0.78)';
-        ctx.font = '11px Consolas, monospace';
-        ctx.fillText(`${formatNumber(maxValue / 1.08, 0)} ${unit}`, 8, 14);
-        ctx.fillText(`0 ${unit}`, 8, height - 8);
+        ctx.beginPath();
+        ctx.moveTo(0, height - 7);
+        ctx.lineTo(width, height - 7);
+        ctx.stroke();
 
         if (!points.length) return;
 
@@ -1484,16 +1473,16 @@
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
         ctx.beginPath();
-        const visiblePoints = points.filter(point => point.t >= windowStart);
+        const visiblePoints = points.slice(-80);
         visiblePoints.forEach((point, index) => {
-            const x = plotX(point.t);
+            const x = plotX(index, visiblePoints.length);
             const y = plotY(point.value || 0);
             if (index === 0) {
                 ctx.moveTo(x, y);
                 return;
             }
             const previous = visiblePoints[index - 1];
-            const previousX = plotX(previous.t);
+            const previousX = plotX(index - 1, visiblePoints.length);
             const previousY = plotY(previous.value || 0);
             const midX = (previousX + x) / 2;
             ctx.bezierCurveTo(midX, previousY, midX, y, x, y);
@@ -1503,7 +1492,7 @@
         const last = visiblePoints[visiblePoints.length - 1] || points[points.length - 1];
         ctx.fillStyle = color;
         ctx.beginPath();
-        ctx.arc(plotX(last.t), plotY(last.value || 0), 4, 0, Math.PI * 2);
+        ctx.arc(width, plotY(last.value || 0), 3.5, 0, Math.PI * 2);
         ctx.fill();
     }
 
@@ -1791,6 +1780,7 @@
                     const liveDelta = Math.max(0, liveStats.mean - unloaded.mean);
                     document.getElementById('wfLoadedLatencyValue').innerText = `${formatNumber(liveStats.mean, 1)} ms`;
                     document.getElementById('wfIncreaseValue').innerText = `+${formatNumber(liveDelta, 1)} ms`;
+                    document.getElementById('wfDownloadLatencyValue').innerText = `${formatNumber(liveStats.mean, 1)} ms`;
                     addWfChartPoint(testStartedAt, { download: progress.speed?.mbps || 0 });
                     drawSparkline('wfDownloadSpark', progress.samples);
                 }
@@ -1810,6 +1800,7 @@
                     const liveDelta = Math.max(0, liveStats.mean - unloaded.mean);
                     document.getElementById('wfLoadedLatencyValue').innerText = `${formatNumber(liveStats.mean, 1)} ms`;
                     document.getElementById('wfIncreaseValue').innerText = `+${formatNumber(liveDelta, 1)} ms`;
+                    document.getElementById('wfUploadLatencyValue').innerText = `${formatNumber(liveStats.mean, 1)} ms`;
                     addWfChartPoint(testStartedAt, { upload: progress.speed?.mbps || 0 });
                     drawSparkline('wfUploadSpark', progress.samples);
                 }
