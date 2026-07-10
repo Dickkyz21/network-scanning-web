@@ -489,7 +489,7 @@
                                         <span id="wfLatencyChartValue" class="wf-chart-box-value">- ms</span>
                                     </div>
                                     <div class="wf-main-chart-wrap"><canvas id="wfLatencyChart" class="wf-main-chart"></canvas></div>
-                                    <div class="wf-chart-time"><span>0 sec</span><span>30 sec</span></div>
+                                    <div class="wf-chart-time"><span>-30 sec</span><span>now</span></div>
                                 </div>
                                 <div class="wf-chart-box download">
                                     <div class="wf-chart-box-head">
@@ -497,7 +497,7 @@
                                         <span id="wfDownloadChartValue" class="wf-chart-box-value">0.00 Mbps</span>
                                     </div>
                                     <div class="wf-main-chart-wrap"><canvas id="wfDownloadChart" class="wf-main-chart"></canvas></div>
-                                    <div class="wf-chart-time"><span>0 sec</span><span>30 sec</span></div>
+                                    <div class="wf-chart-time"><span>-30 sec</span><span>now</span></div>
                                 </div>
                                 <div class="wf-chart-box upload">
                                     <div class="wf-chart-box-head">
@@ -505,7 +505,7 @@
                                         <span id="wfUploadChartValue" class="wf-chart-box-value">0.00 Mbps</span>
                                     </div>
                                     <div class="wf-main-chart-wrap"><canvas id="wfUploadChart" class="wf-main-chart"></canvas></div>
-                                    <div class="wf-chart-time"><span>0 sec</span><span>30 sec</span></div>
+                                    <div class="wf-chart-time"><span>-30 sec</span><span>now</span></div>
                                 </div>
                             </div>
                             <div class="wf-live-grid">
@@ -1446,7 +1446,7 @@
 
         const points = wfChartState.renderedSeries[field];
         const maxValue = Math.max(minimumMax, ...wfChartState.series[field].map(p => p.value || 0)) * 1.08;
-        const newestTime = Math.max(wfChartState.maxSeconds, points[points.length - 1]?.t || 0);
+        const newestTime = points[points.length - 1]?.t || 0;
         const windowStart = newestTime - wfChartState.maxSeconds;
         const plotX = value => Math.max(0, Math.min(width, ((value - windowStart) / wfChartState.maxSeconds) * width));
         const plotY = value => height - Math.max(0, Math.min(1, value / maxValue)) * height;
