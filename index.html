@@ -107,7 +107,11 @@
         .bufferbloat-actions { display: flex; gap: 12px; align-items: center; padding: 14px 16px; background: #ffffff; border-bottom: 1px solid #d8d8d8; }
         .bufferbloat-actions .btn-primary { width: auto; min-width: 220px; margin-bottom: 0; background: #85095d; color: #fff; border: none; }
         .bufferbloat-actions .btn-primary:hover:not(:disabled) { background: #6b064b; color: #fff; }
+        .btn-secondary { width: auto; min-width: 190px; margin-bottom: 0; background: #eef3f8; color: #17435f; border: 1px solid #c7d6e4; padding: 12px 18px; border-radius: 6px; cursor: pointer; font-weight: 800; transition: all 0.2s; }
+        .btn-secondary:hover:not(:disabled) { background: #dfeaf3; }
         .test-status-text { color: #334; font-weight: 700; }
+        .external-test-note { padding: 16px 18px; background: #fff; border-bottom: 1px solid #d8d8d8; color: #334; line-height: 1.5; }
+        .external-test-note strong { color: #1b2638; }
         .test-progress { padding: 18px; background: #fff; border-bottom: 1px solid #d8d8d8; }
         .test-progress.hidden, .test-results.hidden { display: none; }
         .progress-topline { display: flex; justify-content: space-between; gap: 16px; color: #223; font-size: 0.85rem; font-weight: 800; margin-bottom: 10px; }
@@ -181,6 +185,7 @@
             .result-panels { grid-template-columns: 1fr; }
             .bufferbloat-actions { flex-direction: column; align-items: stretch; }
             .bufferbloat-actions .btn-primary { width: 100%; min-width: 0; }
+            .btn-secondary { width: 100%; min-width: 0; }
             .progress-steps { grid-template-columns: 1fr; }
             .progress-topline { flex-direction: column; gap: 4px; }
             .metric-columns, .metric-columns.two { grid-template-columns: 1fr; }
@@ -277,8 +282,13 @@
         <div class="header-bar"><h2>Uji Kualitas Jaringan</h2></div>
         <div class="bufferbloat-shell">
             <div class="bufferbloat-actions">
-                <button id="startBtn" class="btn-primary" onclick="runTest()">JALANKAN BUFFERBLOAT TEST</button>
-                <div id="testStatus" class="test-status-text">Siap menguji unloaded latency, download active, dan upload active dengan transfer nyata.</div>
+                <button class="btn-primary" onclick="openWaveformTest()">BUKA WAVEFORM TEST</button>
+                <button id="startBtn" class="btn-secondary" onclick="runTest()">TEST LOKAL VERCEL</button>
+                <div id="testStatus" class="test-status-text">Mode akurat memakai Waveform. Test lokal hanya diagnostik endpoint aplikasi.</div>
+            </div>
+
+            <div class="external-test-note">
+                <strong>Rekomendasi:</strong> gunakan Waveform untuk hasil bufferbloat paling mendekati referensi. Test lokal memakai Vercel Function, sehingga bisa timeout dan hasilnya dipengaruhi region, cold start, serta batas serverless.
             </div>
 
             <div id="testProgress" class="test-progress hidden">
@@ -1029,6 +1039,10 @@
     function showBufferbloatResults() {
         document.getElementById('testResults').classList.remove('hidden');
         document.getElementById('resultPlaceholder').classList.add('hidden');
+    }
+
+    function openWaveformTest() {
+        window.open('https://www.waveform.com/tools/bufferbloat', '_blank', 'noopener,noreferrer');
     }
     
     async function runTest() {
