@@ -282,13 +282,14 @@
         <div class="header-bar"><h2>Uji Kualitas Jaringan</h2></div>
         <div class="bufferbloat-shell">
             <div class="bufferbloat-actions">
-                <button class="btn-primary" onclick="openWaveformTest()">BUKA WAVEFORM TEST</button>
+                <button class="btn-primary" onclick="openLibreQoSTest()">BUKA LIBREQOS TEST</button>
+                <button class="btn-secondary" onclick="openWaveformTest()">BUKA WAVEFORM</button>
                 <button id="startBtn" class="btn-secondary" onclick="runTest()">TEST LOKAL VERCEL</button>
-                <div id="testStatus" class="test-status-text">Mode akurat memakai Waveform. Test lokal hanya diagnostik endpoint aplikasi.</div>
+                <div id="testStatus" class="test-status-text">Mode akurat memakai LibreQoS/Waveform. Test lokal hanya diagnostik endpoint aplikasi.</div>
             </div>
 
             <div class="external-test-note">
-                <strong>Rekomendasi:</strong> gunakan Waveform untuk hasil bufferbloat paling mendekati referensi. Test lokal memakai Vercel Function, sehingga bisa timeout dan hasilnya dipengaruhi region, cold start, serta batas serverless.
+                <strong>Rekomendasi:</strong> gunakan LibreQoS atau Waveform untuk hasil bufferbloat paling akurat. Test lokal memakai Vercel Function, sehingga bisa timeout dan hasilnya dipengaruhi region, cold start, serta batas serverless.
             </div>
 
             <div id="testProgress" class="test-progress hidden">
@@ -1039,6 +1040,10 @@
     function showBufferbloatResults() {
         document.getElementById('testResults').classList.remove('hidden');
         document.getElementById('resultPlaceholder').classList.add('hidden');
+    }
+
+    function openLibreQoSTest() {
+        window.open('https://test.libreqos.com/', '_blank', 'noopener,noreferrer');
     }
 
     function openWaveformTest() {
