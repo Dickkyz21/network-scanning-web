@@ -4,25 +4,43 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DAFFI IT Command Center</title>
+    <script>
+        (() => {
+            const savedTheme = localStorage.getItem('dashboard-theme') || 'dark';
+            document.documentElement.dataset.theme = savedTheme;
+        })();
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root { 
             --bg: #0b0c10; --side-bg: #0f1115; --card-bg: #15181e; --item-bg: #1c2029; 
             --accent: #00e5ff; --text: #8b92a5; --up: #00e676; --down: #ff1744; 
             --warn: #ff9800; --title: #ffffff; --border: #2a2e39;
+            --shadow: rgba(0,0,0,0.15);
+        }
+        html[data-theme="light"] {
+            --bg: #f4f7fb; --side-bg: #ffffff; --card-bg: #ffffff; --item-bg: #eef4fb;
+            --accent: #0284c7; --text: #64748b; --up: #16a34a; --down: #dc2626;
+            --warn: #d97706; --title: #0f172a; --border: #d8e1ec;
+            --shadow: rgba(15, 23, 42, 0.08);
         }
         body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; font-size: 0.9rem; display: flex; height: 100vh; overflow: hidden; }
         h1, h2, h3 { color: var(--title); }
         
         /* LOCK SCREEN UI */
-        #lockScreen { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(11, 12, 16, 0.95); backdrop-filter: blur(10px); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; }
-        .lock-box { background: var(--side-bg); padding: 40px; border-radius: 12px; border: 1px solid var(--accent); text-align: center; box-shadow: 0 0 20px rgba(0, 229, 255, 0.2); }
-        .lock-box h2 { color: var(--accent); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 2px;}
-        .pin-input { background: var(--item-bg); border: 1px solid var(--border); color: var(--title); padding: 15px; font-size: 1.5rem; text-align: center; border-radius: 6px; width: 200px; margin-bottom: 15px; letter-spacing: 5px;}
+        #lockScreen { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.12), transparent 34%), rgba(11, 12, 16, 0.95); backdrop-filter: blur(12px); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; padding: 20px; box-sizing: border-box; }
+        .lock-box { width: min(420px, 100%); background: var(--side-bg); padding: 34px; border-radius: 14px; border: 1px solid rgba(0, 229, 255, 0.35); text-align: left; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.34); box-sizing: border-box; }
+        .lock-icon { width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center; color: var(--accent); background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.42); margin-bottom: 20px; }
+        .lock-icon .hero-icon { width: 28px; height: 28px; }
+        .lock-box h2 { color: var(--title); margin: 0 0 8px; letter-spacing: 0.02em; font-size: 1.35rem;}
+        .lock-subtitle { color: var(--text); line-height: 1.45; margin: 0 0 22px; font-size: 0.9rem; }
+        .pin-label { color: var(--title); display: block; font-size: 0.78rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+        .pin-input { background: var(--item-bg); border: 1px solid var(--border); color: var(--title); padding: 15px; font-size: 1.4rem; text-align: center; border-radius: 8px; width: 100%; margin-bottom: 14px; letter-spacing: 7px; box-sizing: border-box;}
         .pin-input:focus { outline: none; border-color: var(--accent); }
-        .btn-unlock { background: var(--accent); color: #000; border: none; padding: 12px 30px; font-size: 1rem; font-weight: bold; border-radius: 6px; cursor: pointer; transition: all 0.2s;}
+        .btn-unlock { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--accent); color: #000; border: none; padding: 13px 18px; font-size: 0.92rem; font-weight: 900; border-radius: 8px; cursor: pointer; transition: all 0.2s;}
         .btn-unlock:hover { background: #00b8cc; }
-        #pinError { color: var(--down); margin-top: 15px; font-size: 0.85rem; font-weight: bold; height: 20px;}
+        .lock-session-note { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 0.78rem; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+        #pinError { color: var(--down); margin-top: 14px; font-size: 0.85rem; font-weight: bold; min-height: 20px; text-align: center;}
 
         /* Layout Sidebar & Animasi */
         .sidebar { width: 250px; background: var(--side-bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 20px; box-sizing: border-box; transition: width 0.3s ease; z-index: 50; }
@@ -40,6 +58,13 @@
         .menu-btn { display: flex; align-items: center; gap: 10px; background: transparent; color: var(--text); border: none; padding: 12px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; text-align: left; transition: all 0.3s; width: 100%; white-space: nowrap; overflow: hidden; }
         .menu-btn:hover { background: var(--item-bg); color: var(--title); }
         .menu-btn.active { background: var(--item-bg); color: var(--accent); border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0; }
+        .sidebar-footer { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--border); display: grid; gap: 10px; }
+        .theme-toggle { width: 100%; display: flex; align-items: center; gap: 10px; background: var(--item-bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; cursor: pointer; font-weight: 800; transition: all 0.2s ease; }
+        .theme-toggle:hover { color: var(--title); border-color: var(--accent); }
+        .theme-toggle .theme-icon-sun { display: none; }
+        html[data-theme="light"] .theme-toggle .theme-icon-moon { display: none; }
+        html[data-theme="light"] .theme-toggle .theme-icon-sun { display: inline-flex; }
+        html[data-theme="light"] .lock-box { box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12); }
         .hero-icon { width: 1.15rem; height: 1.15rem; flex: 0 0 auto; stroke-width: 1.8; vertical-align: middle; }
         .menu-icon { display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; }
         .section-title > span:first-child, .inline-icon-text { display: inline-flex; align-items: center; gap: 8px; }
@@ -55,7 +80,7 @@
         .sync-indicator { font-size: 0.8rem; color: var(--up); font-family: monospace; background: rgba(0, 230, 118, 0.1); padding: 5px 10px; border-radius: 4px; display: flex; align-items: center; gap: 8px;}
 
         /* Section Container */
-        .section-card { background: var(--card-bg); border-radius: 8px; padding: 20px; margin-bottom: 20px; border: 1px solid var(--border); box-shadow: 0 4px 6px rgba(0,0,0,0.15);}
+        .section-card { background: var(--card-bg); border-radius: 8px; padding: 20px; margin-bottom: 20px; border: 1px solid var(--border); box-shadow: 0 4px 6px var(--shadow);}
         .section-title { font-size: 0.9rem; color: var(--title); border-bottom: 1px dashed var(--border); padding-bottom: 10px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;}
         
         /* Alert Box */
@@ -340,6 +365,77 @@
         .wf-info-card { max-width: 980px; margin: 0 auto 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--item-bg); padding: 18px 20px; color: #b8bfd1; font-size: 0.82rem; line-height: 1.55; }
         .wf-info-card h3 { color: var(--title); margin: 0 0 12px; font-size: 0.92rem; }
         .wf-info-card ul { margin: 0; padding-left: 18px; }
+
+        html[data-theme="light"] #lockScreen { background: rgba(244, 247, 251, 0.92); }
+        html[data-theme="light"] .wf-subtitle,
+        html[data-theme="light"] .wf-chart-subtitle,
+        html[data-theme="light"] .wf-score-copy,
+        html[data-theme="light"] .wf-app-title p,
+        html[data-theme="light"] .wf-powered { color: #52647a; }
+        html[data-theme="light"] .wf-intro,
+        html[data-theme="light"] .wf-panel,
+        html[data-theme="light"] .wf-chart-panel,
+        html[data-theme="light"] .wf-quality-panel,
+        html[data-theme="light"] .wf-app-panel,
+        html[data-theme="light"] .wf-timeline-panel,
+        html[data-theme="light"] .wf-chart-box,
+        html[data-theme="light"] .wf-stats-grid,
+        html[data-theme="light"] .wf-phase {
+            background: #ffffff;
+            border-color: #d8e1ec;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+        }
+        html[data-theme="light"] .wf-chart-box-head,
+        html[data-theme="light"] .wf-score-row,
+        html[data-theme="light"] .wf-quality-metric,
+        html[data-theme="light"] .wf-app,
+        html[data-theme="light"] .wf-stat-cell {
+            border-color: #e1e8f0;
+        }
+        html[data-theme="light"] .wf-chart-box-title,
+        html[data-theme="light"] .wf-quality-title,
+        html[data-theme="light"] .wf-score-label,
+        html[data-theme="light"] .wf-quality-metric strong,
+        html[data-theme="light"] .wf-app-title h3,
+        html[data-theme="light"] .wf-app strong,
+        html[data-theme="light"] .wf-phase strong,
+        html[data-theme="light"] .wf-progress-title,
+        html[data-theme="light"] .wf-stat-value,
+        html[data-theme="light"] .wf-pill strong {
+            color: #0f172a;
+        }
+        html[data-theme="light"] .wf-chart-box-subvalue,
+        html[data-theme="light"] .wf-pill,
+        html[data-theme="light"] .wf-progress-text,
+        html[data-theme="light"] .wf-stat-label,
+        html[data-theme="light"] .wf-app span,
+        html[data-theme="light"] .wf-phase small,
+        html[data-theme="light"] .wf-score-state {
+            color: #64748b;
+        }
+        html[data-theme="light"] .wf-pill,
+        html[data-theme="light"] .wf-phase-icon {
+            background: #eef4fb;
+            border-color: #cbd8e6;
+        }
+        html[data-theme="light"] .wf-score-circle {
+            background: #eef4fb;
+            border-color: #cbd8e6;
+            color: #0f172a;
+            box-shadow: none;
+        }
+        html[data-theme="light"] .wf-progress-track {
+            background: #e8eef6;
+            border-color: #d8e1ec;
+        }
+        html[data-theme="light"] .wf-phase.active {
+            background: rgba(2, 132, 199, 0.08);
+            border-color: rgba(2, 132, 199, 0.42);
+        }
+        html[data-theme="light"] .wf-phase.done {
+            background: rgba(22, 163, 74, 0.08);
+            border-color: rgba(22, 163, 74, 0.32);
+        }
         
         /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -355,6 +451,8 @@
             .toggle-btn { display: none; } /* Sembunyikan tombol toggle di mobile */
             .sidebar .hide-on-min { display: inline-block !important; }
             .menu-container { flex-direction: row; width: 100%; margin-top: 15px; gap: 10px; overflow-x: auto; padding-bottom: 5px;}
+            .sidebar-footer { width: 100%; padding-top: 10px; margin-top: 0; }
+            .theme-toggle { justify-content: center; }
             .menu-btn { flex: 1; justify-content: center; border-radius: 6px; padding: 10px; }
             .menu-btn.active { border-left: none; border-bottom: 3px solid var(--accent); border-radius: 6px 6px 0 0; }
             .main-content { overflow-y: visible; height: auto; padding: 15px; }
@@ -424,15 +522,20 @@
     <symbol id="icon-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106a1.125 1.125 0 0 0-1.173.417l-.97 1.293a1.125 1.125 0 0 1-1.21.38 12.035 12.035 0 0 1-7.143-7.143 1.125 1.125 0 0 1 .38-1.21l1.293-.97c.36-.27.527-.73.417-1.173L6.963 3.102A1.125 1.125 0 0 0 5.872 2.25H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"/></symbol>
     <symbol id="icon-cloud-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5A4.5 4.5 0 0 1 6.75 10.5a5.25 5.25 0 0 1 10.325-1.32A3.75 3.75 0 0 1 18 16.5h-.75"/></symbol>
     <symbol id="icon-command-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6.75 7.5 3 2.25-3 2.25m4.5 3h6M3.75 5.25h16.5v13.5H3.75V5.25Z"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21.752 15.002A9.718 9.718 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"/></symbol>
 </svg>
 
 <div id="lockScreen">
     <div class="lock-box">
-        <h2>DAFFI IT MONITORING</h2>
+        <div class="lock-icon"><svg class="hero-icon"><use href="#icon-lock"></use></svg></div>
+        <h2>DAFFI IT Monitoring</h2>
+        <p class="lock-subtitle">Masukkan PIN dashboard untuk membuka command center. Sesi akan tetap aktif saat refresh selama belum melewati batas waktu.</p>
+        <label class="pin-label" for="pinInput">Dashboard PIN</label>
         <input type="password" id="pinInput" class="pin-input" placeholder="••••" maxlength="6" onkeypress="if(event.key === 'Enter') unlockDashboard()">
-        <br>
-        <button class="btn-unlock" onclick="unlockDashboard()">MASUK KE DASHBOARD</button>
+        <button class="btn-unlock" onclick="unlockDashboard()"><svg class="hero-icon"><use href="#icon-lock"></use></svg> Masuk ke dashboard</button>
         <div id="pinError"></div>
+        <div class="lock-session-note"><svg class="hero-icon"><use href="#icon-clock"></use></svg> Auto-lock setelah 2 jam tidak aktif.</div>
     </div>
 </div>
 
@@ -454,9 +557,13 @@
         </button>
     </div>
 
-    <!-- <div id="footerText" class="hide-on-min" style="margin-top: auto; font-size: 0.7rem; color: #555; text-align: center; white-space: nowrap;">
-        Command Center v2.5
-    </div> -->
+    <div class="sidebar-footer">
+        <button id="themeToggle" class="theme-toggle" onclick="toggleTheme()" title="Switch theme">
+            <span class="menu-icon theme-icon-moon"><svg class="hero-icon"><use href="#icon-moon"></use></svg></span>
+            <span class="menu-icon theme-icon-sun"><svg class="hero-icon"><use href="#icon-sun"></use></svg></span>
+            <span id="themeLabel" class="hide-on-min">Dark mode</span>
+        </button>
+    </div>
 </aside>
 
 <main class="main-content">
@@ -637,17 +744,52 @@
     // --- SISTEM KEAMANAN (PIN & AUTO-LOCK) ---
     let sessionPin = null;
     let inactivityTimer;
+    const SESSION_STORAGE_KEY = 'dashboard-session';
+    const SESSION_DURATION_MS = 2 * 60 * 60 * 1000;
+
+    function saveDashboardSession(pin) {
+        const expiresAt = Date.now() + SESSION_DURATION_MS;
+        sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ pin, expiresAt }));
+    }
+
+    function clearDashboardSession() {
+        sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    }
+
+    function restoreDashboardSession() {
+        const saved = sessionStorage.getItem(SESSION_STORAGE_KEY);
+        if (!saved) return false;
+        try {
+            const payload = JSON.parse(saved);
+            if (!payload?.pin || !payload?.expiresAt || Date.now() > payload.expiresAt) {
+                clearDashboardSession();
+                return false;
+            }
+            sessionPin = payload.pin;
+            document.getElementById('lockScreen').style.display = 'none';
+            saveDashboardSession(sessionPin);
+            resetInactivityTimer();
+            fetchZabbixData();
+            return true;
+        } catch (error) {
+            clearDashboardSession();
+            return false;
+        }
+    }
 
     // Reset timer setiap ada pergerakan
     function resetInactivityTimer() {
         clearTimeout(inactivityTimer);
         if (sessionPin) {
-            inactivityTimer = setTimeout(lockDashboard, 10 * 60 * 1000); // 10 Menit = 600.000 ms
+            saveDashboardSession(sessionPin);
+            inactivityTimer = setTimeout(lockDashboard, SESSION_DURATION_MS);
         }
     }
     
     // Deteksi aktivitas user
-    window.onload = resetInactivityTimer;
+    window.onload = () => {
+        if (!restoreDashboardSession()) resetInactivityTimer();
+    };
     document.onmousemove = resetInactivityTimer;
     document.onkeypress = resetInactivityTimer;
     document.onclick = resetInactivityTimer;
@@ -670,6 +812,7 @@
             } else {
                 // PIN Benar
                 sessionPin = input;
+                saveDashboardSession(input);
                 document.getElementById('lockScreen').style.display = 'none';
                 document.getElementById('pinInput').value = '';
                 errText.innerText = "";
@@ -684,6 +827,7 @@
 
     function lockDashboard() {
         sessionPin = null;
+        clearDashboardSession();
         document.getElementById('lockScreen').style.display = 'flex';
         document.getElementById('syncStatus').innerHTML = `${heroIcon('icon-lock')} Terkunci`;
         clearTimeout(inactivityTimer);
@@ -739,6 +883,40 @@
 
     function heroIcon(id, className = 'hero-icon') {
         return `<svg class="${className}"><use href="#${id}"></use></svg>`;
+    }
+
+    function getThemeColors() {
+        const styles = getComputedStyle(document.documentElement);
+        return {
+            border: styles.getPropertyValue('--border').trim(),
+            text: styles.getPropertyValue('--text').trim(),
+            title: styles.getPropertyValue('--title').trim()
+        };
+    }
+
+    function updateChartTheme() {
+        if (!chartObj) return;
+        const colors = getThemeColors();
+        chartObj.options.scales.y.grid.color = colors.border;
+        chartObj.options.scales.y.ticks.color = colors.text;
+        chartObj.options.scales.x.ticks.color = colors.text;
+        chartObj.options.plugins.legend.labels.color = colors.title;
+        chartObj.update('none');
+    }
+
+    function applyTheme(theme) {
+        const safeTheme = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = safeTheme;
+        localStorage.setItem('dashboard-theme', safeTheme);
+        const label = document.getElementById('themeLabel');
+        if (label) label.innerText = safeTheme === 'light' ? 'Light mode' : 'Dark mode';
+        updateChartTheme();
+        requestAnimationFrame(drawWfMainChart);
+    }
+
+    function toggleTheme() {
+        const currentTheme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+        applyTheme(currentTheme === 'light' ? 'dark' : 'light');
     }
 
     // --- Pembersih Nama Metrik ---
@@ -1910,6 +2088,7 @@
             btn.disabled = false;
         }
     }
+    applyTheme(localStorage.getItem('dashboard-theme') || document.documentElement.dataset.theme || 'dark');
     resetWfWaitingUi();
 </script>
 </body>
