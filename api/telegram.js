@@ -1,5 +1,16 @@
-// Gunakan module.exports (CommonJS) agar kompatibel dengan konfigurasi package.json Anda
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
+    if (req.method !== 'POST') {
+        res.setHeader('Allow', 'POST');
+        return res.status(405).json({ error: 'Method Not Allowed' });
+    }
+
+    const DASHBOARD_PIN = process.env.DASHBOARD_PIN;
+    const clientPin = req.headers['x-dashboard-pin'];
+
+    if (DASHBOARD_PIN && clientPin !== DASHBOARD_PIN) {
+        return res.status(401).json({ error: 'Unauthorized', message: 'PIN salah atau kosong.' });
+    }
+
     const ZABBIX_URL = process.env.ZABBIX_URL; 
     const ZABBIX_TOKEN = process.env.ZABBIX_TOKEN;
     const TELEGRAM_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
@@ -10,6 +21,12 @@ module.exports = async (req, res) => {
     }
 
     const headers = { 'Content-Type': 'application/json-rpc', 'Authorization': `Bearer ${ZABBIX_TOKEN}` };
+
+    const escapeTelegramHtml = (value) => String(value ?? '').replace(/[&<>]/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;'
+    }[char]));
 
     const cleanName = (name) => {
         let n = name.toUpperCase();
@@ -49,8 +66,14 @@ module.exports = async (req, res) => {
             fetch(ZABBIX_URL, { method: 'POST', headers, body: JSON.stringify({ jsonrpc: "2.0", method: "item.get", params: { output: ["name", "lastvalue", "units"], selectHosts: ["name"], searchByAny: true, search: { name: ["CPU", "Temperature", "Uptime", "ICMP", "Memory", "Interface ether1", "Interface ether2", "Interface ether3", "Interface ether4", "Interface ether5", "Interface ether6", "Interface ether7", "vlan-wifi", "vlan-CCTV", "vlan-WIFI.ID", "vlan-PC", "Interface nas"] }, filter: { status: 0 }, limit: 150 }, id: 3 }) })
         ]);
 
+        if (!triggerRes.ok) throw new Error(`Ambil trigger gagal: HTTP ${triggerRes.status}`);
+        if (!metricRes.ok) throw new Error(`Ambil metrik gagal: HTTP ${metricRes.status}`);
+
         const triggers = await triggerRes.json();
         const metrics = await metricRes.json();
+
+        if (triggers.error) throw new Error(triggers.error.data || triggers.error.message);
+        if (metrics.error) throw new Error(metrics.error.data || metrics.error.message);
         
         let activeAlerts = triggers.result || [];
         let systemInfo = { uptime: 'N/A', cpu: 'N/A', ram: 'N/A', temp: 'N/A' };
@@ -62,7 +85,7 @@ module.exports = async (req, res) => {
             let val = parseFloat(item.lastvalue);
             let unit = item.units || '';
             const nameOriginal = item.name;
-            const hostName = item.hosts[0]?.name || '';
+            const hostName = item.hosts?.[0]?.name || '';
             const cName = cleanName(nameOriginal);
 
             if (nameOriginal.toLowerCase().includes('uptime')) {
@@ -100,31 +123,35 @@ module.exports = async (req, res) => {
         let msg = `<b>📊 DAFFI IT - LAPORAN KONDISI JARINGAN</b>\n\n`;
         msg += `<b>🚨 ALERT SISTEM (${activeAlerts.length})</b>\n`;
         if (activeAlerts.length === 0) msg += `✅ Semua sistem normal tanpa kendala.\n\n`; 
-        else { activeAlerts.forEach(a => msg += `• ❌ ${a.description}\n`); msg += `\n`; }
+        else { activeAlerts.forEach(a => msg += `• ❌ ${escapeTelegramHtml(a.description)}\n`); msg += `\n`; }
 
-        msg += `<b>🖥️ STATUS MIKROTIK</b>\n⏱ Uptime : <code>${systemInfo.uptime}</code>\n🌡 Suhu   : <code>${systemInfo.temp}</code>\n🧠 CPU    : <code>${systemInfo.cpu}</code>\n💾 RAM    : <code>${systemInfo.ram}</code>\n\n`;
+        msg += `<b>🖥️ STATUS MIKROTIK</b>\n⏱ Uptime : <code>${escapeTelegramHtml(systemInfo.uptime)}</code>\n🌡 Suhu   : <code>${escapeTelegramHtml(systemInfo.temp)}</code>\n🧠 CPU    : <code>${escapeTelegramHtml(systemInfo.cpu)}</code>\n💾 RAM    : <code>${escapeTelegramHtml(systemInfo.ram)}</code>\n\n`;
 
         let uplinkTxt = '', localTxt = '';
         for (const [tName, tData] of Object.entries(trafficGroups)) {
             let cond = getCondition(tData.rxRaw, tData.txRaw);
-            let str = `• <b>${tName}</b> [${cond}]\n  ⬇️ <code>${formatTrafficStr(tData.rxRaw)}</code> | ⬆️ <code>${formatTrafficStr(tData.txRaw)}</code>\n`;
+            let str = `• <b>${escapeTelegramHtml(tName)}</b> [${cond}]\n  ⬇️ <code>${formatTrafficStr(tData.rxRaw)}</code> | ⬆️ <code>${formatTrafficStr(tData.txRaw)}</code>\n`;
             if (tName === 'INDIBIZ' || tName === 'OMN') uplinkTxt += str; else localTxt += str;
         }
         msg += `<b>🌐 JARINGAN UPLINK (ISP)</b>\n${uplinkTxt || 'Data tidak tersedia\n'}\n<b>🖧 JARINGAN LOKAL & VLAN</b>\n${localTxt || 'Data tidak tersedia\n'}\n`;
         msg += `<b>📡 LATENSI PERANGKAT (NON-CCTV)</b>\n`;
-        pingList.forEach(p => { let ms = p.val * 1000; msg += `• ${p.name}: ` + (ms > 0 ? `<code>${ms.toFixed(1)} ms</code>\n` : `🔴 <b>RTO / OFFLINE</b>\n`); });
+        pingList.forEach(p => { let ms = p.val * 1000; msg += `• ${escapeTelegramHtml(p.name)}: ` + (ms > 0 ? `<code>${ms.toFixed(1)} ms</code>\n` : `🔴 <b>RTO / OFFLINE</b>\n`); });
         msg += `\n<b>📹 STATUS CCTV (${cctvOnline}/${cctvTotal} ONLINE)</b>\n`;
-        if (offlineCCTVNames.length > 0) msg += `⚠️ <b>OFFLINE:</b> ${offlineCCTVNames.join(', ')}\n`; 
+        if (offlineCCTVNames.length > 0) msg += `⚠️ <b>OFFLINE:</b> ${offlineCCTVNames.map(escapeTelegramHtml).join(', ')}\n`; 
         else msg += `✅ Seluruh CCTV terpantau hidup dan responsif.\n`;
 
-        await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
+        const telegramRes = await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ chat_id: CHAT_ID, text: msg, parse_mode: 'HTML' })
         });
 
+        if (!telegramRes.ok) {
+            throw new Error(`Kirim Telegram gagal: HTTP ${telegramRes.status}`);
+        }
+
         res.status(200).json({ success: true, message: 'Laporan Detail berhasil dikirim ke Telegram.' });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
-};
+}

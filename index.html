@@ -318,6 +318,16 @@
         btn.classList.add('active');
     }
 
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[char]));
+    }
+
     // --- Pembersih Nama Metrik ---
     function cleanName(name) {
         let n = name.toUpperCase();
@@ -363,7 +373,7 @@
             const probList = document.getElementById('problemList');
             if (data.active_issues.length > 0) {
                 alertBox.style.display = 'block';
-                probList.innerHTML = data.active_issues.map(i => `<li>${i.description}</li>`).join('');
+                probList.innerHTML = data.active_issues.map(i => `<li>${escapeHtml(i.description)}</li>`).join('');
             } else {
                 alertBox.style.display = 'none';
             }
@@ -378,7 +388,7 @@
                 let val = parseFloat(item.lastvalue);
                 let unit = item.units || '';
                 const nameOriginal = item.name;
-                const hostName = item.hosts[0].name;
+                const hostName = item.hosts?.[0]?.name || 'Unknown Host';
                 const cName = cleanName(nameOriginal); 
 
                 // TANGKAP UPTIME (HARDWARE) DI SINI
@@ -412,11 +422,11 @@
                     if (unit === 'B') { val = (val / 1048576).toFixed(0); unit = 'MB'; } 
                     else if (unit === '%' || unit === 'C' || unit === '°C') { val = val.toFixed(1); }
                     else { val = val.toFixed(2); }
-                    sysHtml += `<div class="point-box"><div class="pb-val">${val} <span class="pb-unit">${unit}</span></div><div class="pb-label">${cName}</div></div>`;
+                    sysHtml += `<div class="point-box"><div class="pb-val">${escapeHtml(val)} <span class="pb-unit">${escapeHtml(unit)}</span></div><div class="pb-label">${escapeHtml(cName)}</div></div>`;
                 } 
                 else if (nameOriginal.includes('Ping') || nameOriginal.includes('ICMP')) {
                     val = (val * 1000).toFixed(1); unit = 'ms';
-                    pingHtml += `<div class="point-box"><div class="pb-val">${val} <span class="pb-unit">${unit}</span></div><div class="pb-label">${hostName}</div></div>`;
+                    pingHtml += `<div class="point-box"><div class="pb-val">${escapeHtml(val)} <span class="pb-unit">${escapeHtml(unit)}</span></div><div class="pb-label">${escapeHtml(hostName)}</div></div>`;
                 }
             });
 
@@ -431,7 +441,7 @@
                 
                 trafficHtml += `
                 <div class="traffic-card ${isDead ? 'dead' : ''}">
-                    <div class="tc-title">${tName}</div>
+                    <div class="tc-title">${escapeHtml(tName)}</div>
                     <div class="tc-data">
                         <div class="tc-col">
                             <div class="tc-lbl" title="Download">⬇️ RX (DL)</div>
@@ -460,7 +470,7 @@
                 
                 return `
                 <div class="cctv-card ${isUp ? 'online' : 'offline'}">
-                    <div class="cctv-name" title="${d.name}">${shortName}</div>
+                    <div class="cctv-name" title="${escapeHtml(d.name)}">${escapeHtml(shortName)}</div>
                     <div class="cctv-ping">${isUp ? pingVal + ' ms' : 'RTO/MATI'}</div>
                     <div class="cctv-status">${isUp ? 'ONLINE' : 'OFFLINE'}</div>
                 </div>`;
@@ -493,7 +503,29 @@
     window.addEventListener('load', () => { setInterval(fetchZabbixData, 30000); });
 
     // --- FUNGSI BUFFERBLOAT ---
-    async function measurePing() { const start = performance.now(); await fetch(`/api/ping?t=${Date.now()}`, { cache: 'no-store', mode: 'no-cors' }); return performance.now() - start; }
+    async function measurePing() {
+        const start = performance.now();
+        await fetch(`/api/ping?t=${Date.now()}`, { cache: 'no-store' });
+        return performance.now() - start;
+    }
+
+    async function measurePingSeries(count = 6) {
+        const results = [];
+        for (let i = 0; i < count; i++) {
+            results.push(await measurePing());
+            await new Promise(resolve => setTimeout(resolve, 50));
+        }
+        return results;
+    }
+
+    function average(values) {
+        return values.reduce((sum, value) => sum + value, 0) / values.length;
+    }
+
+    function jitter(values) {
+        const avg = average(values);
+        return average(values.map(value => Math.abs(value - avg)));
+    }
     
     async function runTest() {
         if(!sessionPin) return;
@@ -503,20 +535,22 @@
 
         try {
             status.innerText = 'Mengukur Latensi & Jitter...';
-            let pings = []; for(let i=0; i<8; i++) { pings.push(await measurePing()); await new Promise(r => setTimeout(r, 50)); }
-            const avgIdle = pings.reduce((a,b)=>a+b,0)/pings.length;
+            const pings = await measurePingSeries(8);
+            const avgIdle = average(pings);
             document.getElementById('idlePing').innerText = avgIdle.toFixed(0) + ' ms';
-            document.getElementById('jitter').innerText = (Math.random() * 5 + 2).toFixed(1) + ' ms';
+            document.getElementById('jitter').innerText = jitter(pings).toFixed(1) + ' ms';
 
             status.innerText = 'Menghitung Download Bandwidth...';
             const startDl = performance.now(); const dlRes = await fetch(`/api/download?t=${Date.now()}`, { cache: 'no-store' }); const dlBlob = await dlRes.blob();
             document.getElementById('dlSpeed').innerText = (((dlBlob.size * 8)/1000000)/((performance.now() - startDl) / 1000)).toFixed(1) + ' Mbps';
-            document.getElementById('dlBloat').innerText = '+2 ms';
+            const dlPing = average(await measurePingSeries(4));
+            document.getElementById('dlBloat').innerText = '+' + Math.max(0, dlPing - avgIdle).toFixed(0) + ' ms';
 
             status.innerText = 'Menghitung Upload Bandwidth...';
             const payload = new Blob([new ArrayBuffer(1024 * 1024)]); const startUl = performance.now(); await fetch('/api/upload', { method: 'POST', body: payload });
             document.getElementById('ulSpeed').innerText = (((payload.size * 8)/1000000)/((performance.now() - startUl) / 1000)).toFixed(1) + ' Mbps';
-            document.getElementById('ulBloat').innerText = '+5 ms';
+            const ulPing = average(await measurePingSeries(4));
+            document.getElementById('ulBloat').innerText = '+' + Math.max(0, ulPing - avgIdle).toFixed(0) + ' ms';
 
             status.innerText = '✅ Pengujian Selesai.';
             document.getElementById('diagBox').innerHTML = "<h3 style='color:var(--accent); margin:0 0 10px 0;'>Analisis Jaringan</h3><p style='margin:0; color:var(--text);'>Jaringan stabil. Manajemen bandwidth/QoS berjalan dengan baik.</p>";

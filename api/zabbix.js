@@ -1,4 +1,9 @@
 export default async function handler(req, res) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.setHeader('Allow', 'GET, HEAD');
+    return res.status(405).json({ error: 'Method Not Allowed' });
+  }
+
   // Ambil PIN Rahasia dari Vercel Environment Variables
   const DASHBOARD_PIN = process.env.DASHBOARD_PIN;
   
@@ -11,8 +16,12 @@ export default async function handler(req, res) {
   }
   
   // Mengambil pengaturan kredensial dari Vercel Environment Variables
-  const ZABBIX_URL = process.env.ZABBIX_URL || 'http://31.57.178.154:8080/api_jsonrpc.php'; 
+  const ZABBIX_URL = process.env.ZABBIX_URL; 
   const ZABBIX_TOKEN = process.env.ZABBIX_TOKEN; 
+
+  if (!ZABBIX_URL) {
+    return res.status(500).json({ error: 'URL Zabbix belum diatur di Vercel Env.' });
+  }
 
   if (!ZABBIX_TOKEN) {
     return res.status(500).json({ error: 'Token Zabbix belum diatur di Vercel Env.' });
@@ -21,6 +30,19 @@ export default async function handler(req, res) {
   const headers = {
     'Content-Type': 'application/json-rpc',
     'Authorization': `Bearer ${ZABBIX_TOKEN}`
+  };
+
+  const readZabbixResponse = async (response, label) => {
+    if (!response.ok) {
+      throw new Error(`${label} gagal: HTTP ${response.status}`);
+    }
+
+    const payload = await response.json();
+    if (payload.error) {
+      throw new Error(payload.error.data || payload.error.message || `${label} gagal.`);
+    }
+
+    return payload;
   };
 
   try {
@@ -39,8 +61,7 @@ export default async function handler(req, res) {
         id: 1
       })
     });
-    const triggerData = await triggerRes.json();
-    if (triggerData.error) throw new Error(triggerData.error.data || triggerData.error.message);
+    const triggerData = await readZabbixResponse(triggerRes, 'Ambil trigger');
 
     // 2. Mengambil Status Up/Down CCTV dan Router (Hosts)
     const hostRes = await fetch(ZABBIX_URL, {
@@ -51,8 +72,7 @@ export default async function handler(req, res) {
         id: 2
       })
     });
-    const hostData = await hostRes.json();
-    if (hostData.error) throw new Error(hostData.error.data || hostData.error.message);
+    const hostData = await readZabbixResponse(hostRes, 'Ambil host');
 
     // 3. Mengambil Nilai Metrik Performa Terkini (Suhu, Ping, CPU, Memory)
     const metricRes = await fetch(ZABBIX_URL, {
@@ -70,8 +90,7 @@ export default async function handler(req, res) {
         id: 3
       })
     });
-    const metricData = await metricRes.json();
-    if (metricData.error) throw new Error(metricData.error.data || metricData.error.message);
+    const metricData = await readZabbixResponse(metricRes, 'Ambil metrik');
 
     // Mengembalikan JSON gabungan ke Dashboard Frontend
     res.status(200).json({

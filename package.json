@@ -1,7 +1,10 @@
 {
-  "name": "DAFFI IT MONITORING",
+  "name": "daffi-it-monitoring",
   "version": "1.0.0",
-  "dependencies": {
-    ...
-  }
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check api/zabbix.js && node --check api/telegram.js && node --check api/upload.js && node --check api/download.js && node --check api/ping.js"
+  },
+  "dependencies": {}
 }
