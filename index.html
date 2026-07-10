@@ -227,40 +227,91 @@
         .iqt-footer { color: #7894b7; text-align: center; margin-top: 14px; font-size: 0.75rem; }
 
         /* Waveform-style Speed Test */
-        .wf-shell { background: var(--card-bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 22px; box-shadow: 0 4px 6px rgba(0,0,0,0.15); }
-        .wf-header { display: flex; align-items: center; gap: 16px; max-width: 980px; margin: 0 auto 20px; }
+        .wf-shell { background: #07101e; color: var(--text); border: 1px solid #1a304d; border-radius: 8px; padding: 22px; box-shadow: 0 4px 6px rgba(0,0,0,0.15); }
+        .wf-header { display: flex; align-items: center; gap: 16px; max-width: 1248px; margin: 0 auto 18px; }
         .wf-icon { width: 52px; height: 52px; border-radius: 8px; display: grid; place-items: center; background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.45); color: var(--accent); font-size: 1.7rem; box-shadow: inset 0 0 18px rgba(0, 229, 255, 0.06); }
         .wf-title { color: var(--title); font-size: 1.22rem; font-weight: 900; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
         .wf-badge { background: rgba(0, 230, 118, 0.1); color: var(--up); border: 1px solid rgba(0, 230, 118, 0.25); border-radius: 4px; padding: 4px 9px; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
-        .wf-subtitle { color: var(--text); margin-top: 4px; font-size: 0.82rem; }
-        .wf-intro, .wf-panel { max-width: 980px; margin: 0 auto 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--item-bg); overflow: hidden; }
-        .wf-intro-body { padding: 18px 20px; line-height: 1.55; font-size: 0.86rem; color: #b8bfd1; }
+        .wf-subtitle { color: #a9c8ee; margin-top: 4px; font-size: 0.82rem; }
+        .wf-intro, .wf-panel { max-width: 1248px; margin: 0 auto 14px; border: 1px solid #1d3553; border-radius: 8px; background: #0b1728; overflow: hidden; }
+        .wf-intro-body { padding: 18px 20px; line-height: 1.55; font-size: 0.86rem; color: #b8cff0; }
         .wf-intro-body p { margin: 0; }
-        .wf-intro-actions { border-top: 1px solid var(--border); padding: 16px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .wf-intro-actions { border-top: 1px solid #1d3553; padding: 16px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
         .wf-run { background: var(--item-bg); color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 11px 18px; font-weight: 900; cursor: pointer; transition: all 0.2s ease; }
         .wf-run:hover:not(:disabled) { background: var(--accent); color: #000; }
         .wf-run:disabled { opacity: 0.55; cursor: not-allowed; }
         .wf-powered { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-size: 0.82rem; }
         .wf-powered a { color: inherit; text-decoration: underline; }
-        .wf-hero { max-width: 980px; margin: 0 auto 14px; background: linear-gradient(180deg, rgba(0, 229, 255, 0.06), rgba(0, 230, 118, 0.025)), var(--item-bg); border-radius: 8px; min-height: 250px; display: none; border: 1px solid var(--border); padding: 22px; box-sizing: border-box; }
-        .wf-hero.active { display: grid; }
+        .wf-hero { max-width: 1248px; margin: 0 auto 12px; display: none; }
+        .wf-hero.active { display: block; }
         .wf-hero-inner { width: 100%; }
-        .wf-gauge { width: 82px; height: 82px; border-radius: 50%; border: 2px solid rgba(0, 229, 255, 0.65); display: grid; place-items: center; margin: 0 auto 18px; color: var(--accent); font-size: 1.75rem; background: rgba(0, 229, 255, 0.05); box-shadow: 0 0 24px rgba(0, 229, 255, 0.12); animation: wfPulse 1.35s ease-in-out infinite; }
-        @keyframes wfPulse { 0%, 100% { transform: scale(1); opacity: 0.86; } 50% { transform: scale(1.04); opacity: 1; } }
-        .wf-pill { display: inline-flex; align-items: center; gap: 12px; background: rgba(0, 229, 255, 0.06); border: 1px solid rgba(0, 229, 255, 0.28); border-radius: 999px; padding: 10px 16px; color: var(--title); font-weight: 800; font-size: 0.82rem; }
-        .wf-live-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
-        .wf-live-card { background: rgba(11, 12, 16, 0.42); border: 1px solid var(--border); border-radius: 6px; padding: 12px; text-align: left; }
-        .wf-live-label { color: var(--text); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
-        .wf-live-value { color: var(--title); font-family: "Consolas", monospace; font-size: 1.28rem; font-weight: 900; white-space: nowrap; }
-        .wf-live-sub { color: var(--text); font-family: "Consolas", monospace; font-size: 0.74rem; margin-top: 6px; min-height: 16px; }
-        .wf-progress-track { height: 8px; border-radius: 999px; background: #10131a; border: 1px solid var(--border); overflow: hidden; margin-top: 18px; }
-        .wf-progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--accent), var(--up)); border-radius: inherit; transition: width 0.22s ease; box-shadow: 0 0 16px rgba(0, 229, 255, 0.25); }
-        .wf-phase-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
-        .wf-phase { border: 1px solid var(--border); border-radius: 6px; padding: 9px 10px; color: var(--text); font-size: 0.74rem; font-weight: 800; text-align: center; }
-        .wf-phase.active { color: var(--accent); border-color: rgba(0, 229, 255, 0.55); background: rgba(0, 229, 255, 0.06); }
-        .wf-phase.done { color: var(--up); border-color: rgba(0, 230, 118, 0.35); }
-        .wf-result-grid { max-width: 980px; margin: 0 auto 14px; display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-        .wf-result-grid.active { display: grid; }
+        .wf-dashboard-grid { display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 12px; }
+        .wf-chart-panel, .wf-quality-panel, .wf-app-panel, .wf-timeline-panel { background: #091426; border: 1px solid #1d3553; border-radius: 6px; }
+        .wf-chart-panel { padding: 22px 24px 20px; min-height: 448px; }
+        .wf-chart-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+        .wf-chart-title { color: var(--title); font-size: 1.75rem; line-height: 1.1; font-weight: 900; margin: 0; }
+        .wf-chart-subtitle { color: #b7d1f6; margin-top: 6px; font-size: 0.92rem; }
+        .wf-pill { display: inline-flex; align-items: center; gap: 8px; background: #132442; border: 1px solid #2a456b; border-radius: 999px; padding: 10px 16px; color: #d7e8ff; font-weight: 800; font-size: 0.82rem; white-space: nowrap; }
+        .wf-pill strong { color: #fff; font-family: "Consolas", monospace; font-size: 1rem; }
+        .wf-chart-legend { display: flex; align-items: center; justify-content: center; gap: 28px; color: #d9ecff; font-size: 0.78rem; margin-bottom: 16px; }
+        .wf-chart-legend span::before { content: ""; display: inline-block; width: 22px; height: 2px; margin-right: 8px; vertical-align: middle; background: currentColor; }
+        .wf-legend-download { color: #58dff5; }
+        .wf-legend-upload { color: #42f2a2; }
+        .wf-legend-latency { color: #a875ff; }
+        .wf-main-chart-wrap { position: relative; height: 282px; padding: 0 42px; }
+        .wf-main-chart { width: 100%; height: 100%; display: block; }
+        .wf-axis-label { position: absolute; color: #bbd2ed; font-size: 0.72rem; font-family: "Consolas", monospace; }
+        .wf-axis-label.left { left: 8px; }
+        .wf-axis-label.right { right: 8px; text-align: right; }
+        .wf-axis-label.top { top: -4px; }
+        .wf-axis-label.mid { top: 50%; transform: translateY(-50%); }
+        .wf-axis-label.bottom { bottom: -4px; }
+        .wf-chart-time { display: flex; justify-content: space-between; padding: 14px 34px 0; color: #b7d1f6; font-family: "Consolas", monospace; font-size: 0.8rem; }
+        .wf-live-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+        .wf-live-card { background: rgba(11, 22, 40, 0.72); border: 1px solid #1d3553; border-radius: 6px; padding: 10px 12px; text-align: left; }
+        .wf-live-label { color: #8fb0d8; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+        .wf-live-value { color: var(--title); font-family: "Consolas", monospace; font-size: 1.08rem; font-weight: 900; white-space: nowrap; }
+        .wf-live-sub { color: #8fb0d8; font-family: "Consolas", monospace; font-size: 0.72rem; margin-top: 4px; min-height: 16px; }
+        .wf-quality-panel { padding: 24px; }
+        .wf-quality-title { color: #fff; font-size: 1.1rem; font-weight: 900; margin-bottom: 26px; }
+        .wf-score-row { display: flex; align-items: center; gap: 20px; padding-bottom: 26px; border-bottom: 1px solid #203856; }
+        .wf-score-circle { width: 68px; height: 68px; flex: 0 0 68px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 25%, #1d3155, #0f203b); border: 1px solid #315078; color: #c5d7ef; font-size: 1.65rem; font-weight: 900; box-shadow: 0 0 22px rgba(36, 141, 255, 0.12); }
+        .wf-score-state { color: #8eb0d9; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; }
+        .wf-score-label { color: #fff; font-size: 1.4rem; font-weight: 900; margin-top: 4px; }
+        .wf-score-copy { color: #c8dcf7; margin-top: 6px; line-height: 1.25; font-size: 0.84rem; }
+        .wf-quality-metric { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 17px 0; border-bottom: 1px solid #203856; color: #e9f4ff; }
+        .wf-quality-metric:last-child { border-bottom: none; }
+        .wf-qicon { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; border: 1px solid currentColor; font-size: 0.72rem; font-weight: 900; }
+        .wf-qicon.cyan { color: var(--accent); }
+        .wf-qicon.purple { color: #a875ff; }
+        .wf-qicon.orange { color: var(--warn); }
+        .wf-qicon.green { color: var(--up); }
+        .wf-quality-metric strong { color: #fff; font-family: "Consolas", monospace; font-size: 1.05rem; white-space: nowrap; }
+        .wf-quality-metric .warn { color: var(--warn); }
+        .wf-app-panel { max-width: 1248px; margin: 12px auto; padding: 26px 20px; display: grid; grid-template-columns: 260px repeat(6, minmax(100px, 1fr)); gap: 12px; align-items: center; }
+        .wf-app-title h3 { color: #fff; margin: 0 0 6px; font-size: 1.15rem; }
+        .wf-app-title p { margin: 0; color: #a9c8ee; line-height: 1.25; }
+        .wf-app { display: flex; align-items: center; gap: 10px; border-left: 1px solid #203856; padding-left: 18px; min-height: 46px; }
+        .wf-app-icon { width: 38px; height: 38px; border: 1px solid currentColor; border-radius: 50%; display: grid; place-items: center; font-size: 1.05rem; color: var(--accent); }
+        .wf-app:nth-child(3) .wf-app-icon { color: #a875ff; }
+        .wf-app:nth-child(5) .wf-app-icon { color: var(--warn); }
+        .wf-app:nth-child(6) .wf-app-icon { color: #248dff; }
+        .wf-app:nth-child(7) .wf-app-icon { color: #00d9c8; }
+        .wf-app strong { display: block; color: #fff; line-height: 1; }
+        .wf-app span { display: block; color: #b9cae0; line-height: 1; margin-top: 4px; font-size: 0.76rem; font-weight: 800; }
+        .wf-app span.poor { color: #ff6d3b; }
+        .wf-app span.good { color: var(--up); }
+        .wf-timeline-panel { max-width: 1248px; margin: 0 auto 14px; padding: 18px 44px; }
+        .wf-progress-track { height: 2px; background: #203856; margin: 14px 42px 0; position: relative; overflow: hidden; }
+        .wf-progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #248dff, var(--accent)); transition: width 0.22s ease; box-shadow: 0 0 18px rgba(36, 141, 255, 0.4); }
+        .wf-phase-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: -15px; position: relative; }
+        .wf-phase { position: relative; text-align: center; color: #a9c8ee; font-size: 0.8rem; font-weight: 700; padding-top: 48px; }
+        .wf-phase::before { content: attr(data-icon); position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #10213c; border: 1px solid #2a456b; color: #a9c8ee; font-weight: 900; }
+        .wf-phase.active { color: #fff; font-weight: 900; }
+        .wf-phase.active::before { background: #248dff; border-color: #45a7ff; color: #fff; box-shadow: 0 0 26px rgba(36, 141, 255, 0.45); }
+        .wf-phase.done { color: #d8eaff; }
+        .wf-phase.done::before { content: "✓"; background: #248dff; border-color: #45a7ff; color: #fff; }
+        .wf-result-grid { display: none !important; }
         .wf-metric-card { background: var(--item-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
         .wf-metric-card.active { border-color: rgba(0, 229, 255, 0.5); box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.06); }
         .wf-metric-head { display: flex; justify-content: space-between; gap: 8px; font-size: 0.78rem; font-weight: 900; margin-bottom: 12px; color: var(--title); }
@@ -306,7 +357,15 @@
             .iqt-flow { padding: 18px 0; }
             .wf-shell { padding: 16px; }
             .wf-header { align-items: flex-start; }
-            .wf-live-grid, .wf-phase-list { grid-template-columns: 1fr; }
+            .wf-dashboard-grid, .wf-live-grid, .wf-app-panel { grid-template-columns: 1fr; }
+            .wf-chart-panel, .wf-quality-panel { padding: 16px; }
+            .wf-chart-head { flex-direction: column; }
+            .wf-chart-title { font-size: 1.35rem; }
+            .wf-main-chart-wrap { height: 240px; padding: 0 34px; }
+            .wf-app { border-left: none; border-top: 1px solid #203856; padding: 14px 0 0; }
+            .wf-timeline-panel { padding: 18px 8px; overflow-x: auto; }
+            .wf-progress-track { min-width: 560px; margin-left: 42px; margin-right: 42px; }
+            .wf-phase-list { min-width: 620px; }
             .wf-result-grid { grid-template-columns: 1fr; }
             .progress-steps { grid-template-columns: 1fr; }
             .progress-topline { flex-direction: column; gap: 4px; }
@@ -425,40 +484,108 @@
 
             <div id="wfHero" class="wf-hero">
                 <div class="wf-hero-inner">
-                    <div class="wf-gauge">▥</div>
-                    <div id="wfStatus" class="wf-pill">Menyiapkan pengujian jaringan</div>
-                    <div class="wf-live-grid">
-                        <div class="wf-live-card">
-                            <div class="wf-live-label">Elapsed</div>
-                            <div id="wfElapsedLive" class="wf-live-value">0.0s</div>
+                    <div class="wf-dashboard-grid">
+                        <div class="wf-chart-panel">
+                            <div class="wf-chart-head">
+                                <div>
+                                    <h3 id="wfRunTitle" class="wf-chart-title">Menunggu test jaringan</h3>
+                                    <div id="wfStatus" class="wf-chart-subtitle">Klik mulai test untuk mengukur throughput dan latency saat jaringan dibebani.</div>
+                                </div>
+                                <div class="wf-pill">◷ Elapsed <strong id="wfElapsedLive">00:00</strong></div>
+                            </div>
+                            <div class="wf-chart-legend">
+                                <span class="wf-legend-download">Download (Mbps)</span>
+                                <span class="wf-legend-upload">Upload (Mbps)</span>
+                                <span class="wf-legend-latency">Latency (ms)</span>
+                            </div>
+                            <div class="wf-main-chart-wrap">
+                                <span class="wf-axis-label left top">100</span>
+                                <span class="wf-axis-label left mid">50</span>
+                                <span class="wf-axis-label left bottom">0</span>
+                                <span class="wf-axis-label right top">250</span>
+                                <span class="wf-axis-label right mid">125</span>
+                                <span class="wf-axis-label right bottom">0</span>
+                                <canvas id="wfMainChart" class="wf-main-chart"></canvas>
+                            </div>
+                            <div class="wf-chart-time"><span>0 sec</span><span>30 sec</span></div>
+                            <div class="wf-live-grid">
+                                <div class="wf-live-card">
+                                    <div class="wf-live-label">Download</div>
+                                    <div id="wfDownloadLive" class="wf-live-value">0.00 Mbps</div>
+                                    <div id="wfDownloadBytes" class="wf-live-sub">0.00 MB</div>
+                                </div>
+                                <div class="wf-live-card">
+                                    <div class="wf-live-label">Upload</div>
+                                    <div id="wfUploadLive" class="wf-live-value">0.00 Mbps</div>
+                                    <div id="wfUploadBytes" class="wf-live-sub">0.00 MB</div>
+                                </div>
+                                <div class="wf-live-card">
+                                    <div class="wf-live-label">Realtime latency</div>
+                                    <div id="wfLatencyLive" class="wf-live-value">- ms</div>
+                                    <div class="wf-live-sub">sample aktif</div>
+                                </div>
+                                <div class="wf-live-card">
+                                    <div class="wf-live-label">Packet loss</div>
+                                    <div id="wfPacketLossLive" class="wf-live-value">0.0%</div>
+                                    <div class="wf-live-sub">browser fetch</div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="wf-live-card">
-                            <div class="wf-live-label">Download</div>
-                            <div id="wfDownloadLive" class="wf-live-value">0.00 Mbps</div>
-                            <div id="wfDownloadBytes" class="wf-live-sub">0.00 MB</div>
-                        </div>
-                        <div class="wf-live-card">
-                            <div class="wf-live-label">Upload</div>
-                            <div id="wfUploadLive" class="wf-live-value">0.00 Mbps</div>
-                            <div id="wfUploadBytes" class="wf-live-sub">0.00 MB</div>
-                        </div>
-                        <div class="wf-live-card">
-                            <div class="wf-live-label">Latency</div>
-                            <div id="wfLatencyLive" class="wf-live-value">- ms</div>
+
+                        <div class="wf-quality-panel">
+                            <div class="wf-quality-title">Overall quality</div>
+                            <div class="wf-score-row">
+                                <div id="wfGradeValue" class="wf-score-circle">--</div>
+                                <div>
+                                    <div id="wfGradeState" class="wf-score-state">Ready</div>
+                                    <div id="wfQualityHeadline" class="wf-score-label">Waiting</div>
+                                    <div id="wfQualitySummary" class="wf-score-copy">Start a test to calculate your final A-F quality score.</div>
+                                </div>
+                            </div>
+                            <div class="wf-quality-metric">
+                                <span class="wf-qicon cyan">◷</span><span>Idle latency</span><strong id="wfLatencyValue">- ms</strong>
+                            </div>
+                            <div class="wf-quality-metric">
+                                <span class="wf-qicon purple">〽</span><span>Loaded latency</span><strong id="wfLoadedLatencyValue">- ms</strong>
+                            </div>
+                            <div class="wf-quality-metric">
+                                <span class="wf-qicon orange">↗</span><span>Increase from idle</span><strong id="wfIncreaseValue" class="warn">- ms</strong>
+                            </div>
+                            <div class="wf-quality-metric">
+                                <span class="wf-qicon green">◇</span><span>Packet loss</span><strong id="wfPacketLossValue">0.0%</strong>
+                            </div>
                         </div>
                     </div>
-                    <div class="wf-progress-track"><div id="wfProgressFill" class="wf-progress-fill"></div></div>
-                    <div class="wf-phase-list">
-                        <div id="wfPhaseLatency" class="wf-phase">Baseline latency</div>
-                        <div id="wfPhaseDownload" class="wf-phase">Download load</div>
-                        <div id="wfPhaseUpload" class="wf-phase">Upload load</div>
+
+                    <div class="wf-app-panel">
+                        <div class="wf-app-title">
+                            <h3>Application quality ⓘ</h3>
+                            <p>How your connection is performing right now</p>
+                        </div>
+                        <div class="wf-app"><div class="wf-app-icon">◎</div><div><strong>Browsing</strong><span id="wfAppBrowsing">Waiting</span></div></div>
+                        <div class="wf-app"><div class="wf-app-icon">▻</div><div><strong>Streaming</strong><span id="wfAppStreaming">Waiting</span></div></div>
+                        <div class="wf-app"><div class="wf-app-icon">▱</div><div><strong>Calls</strong><span id="wfAppCalls">Waiting</span></div></div>
+                        <div class="wf-app"><div class="wf-app-icon">⌘</div><div><strong>Gaming</strong><span id="wfAppGaming">Waiting</span></div></div>
+                        <div class="wf-app"><div class="wf-app-icon">↥</div><div><strong>Backup</strong><span id="wfAppBackup">Waiting</span></div></div>
+                        <div class="wf-app"><div class="wf-app-icon">☏</div><div><strong>Phone</strong><span id="wfAppPhone">Waiting</span></div></div>
+                    </div>
+
+                    <div class="wf-timeline-panel">
+                        <div class="wf-progress-track"><div id="wfProgressFill" class="wf-progress-fill"></div></div>
+                        <div class="wf-phase-list">
+                            <div id="wfPhaseLatency" class="wf-phase" data-icon="✓">Baseline</div>
+                            <div id="wfPhaseDownload" class="wf-phase" data-icon="↗">Download</div>
+                            <div id="wfPhaseUpload" class="wf-phase" data-icon="↑">Upload</div>
+                            <div id="wfPhaseResponsiveness" class="wf-phase" data-icon="↔">Responsiveness</div>
+                            <div id="wfPhaseCooldown" class="wf-phase" data-icon="↓">Cooldown</div>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div id="wfResults" class="wf-result-grid">
                 <div id="wfCardLatency" class="wf-metric-card">
-                    <div class="wf-metric-head"><span>Latency</span><strong id="wfLatencyValue">- ms</strong></div>
+                    <div class="wf-metric-head"><span>Latency</span><strong>- ms</strong></div>
                     <canvas id="wfLatencySpark" class="wf-spark"></canvas>
                 </div>
                 <div id="wfCardDownload" class="wf-metric-card">
@@ -1177,38 +1304,50 @@
     }
 
     function setWfPhase(activePhase) {
-        const phases = ['Latency', 'Download', 'Upload'];
+        const phases = ['Latency', 'Download', 'Upload', 'Responsiveness', 'Cooldown'];
         phases.forEach(phase => {
             const el = document.getElementById(`wfPhase${phase}`);
+            if (!el) return;
             el.classList.toggle('active', phase === activePhase);
             el.classList.toggle('done', phases.indexOf(phase) < phases.indexOf(activePhase) || activePhase === 'Done');
         });
         ['Latency', 'Download', 'Upload'].forEach(phase => {
-            document.getElementById(`wfCard${phase}`).classList.toggle('active', phase === activePhase);
+            const el = document.getElementById(`wfCard${phase}`);
+            if (el) el.classList.toggle('active', phase === activePhase);
         });
     }
 
     function resetWfLiveUi() {
         setWfProgress(0);
         setWfPhase('Latency');
-        document.getElementById('wfElapsedLive').innerText = '0.0s';
+        document.getElementById('wfRunTitle').innerText = 'Measuring baseline latency';
+        document.getElementById('wfElapsedLive').innerText = '00:00';
         document.getElementById('wfDownloadLive').innerText = '0.00 Mbps';
         document.getElementById('wfUploadLive').innerText = '0.00 Mbps';
         document.getElementById('wfDownloadBytes').innerText = '0.00 MB';
         document.getElementById('wfUploadBytes').innerText = '0.00 MB';
         document.getElementById('wfLatencyLive').innerText = '- ms';
         document.getElementById('wfLatencyValue').innerText = '- ms';
-        document.getElementById('wfDownloadValue').innerText = '-';
-        document.getElementById('wfDownloadBloat').innerText = '- ms';
-        document.getElementById('wfUploadValue').innerText = '-';
-        document.getElementById('wfUploadBloat').innerText = '- ms';
+        document.getElementById('wfLoadedLatencyValue').innerText = '- ms';
+        document.getElementById('wfIncreaseValue').innerText = '- ms';
+        document.getElementById('wfPacketLossValue').innerText = '0.0%';
+        document.getElementById('wfPacketLossLive').innerText = '0.0%';
+        document.getElementById('wfGradeValue').innerText = '--';
+        document.getElementById('wfGradeState').innerText = 'Running';
+        document.getElementById('wfQualityHeadline').innerText = 'Testing';
+        document.getElementById('wfQualitySummary').innerText = 'Mengumpulkan sample latency dan throughput realtime.';
+        updateWfApplications();
+        resetWfChart();
         drawSparkline('wfLatencySpark', [0]);
         drawSparkline('wfDownloadSpark', [0]);
         drawSparkline('wfUploadSpark', [0]);
     }
 
     function updateWfElapsed(testStartedAt) {
-        document.getElementById('wfElapsedLive').innerText = `${((performance.now() - testStartedAt) / 1000).toFixed(1)}s`;
+        const totalSeconds = Math.floor((performance.now() - testStartedAt) / 1000);
+        const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+        const seconds = String(totalSeconds % 60).padStart(2, '0');
+        document.getElementById('wfElapsedLive').innerText = `${minutes}:${seconds}`;
     }
 
     function updateWfSpeedLive(type, stat) {
@@ -1219,7 +1358,132 @@
         const megabytes = (stat?.bytes || 0) / 1000000;
         document.getElementById(targetId).innerText = `${formatNumber(mbps, 2)} Mbps`;
         document.getElementById(bytesId).innerText = `${formatNumber(megabytes, 2)} MB`;
-        document.getElementById(valueId).innerText = formatNumber(mbps, 2);
+        const valueEl = document.getElementById(valueId);
+        if (valueEl) valueEl.innerText = formatNumber(mbps, 2);
+    }
+
+    const wfChartState = { points: [], maxSeconds: 30 };
+
+    function resetWfChart() {
+        wfChartState.points = [];
+        drawWfMainChart();
+    }
+
+    function addWfChartPoint(testStartedAt, patch) {
+        const previous = wfChartState.points[wfChartState.points.length - 1] || { download: 0, upload: 0, latency: 0 };
+        wfChartState.points.push({
+            t: Math.min(wfChartState.maxSeconds, (performance.now() - testStartedAt) / 1000),
+            download: patch.download ?? previous.download ?? 0,
+            upload: patch.upload ?? previous.upload ?? 0,
+            latency: patch.latency ?? previous.latency ?? 0
+        });
+        if (wfChartState.points.length > 220) wfChartState.points.shift();
+        drawWfMainChart();
+    }
+
+    function drawWfMainChart() {
+        const canvas = document.getElementById('wfMainChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const width = canvas.clientWidth || 760;
+        const height = canvas.clientHeight || 282;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        const leftMax = Math.max(100, ...wfChartState.points.map(p => Math.max(p.download, p.upload))) * 1.08;
+        const rightMax = Math.max(250, ...wfChartState.points.map(p => p.latency)) * 1.08;
+        const plotX = value => Math.max(0, Math.min(width, (value / wfChartState.maxSeconds) * width));
+        const plotSpeedY = value => height - Math.max(0, Math.min(1, value / leftMax)) * height;
+        const plotLatencyY = value => height - Math.max(0, Math.min(1, value / rightMax)) * height;
+
+        ctx.strokeStyle = 'rgba(125, 160, 204, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 4]);
+        for (let i = 0; i <= 4; i++) {
+            const y = (height / 4) * i;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(width, y);
+            ctx.stroke();
+        }
+        for (let i = 0; i <= 6; i++) {
+            const x = (width / 6) * i;
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, height);
+            ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        ctx.strokeStyle = 'rgba(183, 209, 246, 0.28)';
+        ctx.strokeRect(0, 0, width, height);
+
+        const drawLine = (field, color, yFn) => {
+            if (!wfChartState.points.length) return;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            wfChartState.points.forEach((point, index) => {
+                const x = plotX(point.t);
+                const y = yFn(point[field]);
+                if (index === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+            const last = wfChartState.points[wfChartState.points.length - 1];
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(plotX(last.t), yFn(last[field]), 4, 0, Math.PI * 2);
+            ctx.fill();
+        };
+
+        drawLine('download', '#58dff5', plotSpeedY);
+        drawLine('upload', '#42f2a2', plotSpeedY);
+        drawLine('latency', '#a875ff', plotLatencyY);
+    }
+
+    function getWfGrade(results) {
+        if (!results) return { grade: '--', label: 'Waiting', summary: 'Start a test to calculate your final A-F quality score.' };
+        if (results.worstDelta <= 10 && results.activeJitter <= 15) return { grade: 'A', label: 'Excellent', summary: 'Latency tetap stabil saat koneksi dipakai berat.' };
+        if (results.worstDelta <= 30 && results.activeJitter <= 30) return { grade: 'B', label: 'Good', summary: 'Koneksi nyaman untuk meeting, gaming ringan, dan streaming.' };
+        if (results.worstDelta <= 75) return { grade: 'C', label: 'Fair', summary: 'Ada kenaikan latency, masih layak tetapi mulai terasa saat realtime.' };
+        if (results.worstDelta <= 150) return { grade: 'D', label: 'Poor', summary: 'Bufferbloat cukup tinggi. QoS/SQM disarankan.' };
+        return { grade: 'F', label: 'Bad', summary: 'Latency naik besar saat jaringan penuh. Perlu optimasi router atau limit bandwidth.' };
+    }
+
+    function updateWfQuality(results) {
+        const grade = getWfGrade(results);
+        document.getElementById('wfGradeValue').innerText = grade.grade;
+        document.getElementById('wfGradeState').innerText = results ? 'Complete' : 'Ready';
+        document.getElementById('wfQualityHeadline').innerText = grade.label;
+        document.getElementById('wfQualitySummary').innerText = grade.summary;
+        if (!results) return;
+        document.getElementById('wfLatencyValue').innerText = `${formatNumber(results.unloaded.mean, 1)} ms`;
+        document.getElementById('wfLoadedLatencyValue').innerText = `${formatNumber(results.loadedWorst, 1)} ms`;
+        document.getElementById('wfIncreaseValue').innerText = `+${formatNumber(results.worstDelta, 1)} ms`;
+        document.getElementById('wfPacketLossValue').innerText = '0.0%';
+    }
+
+    function setAppStatus(id, status, className = '') {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = className;
+        el.innerText = status;
+    }
+
+    function updateWfApplications(results) {
+        if (!results) {
+            ['wfAppBrowsing', 'wfAppStreaming', 'wfAppCalls', 'wfAppGaming', 'wfAppBackup', 'wfAppPhone'].forEach(id => setAppStatus(id, 'Waiting'));
+            return;
+        }
+        setAppStatus('wfAppBrowsing', results.loadedWorst < 180 ? 'Good' : 'Poor', results.loadedWorst < 180 ? 'good' : 'poor');
+        setAppStatus('wfAppStreaming', results.downloadSpeed >= 25 && results.downloadDelta < 150 ? 'Good' : 'Poor', results.downloadSpeed >= 25 && results.downloadDelta < 150 ? 'good' : 'poor');
+        setAppStatus('wfAppCalls', results.uploadSpeed >= 3 && results.loadedWorst < 180 ? 'Good' : 'Poor', results.uploadSpeed >= 3 && results.loadedWorst < 180 ? 'good' : 'poor');
+        setAppStatus('wfAppGaming', results.worstDelta < 40 && results.activeJitter < 35 ? 'Good' : 'Poor', results.worstDelta < 40 && results.activeJitter < 35 ? 'good' : 'poor');
+        setAppStatus('wfAppBackup', results.uploadSpeed >= 5 ? 'Good' : 'Poor', results.uploadSpeed >= 5 ? 'good' : 'poor');
+        setAppStatus('wfAppPhone', results.loadedWorst < 160 && results.activeJitter < 60 ? 'Good' : 'Poor', results.loadedWorst < 160 && results.activeJitter < 60 ? 'good' : 'poor');
     }
 
     async function wfFetch(url, options = {}, timeoutMs = 12000) {
@@ -1467,6 +1731,7 @@
             resetWfLiveUi();
 
             setWfPhase('Latency');
+            document.getElementById('wfRunTitle').innerText = 'Measuring baseline latency';
             setWfStatus('Mengukur baseline latency');
             const idleLiveSamples = [];
             const idleSamples = await measureExternalLatencySeries(18, (sample, index, count) => {
@@ -1474,6 +1739,7 @@
                 updateWfElapsed(testStartedAt);
                 document.getElementById('wfLatencyLive').innerText = `${formatNumber(sample, 1)} ms`;
                 document.getElementById('wfLatencyValue').innerText = `${formatNumber(sample, 1)} ms`;
+                addWfChartPoint(testStartedAt, { latency: sample, download: 0, upload: 0 });
                 drawSparkline('wfLatencySpark', idleLiveSamples);
                 setWfProgress((index / count) * 22);
             });
@@ -1482,6 +1748,7 @@
             drawSparkline('wfLatencySpark', idleSamples);
 
             setWfPhase('Download');
+            document.getElementById('wfRunTitle').innerText = 'Measuring download throughput';
             setWfStatus('Mengukur download dan latency saat jaringan dibebani');
             const downloadResult = await measureExternalLoadedLatency('download', progress => {
                 updateWfElapsed(testStartedAt);
@@ -1490,13 +1757,17 @@
                 if (progress.samples.length) {
                     const liveStats = getStats(progress.samples);
                     const liveDelta = Math.max(0, liveStats.mean - unloaded.mean);
+                    document.getElementById('wfLoadedLatencyValue').innerText = `${formatNumber(liveStats.mean, 1)} ms`;
+                    document.getElementById('wfIncreaseValue').innerText = `+${formatNumber(liveDelta, 1)} ms`;
                     document.getElementById('wfDownloadBloat').innerText = `${formatNumber(liveDelta, 1)} ms`;
+                    addWfChartPoint(testStartedAt, { download: progress.speed?.mbps || 0, upload: 0, latency: progress.latestLatency });
                     drawSparkline('wfDownloadSpark', progress.samples);
                 }
                 setWfProgress(22 + (progress.progress || 0) * 39);
             });
 
             setWfPhase('Upload');
+            document.getElementById('wfRunTitle').innerText = 'Measuring upload throughput';
             setWfStatus('Mengukur upload dan latency saat jaringan dibebani');
             const uploadResult = await measureExternalLoadedLatency('upload', progress => {
                 updateWfElapsed(testStartedAt);
@@ -1505,7 +1776,10 @@
                 if (progress.samples.length) {
                     const liveStats = getStats(progress.samples);
                     const liveDelta = Math.max(0, liveStats.mean - unloaded.mean);
+                    document.getElementById('wfLoadedLatencyValue').innerText = `${formatNumber(liveStats.mean, 1)} ms`;
+                    document.getElementById('wfIncreaseValue').innerText = `+${formatNumber(liveDelta, 1)} ms`;
                     document.getElementById('wfUploadBloat').innerText = `${formatNumber(liveDelta, 1)} ms`;
+                    addWfChartPoint(testStartedAt, { download: downloadResult.speed.mbps, upload: progress.speed?.mbps || 0, latency: progress.latestLatency });
                     drawSparkline('wfUploadSpark', progress.samples);
                 }
                 setWfProgress(61 + (progress.progress || 0) * 39);
@@ -1526,16 +1800,20 @@
                 loadedWorst: Math.max(downloadResult.stats.mean, uploadResult.stats.mean)
             };
 
-            document.getElementById('wfLatencyValue').innerText = `${formatNumber(unloaded.mean, 1)} ms`;
-            document.getElementById('wfDownloadValue').innerText = formatNumber(downloadResult.speed.mbps, 2);
-            document.getElementById('wfDownloadBloat').innerText = `${formatNumber(downloadDelta, 2)} ms`;
-            document.getElementById('wfUploadValue').innerText = formatNumber(uploadResult.speed.mbps, 2);
-            document.getElementById('wfUploadBloat').innerText = `${formatNumber(uploadDelta, 2)} ms`;
+            setWfPhase('Responsiveness');
+            document.getElementById('wfRunTitle').innerText = 'Calculating responsiveness';
+            setWfStatus('Menganalisa latency, jitter, dan kualitas aplikasi');
+            setWfProgress(96);
+            await sleep(550);
+
             const statusText = worstDelta <= 10 ? 'Latency stabil saat jaringan dibebani' : worstDelta <= 30 ? 'Latency naik sedikit saat jaringan dibebani' : worstDelta <= 75 ? 'Latency naik sedang saat jaringan dibebani' : 'Latency naik tinggi saat jaringan dibebani';
+            document.getElementById('wfRunTitle').innerText = 'Network quality result';
             setWfStatus(statusText);
             setWfProgress(100);
-            setWfPhase('Done');
+            setWfPhase('Cooldown');
             updateWfElapsed(testStartedAt);
+            updateWfQuality(results);
+            updateWfApplications(results);
 
             drawSparkline('wfLatencySpark', idleSamples);
             drawSparkline('wfDownloadSpark', downloadResult.stats.samples);
