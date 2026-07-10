@@ -652,8 +652,8 @@
     const TEST_DURATION_MS = 10000;
     const DOWNLOAD_WORKERS = 6;
     const UPLOAD_WORKERS = 4;
-    const DOWNLOAD_CHUNK_MB = 25;
-    const UPLOAD_PAYLOAD = new Blob([new ArrayBuffer(4 * 1024 * 1024)]);
+    const DOWNLOAD_CHUNK_MB = 32;
+    let uploadPayload = null;
     const PROGRESS_STEPS = ['stepPrepare', 'stepIdle', 'stepDownload', 'stepUpload'];
 
     async function measurePing() {
@@ -707,6 +707,25 @@
         if (!ul.ok) throw new Error('Warm-up upload gagal.');
     }
 
+    function getUploadPayload() {
+        if (uploadPayload) return uploadPayload;
+
+        const size = 4 * 1024 * 1024;
+        const bytes = new Uint8Array(size);
+        const cryptoObj = window.crypto || window.msCrypto;
+
+        if (cryptoObj?.getRandomValues) {
+            for (let offset = 0; offset < bytes.length; offset += 65536) {
+                cryptoObj.getRandomValues(bytes.subarray(offset, Math.min(offset + 65536, bytes.length)));
+            }
+        } else {
+            for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+        }
+
+        uploadPayload = new Blob([bytes], { type: 'application/octet-stream' });
+        return uploadPayload;
+    }
+
     function average(values) {
         if (!values.length) return 0;
         return values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -752,11 +771,11 @@
 
     function getGrade(unloaded, downloadDelta, uploadDelta, activeJitter) {
         const worstDelta = Math.max(downloadDelta, uploadDelta);
-        if (unloaded > 180 || worstDelta > 300 || activeJitter > 120) return 'F';
-        if (unloaded > 140 || worstDelta > 200 || activeJitter > 90) return 'D';
-        if (unloaded > 100 || worstDelta > 120 || activeJitter > 60) return 'C';
-        if (unloaded > 75 || worstDelta > 60 || activeJitter > 40) return 'B';
-        if (worstDelta > 30 || activeJitter > 25) return 'A';
+        if (worstDelta > 250 || activeJitter > 140) return 'F';
+        if (worstDelta > 150 || activeJitter > 95) return 'D';
+        if (worstDelta > 75 || activeJitter > 60) return 'C';
+        if (worstDelta > 25 || activeJitter > 30) return 'B';
+        if (worstDelta > 10 || activeJitter > 18) return 'A';
         return 'A+';
     }
 
@@ -774,12 +793,27 @@
         let stop = false;
         const startedAt = performance.now();
 
-        const worker = async () => {
-            while (!stop) {
-                const res = await fetch(`/api/download?mb=${DOWNLOAD_CHUNK_MB}&t=${Date.now()}-${Math.random()}`, { cache: 'no-store' });
-                if (!res.ok) throw new Error('Download endpoint gagal.');
+        const downloadOnce = async () => {
+            const res = await fetch(`/api/download?mb=${DOWNLOAD_CHUNK_MB}&t=${Date.now()}-${Math.random()}`, { cache: 'no-store' });
+            if (!res.ok) throw new Error('Download endpoint gagal.');
+
+            if (!res.body?.getReader) {
                 const blob = await res.blob();
                 bytes += blob.size;
+                return;
+            }
+
+            const reader = res.body.getReader();
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                bytes += value.byteLength;
+            }
+        };
+
+        const worker = async () => {
+            while (!stop) {
+                await downloadOnce();
                 if (performance.now() - startedAt >= durationMs) stop = true;
             }
         };
@@ -797,14 +831,15 @@
 
         const worker = async () => {
             while (!stop) {
+                const payloadBlob = getUploadPayload();
                 const res = await fetch(`/api/upload?t=${Date.now()}-${Math.random()}`, {
                     method: 'POST',
                     cache: 'no-store',
-                    body: UPLOAD_PAYLOAD
+                    body: payloadBlob
                 });
                 if (!res.ok) throw new Error('Upload endpoint gagal.');
                 const payload = await res.json().catch(() => null);
-                bytes += payload?.bytes || UPLOAD_PAYLOAD.size;
+                bytes += payload?.bytes || payloadBlob.size;
                 if (performance.now() - startedAt >= durationMs) stop = true;
             }
         };
@@ -916,6 +951,7 @@
 
     function renderAnalysis(results) {
         const recommendations = [];
+        if (results.unloaded.mean > 150) recommendations.push('Baseline latency ke endpoint test masih tinggi. Jika targetnya menyamai Waveform, deploy API test ke region terdekat seperti Singapore dan hindari region US/EU.');
         if (results.worstDelta > 60) recommendations.push('Aktifkan SQM/CAKE/FQ-CoDel di router dan set bandwidth shaping sekitar 85-95% dari kapasitas real.');
         if (results.uploadDelta > results.downloadDelta + 20) recommendations.push('Upload adalah sumber antrean paling besar; prioritaskan limit upload dan QoS untuk perangkat meeting/CCTV.');
         if (results.downloadDelta > results.uploadDelta + 20) recommendations.push('Download load lebih dominan; cek queue/limit di sisi WAN download dan hindari saturasi dari update/cloud backup.');
