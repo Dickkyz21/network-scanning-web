@@ -225,6 +225,41 @@
         .iqt-step.active::before { background: #248dff; border-color: #45a7ff; color: #fff; }
         .iqt-step.active { color: #fff; font-weight: 800; }
         .iqt-footer { color: #7894b7; text-align: center; margin-top: 14px; font-size: 0.75rem; }
+
+        /* Waveform-style Speed Test */
+        .wf-shell { background: #fbf9fb; color: #170c1c; border: 1px solid #ded8df; border-radius: 12px; padding: 24px; }
+        .wf-header { display: flex; align-items: center; gap: 16px; max-width: 860px; margin: 0 auto 22px; }
+        .wf-icon { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; background: #efd2f8; border: 1px solid #dba9ee; color: #6f247f; font-size: 1.8rem; }
+        .wf-title { color: #3b1049; font-size: 1.35rem; font-weight: 900; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .wf-badge { background: #ffe8cd; color: #91420d; border-radius: 8px; padding: 4px 9px; font-size: 0.72rem; font-weight: 800; }
+        .wf-subtitle { color: #27172f; margin-top: 4px; font-size: 0.82rem; }
+        .wf-intro, .wf-panel { max-width: 860px; margin: 0 auto 14px; border: 1px solid #ded8df; border-radius: 12px; background: #fff; overflow: hidden; }
+        .wf-intro-body { padding: 18px 20px; line-height: 1.55; font-size: 0.86rem; color: #1d1424; }
+        .wf-intro-actions { border-top: 1px solid #ded8df; padding: 16px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .wf-run { background: #f5e6fb; color: #4d145f; border: 1px solid #d8b7e6; border-radius: 8px; padding: 11px 18px; font-weight: 900; cursor: pointer; }
+        .wf-run:hover:not(:disabled) { background: #ecd3f6; }
+        .wf-run:disabled { opacity: 0.55; cursor: not-allowed; }
+        .wf-powered { display: inline-flex; align-items: center; gap: 8px; color: #2f2335; font-size: 0.82rem; }
+        .wf-powered a { color: inherit; text-decoration: underline; }
+        .wf-hero { max-width: 860px; margin: 0 auto 14px; background: #f9eefe; border-radius: 14px; min-height: 210px; display: none; place-items: center; text-align: center; border: 1px solid #edd6f5; background-image: radial-gradient(#edd6f5 1px, transparent 1px); background-size: 6px 6px; }
+        .wf-hero.active { display: grid; }
+        .wf-gauge { width: 86px; height: 86px; border-radius: 50%; border: 3px solid #5e286b; display: grid; place-items: center; margin: 0 auto 26px; color: #5e286b; font-size: 1.8rem; background: #fff; }
+        .wf-pill { display: inline-flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #e5d9e9; border-radius: 999px; padding: 10px 16px; box-shadow: 0 8px 18px rgba(70, 27, 83, 0.1); font-weight: 800; font-size: 0.82rem; }
+        .wf-result-grid { max-width: 860px; margin: 0 auto 14px; display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+        .wf-result-grid.active { display: grid; }
+        .wf-metric-card { background: #fff; border: 1px solid #ded8df; border-radius: 12px; padding: 14px; box-shadow: 0 6px 14px rgba(26, 19, 31, 0.06); }
+        .wf-metric-head { display: flex; justify-content: space-between; gap: 8px; font-size: 0.78rem; font-weight: 900; margin-bottom: 12px; color: #23142d; }
+        .wf-metric-head strong { font-family: "Consolas", monospace; }
+        .wf-spark { width: 100%; height: 58px; display: block; }
+        .wf-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+        .wf-table th, .wf-table td { border-bottom: 1px solid #e5dfe8; padding: 10px 14px; }
+        .wf-table th { text-align: left; font-weight: 800; color: #2d2034; }
+        .wf-table td:nth-child(2), .wf-table td:nth-child(3), .wf-table th:nth-child(2), .wf-table th:nth-child(3) { text-align: center; }
+        .wf-pass { color: #168c39; font-weight: 900; }
+        .wf-fail { color: #d51d2a; font-weight: 900; }
+        .wf-info-card { max-width: 860px; margin: 0 auto 14px; border: 1px solid #ded8df; border-radius: 12px; background: #fff; padding: 18px 20px; color: #1d1424; font-size: 0.82rem; line-height: 1.55; }
+        .wf-info-card h3 { color: #211329; margin: 0 0 12px; font-size: 0.92rem; }
+        .wf-info-card ul { margin: 0; padding-left: 18px; }
         
         /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -254,6 +289,9 @@
             .iqt-plot { margin: 0 34px; }
             .iqt-app { border-left: none; border-top: 1px solid #203a5b; padding: 14px 0 0; }
             .iqt-flow { padding: 18px 0; }
+            .wf-shell { padding: 16px; }
+            .wf-header { align-items: flex-start; }
+            .wf-result-grid { grid-template-columns: 1fr; }
             .progress-steps { grid-template-columns: 1fr; }
             .progress-topline { flex-direction: column; gap: 4px; }
             .metric-columns, .metric-columns.two { grid-template-columns: 1fr; }
@@ -348,91 +386,73 @@
 
     <div id="networkTab" class="tab-content">
         <div class="header-bar"><h2>Uji Kualitas Jaringan</h2></div>
-        <div class="iqt-shell">
-            <div class="iqt-top">
-                <div class="iqt-brand">
-                    <div class="iqt-logo">IQ</div>
-                    <div>
-                        <div class="iqt-brand-title">Internet Quality Test</div>
-                        <div class="iqt-brand-subtitle">Powered by Waveform, styled for IT monitoring</div>
-                    </div>
-                </div>
-                <div class="iqt-nav">
-                    <span>Advanced</span>
-                    <span>Household</span>
-                    <span>ISP Toolkit</span>
-                    <span class="iqt-running">• Ready</span>
-                    <button class="iqt-start" onclick="openWaveformTest()">Start Test</button>
+        <div class="wf-shell">
+            <div class="wf-header">
+                <div class="wf-icon">◴</div>
+                <div>
+                    <div class="wf-title">Bufferbloat and speed test <span class="wf-badge">Recently updated</span></div>
+                    <div class="wf-subtitle">Measure internet speed and bufferbloat to evaluate connection performance</div>
                 </div>
             </div>
 
-            <div class="iqt-main">
-                <section class="iqt-card iqt-chart-card">
-                    <div class="iqt-heading-row">
-                        <div>
-                            <h2 class="iqt-heading">Ready to measure quality</h2>
-                            <p class="iqt-copy">Run a Waveform bufferbloat test to measure speed, loaded latency, responsiveness, and packet loss.</p>
-                        </div>
-                        <div class="iqt-elapsed">Source <strong>Waveform</strong></div>
-                    </div>
-                    <div class="iqt-legend">
-                        <span class="download">Download (Mbps)</span>
-                        <span class="upload">Upload (Mbps)</span>
-                        <span class="latency">Latency (ms)</span>
-                    </div>
-                    <div class="iqt-plot">
-                        <div class="iqt-y-left"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
-                        <div class="iqt-y-right"><span>250</span><span>188</span><span>125</span><span>63</span><span>0</span></div>
-                        <div class="iqt-glow"></div>
-                        <span class="iqt-bar dl"></span>
-                        <span class="iqt-bar ul"></span>
-                        <span class="iqt-bar lat"></span>
-                        <span class="iqt-dot"></span>
-                    </div>
-                    <div class="iqt-axis"><span>0 sec</span><span>60 sec</span></div>
-                </section>
-
-                <aside class="iqt-card iqt-quality">
-                    <h3>Overall quality</h3>
-                    <div class="iqt-score">
-                        <div class="iqt-score-circle">--</div>
-                        <div>
-                            <div class="iqt-state">Ready</div>
-                            <div class="iqt-waiting">Waiting</div>
-                            <p>Start a test to calculate your final quality score.</p>
-                        </div>
-                    </div>
-                    <div class="iqt-metric"><span>Idle latency</span><strong>-- ms</strong></div>
-                    <div class="iqt-metric"><span>Loaded latency</span><strong>-- ms</strong></div>
-                    <div class="iqt-metric"><span>Increase from idle</span><strong class="orange">-- ms</strong></div>
-                    <div class="iqt-metric"><span>Packet loss</span><strong>--%</strong></div>
-                </aside>
+            <div id="wfIntro" class="wf-intro">
+                <div class="wf-intro-body">
+                    <p>A speed test evaluates your internet connection's download and upload speeds, along with ping latency, giving you a snapshot of connection performance.</p>
+                    <br>
+                    <p>By testing for bufferbloat, the test measures delay caused by overfilled network buffers during heavy usage. This helps identify latency and jitter issues that affect video calls, gaming, and other real-time applications.</p>
+                </div>
+                <div class="wf-intro-actions">
+                    <button id="startBtn" class="wf-run" onclick="runTest()">Run speed test</button>
+                    <span class="wf-powered">↯ Powered by <a href="https://www.waveform.com" target="_blank" rel="noopener noreferrer">Waveform</a></span>
+                </div>
             </div>
 
-            <section class="iqt-card iqt-apps">
-                <div class="iqt-app-title">
-                    <h3>Application quality</h3>
-                    <p>How your connection is performing right now</p>
+            <div id="wfHero" class="wf-hero">
+                <div>
+                    <div class="wf-gauge">▥</div>
+                    <div id="wfStatus" class="wf-pill">Measuring your network speed</div>
                 </div>
-                <div class="iqt-app"><div class="iqt-app-icon">🌐</div><div><strong>Browsing</strong><span class="poor">Waiting</span></div></div>
-                <div class="iqt-app"><div class="iqt-app-icon">▻</div><div><strong>Streaming</strong><span>Waiting</span></div></div>
-                <div class="iqt-app"><div class="iqt-app-icon">☎</div><div><strong>Calls</strong><span>Waiting</span></div></div>
-                <div class="iqt-app"><div class="iqt-app-icon">✣</div><div><strong>Gaming</strong><span>Waiting</span></div></div>
-                <div class="iqt-app"><div class="iqt-app-icon">⇧</div><div><strong>Backup</strong><span>Waiting</span></div></div>
-                <div class="iqt-app"><div class="iqt-app-icon">☏</div><div><strong>Phone</strong><span>Waiting</span></div></div>
-            </section>
+            </div>
 
-            <section class="iqt-card iqt-flow">
-                <div class="iqt-line">
-                    <div class="iqt-step active" data-icon="✓">Baseline</div>
-                    <div class="iqt-step" data-icon="↗">Download</div>
-                    <div class="iqt-step" data-icon="↑">Upload</div>
-                    <div class="iqt-step" data-icon="↔">Responsiveness</div>
-                    <div class="iqt-step" data-icon="↓">Cooldown</div>
+            <div id="wfResults" class="wf-result-grid">
+                <div class="wf-metric-card">
+                    <div class="wf-metric-head"><span>Latency</span><strong id="wfLatencyValue">- ms</strong></div>
+                    <canvas id="wfLatencySpark" class="wf-spark"></canvas>
                 </div>
-            </section>
+                <div class="wf-metric-card">
+                    <div class="wf-metric-head"><span>Download</span><strong><span id="wfDownloadValue">-</span> mbps <span id="wfDownloadBloat">- ms</span></strong></div>
+                    <canvas id="wfDownloadSpark" class="wf-spark"></canvas>
+                </div>
+                <div class="wf-metric-card">
+                    <div class="wf-metric-head"><span>Upload</span><strong><span id="wfUploadValue">-</span> mbps <span id="wfUploadBloat">- ms</span></strong></div>
+                    <canvas id="wfUploadSpark" class="wf-spark"></canvas>
+                </div>
+            </div>
 
-            <div class="iqt-footer">Use Waveform for the measured result. Local Vercel functions are not used for this primary test.</div>
+            <div id="wfConnectionPanel" class="wf-panel" style="display:none;">
+                <table class="wf-table">
+                    <thead>
+                        <tr><th>Your connection</th><th>Under ideal conditions</th><th>Due to bufferbloat</th></tr>
+                    </thead>
+                    <tbody id="wfConnectionRows"></tbody>
+                </table>
+            </div>
+
+            <div id="wfMitigation" class="wf-info-card" style="display:none;">
+                <h3>Mitigating bufferbloat</h3>
+                <p id="wfMitigationText">Bufferbloat is high latency that occurs when network buffers are overfilled with data packets during heavy usage.</p>
+            </div>
+
+            <div id="wfSolutions" class="wf-info-card" style="display:none;">
+                <h3>Possible solutions</h3>
+                <ul>
+                    <li>Enable SQM or AQM settings if your router supports them.</li>
+                    <li>Enable QoS and set bandwidth shaping slightly below your real line rate.</li>
+                    <li>Consider OpenWrt with CAKE/FQ-CoDel for better latency under load.</li>
+                </ul>
+            </div>
+
+            <div class="wf-powered" style="max-width:860px;margin:14px auto 0;">↯ Test runs in your browser using external Waveform/Cloudflare speed endpoints, not Vercel functions.</div>
         </div>
     </div>
 
@@ -1105,54 +1125,227 @@
     function openWaveformTest() {
         window.open('https://www.waveform.com/tools/bufferbloat', '_blank', 'noopener,noreferrer');
     }
+
+    function setWfStatus(text) {
+        document.getElementById('wfStatus').innerText = text;
+    }
+
+    async function wfFetch(url, options = {}, timeoutMs = 12000) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            return await fetch(url, { ...options, cache: 'no-store', signal: controller.signal });
+        } finally {
+            clearTimeout(timeoutId);
+        }
+    }
+
+    async function measureExternalLatency() {
+        const sourceIndex = Math.floor(Math.random() * 6);
+        const waveformUrl = `https://ping-cf-${sourceIndex}.waveform.com/down?bytes=0&t=${Date.now()}-${Math.random()}`;
+        const cloudflareUrl = `https://speed.cloudflare.com/__down?bytes=0&app=itsupport&id=${Date.now()}-${Math.random()}`;
+        const start = performance.now();
+        try {
+            const res = await wfFetch(waveformUrl, {}, 5000);
+            await res.text();
+        } catch (error) {
+            const res = await wfFetch(cloudflareUrl, {}, 5000);
+            await res.text();
+        }
+        return performance.now() - start;
+    }
+
+    async function measureExternalLatencySeries(count, onSample) {
+        const samples = [];
+        for (let i = 0; i < count; i++) {
+            const sample = await measureExternalLatency();
+            samples.push(sample);
+            if (onSample) onSample(sample, i + 1, count);
+            await sleep(90);
+        }
+        return samples;
+    }
+
+    function createRandomPayload(size = 2 * 1024 * 1024) {
+        const bytes = new Uint8Array(size);
+        const cryptoObj = window.crypto || window.msCrypto;
+        if (cryptoObj?.getRandomValues) {
+            for (let offset = 0; offset < bytes.length; offset += 65536) {
+                cryptoObj.getRandomValues(bytes.subarray(offset, Math.min(offset + 65536, bytes.length)));
+            }
+        } else {
+            for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+        }
+        return new Blob([bytes], { type: 'application/octet-stream' });
+    }
+
+    async function runExternalDownload(durationMs = 9000) {
+        const startedAt = performance.now();
+        let bytes = 0;
+        const workers = 4;
+
+        const worker = async () => {
+            while (performance.now() - startedAt < durationMs) {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 12000);
+                try {
+                    const url = `https://speed.cloudflare.com/__down?bytes=15000000&app=itsupport&id=${Date.now()}-${Math.random()}`;
+                    const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+                    if (!res.ok) throw new Error('Download endpoint gagal.');
+                    if (!res.body?.getReader) {
+                        const blob = await res.blob();
+                        bytes += blob.size;
+                        continue;
+                    }
+                    const reader = res.body.getReader();
+                    while (performance.now() - startedAt < durationMs) {
+                        const result = await reader.read();
+                        if (result.done) break;
+                        bytes += result.value.byteLength;
+                    }
+                    await reader.cancel().catch(() => {});
+                } catch (error) {
+                    if (bytes === 0 && error.name !== 'AbortError') throw error;
+                    break;
+                } finally {
+                    clearTimeout(timeoutId);
+                    controller.abort();
+                }
+            }
+        };
+
+        await Promise.allSettled(Array.from({ length: workers }, worker));
+        if (bytes === 0) throw new Error('Download endpoint eksternal tidak dapat diakses.');
+        const elapsed = Math.max(1, (performance.now() - startedAt) / 1000);
+        return { mbps: (bytes * 8) / 1000000 / elapsed, bytes };
+    }
+
+    async function runExternalUpload(durationMs = 9000) {
+        const startedAt = performance.now();
+        const payload = createRandomPayload();
+        let bytes = 0;
+        const workers = 3;
+
+        const worker = async () => {
+            while (performance.now() - startedAt < durationMs) {
+                try {
+                    const res = await wfFetch('https://speed.cloudflare.com/__up', {
+                        method: 'POST',
+                        body: payload
+                    }, 12000);
+                    if (!res.ok) throw new Error('Upload endpoint gagal.');
+                    bytes += payload.size;
+                } catch (error) {
+                    if (bytes === 0 && error.name !== 'AbortError') throw error;
+                    break;
+                }
+            }
+        };
+
+        await Promise.allSettled(Array.from({ length: workers }, worker));
+        if (bytes === 0) throw new Error('Upload endpoint eksternal tidak dapat diakses.');
+        const elapsed = Math.max(1, (performance.now() - startedAt) / 1000);
+        return { mbps: (bytes * 8) / 1000000 / elapsed, bytes };
+    }
+
+    async function measureExternalLoadedLatency(type, onProgress) {
+        const durationMs = 9000;
+        const loadPromise = type === 'download' ? runExternalDownload(durationMs) : runExternalUpload(durationMs);
+        const samples = [];
+        const startedAt = performance.now();
+
+        while (performance.now() - startedAt < durationMs) {
+            samples.push(await measureExternalLatency());
+            if (onProgress) onProgress(samples);
+            await sleep(130);
+        }
+
+        const speed = await loadPromise;
+        return { stats: getStats(samples), speed };
+    }
+
+    function drawSparkline(canvasId, values) {
+        const canvas = document.getElementById(canvasId);
+        const ctx = canvas.getContext('2d');
+        const width = canvas.clientWidth || 240;
+        const height = canvas.clientHeight || 58;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        ctx.strokeStyle = '#5a216b';
+        ctx.lineWidth = 2;
+        const max = Math.max(...values, 1);
+        const min = Math.min(...values, 0);
+        const span = Math.max(1, max - min);
+        ctx.beginPath();
+        values.forEach((value, index) => {
+            const x = values.length === 1 ? 0 : (index / (values.length - 1)) * width;
+            const y = height - ((value - min) / span) * (height - 8) - 4;
+            if (index === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+    }
+
+    function renderWfConnection(results) {
+        const ideal = {
+            browsing: true,
+            audio: results.unloaded.mean < 150,
+            streaming: results.downloadSpeed >= 25,
+            conferencing: results.downloadSpeed >= 10 && results.uploadSpeed >= 5,
+            gaming: results.unloaded.mean < 60 && results.unloaded.jitter < 25
+        };
+        const current = {
+            browsing: results.loadedWorst < 180,
+            audio: results.loadedWorst < 160 && results.activeJitter < 60,
+            streaming: results.downloadSpeed >= 25 && results.downloadDelta < 150,
+            conferencing: results.downloadSpeed >= 10 && results.uploadSpeed >= 5 && results.loadedWorst < 180,
+            gaming: results.unloaded.mean < 70 && results.worstDelta < 40 && results.activeJitter < 35
+        };
+        const mark = pass => pass ? '<span class="wf-pass">✓</span>' : '<span class="wf-fail">×</span>';
+        const rows = [
+            ['Web browsing', ideal.browsing, current.browsing],
+            ['Audio calls', ideal.audio, current.audio],
+            ['4K video streaming', ideal.streaming, current.streaming],
+            ['Video conferencing', ideal.conferencing, current.conferencing],
+            ['Low latency gaming', ideal.gaming, current.gaming]
+        ];
+        document.getElementById('wfConnectionRows').innerHTML = rows.map(row => `
+            <tr><td>${row[0]}</td><td>${mark(row[1])}</td><td>${mark(row[2])}</td></tr>
+        `).join('');
+    }
     
     async function runTest() {
         if(!sessionPin) return;
-        const btn = document.getElementById('startBtn'), status = document.getElementById('testStatus');
+        const btn = document.getElementById('startBtn');
         btn.disabled = true;
-        resetBufferbloatUi();
 
         try {
-            status.innerText = 'Menyiapkan test dan melakukan warm-up endpoint...';
-            setStepState('stepPrepare');
-            setProgress(8, 'Warm-up endpoint...', 'Menghindari hasil palsu dari request pertama yang dingin.');
-            await warmUpTestEndpoints();
-            setStepState('stepIdle', ['stepPrepare']);
-            setProgress(20, 'Mengukur unloaded latency...', 'Mengambil baseline latency tanpa beban download/upload.');
+            document.getElementById('wfIntro').style.display = 'none';
+            document.getElementById('wfHero').classList.add('active');
+            document.getElementById('wfResults').classList.remove('active');
+            document.getElementById('wfConnectionPanel').style.display = 'none';
+            document.getElementById('wfMitigation').style.display = 'none';
+            document.getElementById('wfSolutions').style.display = 'none';
 
-            status.innerText = 'Tahap 1/3: mengukur unloaded latency...';
-            const idleSamples = [];
-            for (let i = 0; i < 24; i++) {
-                idleSamples.push(await measurePing());
-                setProgress(20 + ((i + 1) / 24) * 20, 'Mengukur unloaded latency...', `Sample ${i + 1}/24`);
-                await sleep(90);
-            }
+            setWfStatus('Measuring baseline latency');
+            const idleSamples = await measureExternalLatencySeries(18);
             const unloaded = getStats(idleSamples);
 
-            setStepState('stepDownload', ['stepPrepare', 'stepIdle']);
-            setProgress(45, 'Download active test...', `Membuka ${DOWNLOAD_WORKERS} koneksi download nyata ke endpoint.`);
-            status.innerText = 'Tahap 2/3: mengukur download active latency dan speed...';
-            const downloadResult = await measureLoadedLatency('download', TEST_DURATION_MS, (ratio, samples) => {
-                setProgress(45 + ratio * 25, 'Download active test...', `${samples.length} latency samples saat download berjalan.`);
-            });
+            setWfStatus('Measuring download under load');
+            const downloadResult = await measureExternalLoadedLatency('download');
 
-            setStepState('stepUpload', ['stepPrepare', 'stepIdle', 'stepDownload']);
-            setProgress(72, 'Upload active test...', `Mengirim payload nyata melalui ${UPLOAD_WORKERS} koneksi upload.`);
-            status.innerText = 'Tahap 3/3: mengukur upload active latency dan speed...';
-            const uploadResult = await measureLoadedLatency('upload', TEST_DURATION_MS, (ratio, samples) => {
-                setProgress(72 + ratio * 23, 'Upload active test...', `${samples.length} latency samples saat upload berjalan.`);
-            });
+            setWfStatus('Measuring upload under load');
+            const uploadResult = await measureExternalLoadedLatency('upload');
 
             const downloadDelta = Math.max(0, downloadResult.stats.mean - unloaded.mean);
             const uploadDelta = Math.max(0, uploadResult.stats.mean - unloaded.mean);
             const worstDelta = Math.max(downloadDelta, uploadDelta);
             const activeJitter = Math.max(downloadResult.stats.jitter, uploadResult.stats.jitter);
-            const grade = getGrade(unloaded.mean, downloadDelta, uploadDelta, activeJitter);
-
             const results = {
                 unloaded,
-                download: downloadResult.stats,
-                upload: uploadResult.stats,
                 downloadSpeed: downloadResult.speed.mbps,
                 uploadSpeed: uploadResult.speed.mbps,
                 downloadDelta,
@@ -1162,26 +1355,25 @@
                 loadedWorst: Math.max(downloadResult.stats.mean, uploadResult.stats.mean)
             };
 
-            showBufferbloatResults();
-            document.getElementById('idlePing').innerText = formatNumber(unloaded.mean, 0);
-            document.getElementById('dlSpeed').innerText = formatNumber(downloadResult.speed.mbps, 1);
-            document.getElementById('ulSpeed').innerText = formatNumber(uploadResult.speed.mbps, 1);
-            document.getElementById('dlBloat').innerText = formatNumber(downloadDelta, 0);
-            document.getElementById('ulBloat').innerText = formatNumber(uploadDelta, 0);
-            document.getElementById('bufferGrade').innerText = grade;
-            document.getElementById('gradeSummary').innerText = getGradeText(grade, worstDelta);
+            document.getElementById('wfLatencyValue').innerText = `${formatNumber(unloaded.mean, 1)} ms`;
+            document.getElementById('wfDownloadValue').innerText = formatNumber(downloadResult.speed.mbps, 2);
+            document.getElementById('wfDownloadBloat').innerText = `${formatNumber(downloadDelta, 2)} ms`;
+            document.getElementById('wfUploadValue').innerText = formatNumber(uploadResult.speed.mbps, 2);
+            document.getElementById('wfUploadBloat').innerText = `${formatNumber(uploadDelta, 2)} ms`;
+            const statusText = worstDelta <= 10 ? 'Your latency did not increase under load' : worstDelta <= 30 ? 'Your latency increased slightly under load' : worstDelta <= 75 ? 'Your latency increased moderately under load' : 'Your latency increased considerably under load';
+            setWfStatus(statusText);
 
-            renderConnectionTable(results);
-            renderLatencyDistribution(unloaded, downloadResult.stats, uploadResult.stats);
-            renderAnalysis(results);
-
-            setStepState(null, PROGRESS_STEPS);
-            setProgress(100, 'Test selesai.', 'Angka dihitung dari transfer data nyata antara browser dan endpoint aplikasi ini.');
-            status.innerText = 'Test selesai. Hasil di bawah menunjukkan dampak bufferbloat saat jaringan diberi beban.';
+            drawSparkline('wfLatencySpark', idleSamples);
+            drawSparkline('wfDownloadSpark', downloadResult.stats.samples);
+            drawSparkline('wfUploadSpark', uploadResult.stats.samples);
+            renderWfConnection(results);
+            document.getElementById('wfMitigationText').innerText = `Bufferbloat increase measured ${formatNumber(worstDelta, 1)} ms from idle. Active jitter averaged ${formatNumber(activeJitter, 1)} ms.`;
+            document.getElementById('wfResults').classList.add('active');
+            document.getElementById('wfConnectionPanel').style.display = 'block';
+            document.getElementById('wfMitigation').style.display = 'block';
+            document.getElementById('wfSolutions').style.display = 'block';
         } catch (e) {
-            status.innerText = 'Uji jaringan gagal. Pastikan endpoint /api/ping, /api/download, dan /api/upload aktif.';
-            setStepState(null, [], PROGRESS_STEPS.find(id => document.getElementById(id).classList.contains('active')) || 'stepPrepare');
-            setProgress(currentProgress, 'Test gagal.', e.message || 'Terjadi kesalahan saat menjalankan test.');
+            setWfStatus('Test gagal. Browser tidak bisa mengakses endpoint eksternal.');
         } finally {
             btn.disabled = false;
         }
