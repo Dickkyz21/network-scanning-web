@@ -1,5 +1,11 @@
-import { randomFillSync } from 'crypto';
 import { once } from 'events';
+
+const chunkSize = 128 * 1024;
+const testChunk = Buffer.allocUnsafe(chunkSize);
+
+for (let i = 0; i < testChunk.length; i++) {
+  testChunk[i] = (i * 31 + 17) & 255;
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -11,7 +17,6 @@ export default async function handler(req, res) {
   const requestedMb = Number.parseInt(requestUrl.searchParams.get('mb') || '32', 10);
   const sizeMb = Math.min(Math.max(Number.isFinite(requestedMb) ? requestedMb : 32, 1), 100);
   const totalBytes = sizeMb * 1024 * 1024;
-  const chunkSize = 256 * 1024;
 
   res.setHeader('Content-Type', 'application/octet-stream');
   res.setHeader('Content-Length', totalBytes);
@@ -28,8 +33,7 @@ export default async function handler(req, res) {
   let sent = 0;
   while (sent < totalBytes) {
     const bytesToWrite = Math.min(chunkSize, totalBytes - sent);
-    const chunk = Buffer.allocUnsafe(bytesToWrite);
-    randomFillSync(chunk);
+    const chunk = bytesToWrite === chunkSize ? testChunk : testChunk.subarray(0, bytesToWrite);
     if (!res.write(chunk)) {
       await once(res, 'drain');
     }
