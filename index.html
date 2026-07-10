@@ -1446,7 +1446,9 @@
 
         const points = wfChartState.renderedSeries[field];
         const maxValue = Math.max(minimumMax, ...wfChartState.series[field].map(p => p.value || 0)) * 1.08;
-        const plotX = value => Math.max(0, Math.min(width, (value / wfChartState.maxSeconds) * width));
+        const newestTime = Math.max(wfChartState.maxSeconds, points[points.length - 1]?.t || 0);
+        const windowStart = newestTime - wfChartState.maxSeconds;
+        const plotX = value => Math.max(0, Math.min(width, ((value - windowStart) / wfChartState.maxSeconds) * width));
         const plotY = value => height - Math.max(0, Math.min(1, value / maxValue)) * height;
 
         ctx.strokeStyle = 'rgba(125, 160, 204, 0.16)';
@@ -1482,14 +1484,15 @@
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
         ctx.beginPath();
-        points.forEach((point, index) => {
+        const visiblePoints = points.filter(point => point.t >= windowStart);
+        visiblePoints.forEach((point, index) => {
             const x = plotX(point.t);
-                const y = plotY(point.value || 0);
+            const y = plotY(point.value || 0);
             if (index === 0) {
                 ctx.moveTo(x, y);
                 return;
             }
-            const previous = points[index - 1];
+            const previous = visiblePoints[index - 1];
             const previousX = plotX(previous.t);
             const previousY = plotY(previous.value || 0);
             const midX = (previousX + x) / 2;
@@ -1497,7 +1500,7 @@
         });
         ctx.stroke();
 
-        const last = points[points.length - 1];
+        const last = visiblePoints[visiblePoints.length - 1] || points[points.length - 1];
         ctx.fillStyle = color;
         ctx.beginPath();
         ctx.arc(plotX(last.t), plotY(last.value || 0), 4, 0, Math.PI * 2);
