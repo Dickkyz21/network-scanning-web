@@ -1,6 +1,7 @@
 import { randomFillSync } from 'crypto';
+import { once } from 'events';
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.setHeader('Allow', 'GET, HEAD');
     return res.status(405).json({ error: 'Method Not Allowed' });
@@ -28,7 +29,9 @@ export default function handler(req, res) {
     const bytesToWrite = Math.min(chunkSize, totalBytes - sent);
     const chunk = Buffer.allocUnsafe(bytesToWrite);
     randomFillSync(chunk);
-    res.write(chunk);
+    if (!res.write(chunk)) {
+      await once(res, 'drain');
+    }
     sent += bytesToWrite;
   }
 

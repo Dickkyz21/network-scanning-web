@@ -649,16 +649,33 @@
     window.addEventListener('load', () => { setInterval(fetchZabbixData, 30000); });
 
     // --- FUNGSI BUFFERBLOAT ---
-    const TEST_DURATION_MS = 10000;
-    const DOWNLOAD_WORKERS = 6;
+    const TEST_DURATION_MS = 8000;
+    const DOWNLOAD_WORKERS = 3;
     const UPLOAD_WORKERS = 4;
-    const DOWNLOAD_CHUNK_MB = 32;
+    const DOWNLOAD_CHUNK_MB = 12;
+    const REQUEST_TIMEOUT_MS = 12000;
     let uploadPayload = null;
     const PROGRESS_STEPS = ['stepPrepare', 'stepIdle', 'stepDownload', 'stepUpload'];
 
+    async function fetchWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+        try {
+            return await fetch(url, { ...options, signal: controller.signal });
+        } catch (error) {
+            if (error.name === 'AbortError') {
+                throw new Error('Request timeout. Server test terlalu lambat merespons.');
+            }
+            throw error;
+        } finally {
+            clearTimeout(timeoutId);
+        }
+    }
+
     async function measurePing() {
         const start = performance.now();
-        const res = await fetch(`/api/ping?t=${Date.now()}-${Math.random()}`, { cache: 'no-store' });
+        const res = await fetchWithTimeout(`/api/ping?t=${Date.now()}-${Math.random()}`, { cache: 'no-store' }, 5000);
         if (!res.ok) throw new Error('Ping endpoint gagal.');
         return performance.now() - start;
     }
@@ -695,15 +712,15 @@
 
     async function warmUpTestEndpoints() {
         await measurePing();
-        const dl = await fetch(`/api/download?mb=1&t=${Date.now()}`, { cache: 'no-store' });
+        const dl = await fetchWithTimeout(`/api/download?mb=1&t=${Date.now()}`, { cache: 'no-store' }, 8000);
         if (!dl.ok) throw new Error('Warm-up download gagal.');
         await dl.arrayBuffer();
 
-        const ul = await fetch(`/api/upload?t=${Date.now()}`, {
+        const ul = await fetchWithTimeout(`/api/upload?t=${Date.now()}`, {
             method: 'POST',
             cache: 'no-store',
             body: new Blob([new ArrayBuffer(128 * 1024)])
-        });
+        }, 8000);
         if (!ul.ok) throw new Error('Warm-up upload gagal.');
     }
 
@@ -794,7 +811,7 @@
         const startedAt = performance.now();
 
         const downloadOnce = async () => {
-            const res = await fetch(`/api/download?mb=${DOWNLOAD_CHUNK_MB}&t=${Date.now()}-${Math.random()}`, { cache: 'no-store' });
+            const res = await fetchWithTimeout(`/api/download?mb=${DOWNLOAD_CHUNK_MB}&t=${Date.now()}-${Math.random()}`, { cache: 'no-store' }, REQUEST_TIMEOUT_MS);
             if (!res.ok) throw new Error('Download endpoint gagal.');
 
             if (!res.body?.getReader) {
@@ -832,11 +849,11 @@
         const worker = async () => {
             while (!stop) {
                 const payloadBlob = getUploadPayload();
-                const res = await fetch(`/api/upload?t=${Date.now()}-${Math.random()}`, {
+                const res = await fetchWithTimeout(`/api/upload?t=${Date.now()}-${Math.random()}`, {
                     method: 'POST',
                     cache: 'no-store',
                     body: payloadBlob
-                });
+                }, REQUEST_TIMEOUT_MS);
                 if (!res.ok) throw new Error('Upload endpoint gagal.');
                 const payload = await res.json().catch(() => null);
                 bytes += payload?.bytes || payloadBlob.size;
@@ -865,6 +882,7 @@
             await sleep(120);
         }
 
+        if (onProgress) onProgress(0.98, samples);
         const speed = await loadPromise;
         return { stats: getStats(samples), speed };
     }
