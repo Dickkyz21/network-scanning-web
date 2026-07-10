@@ -7,7 +7,8 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  const requestedMb = Number.parseInt(req.query?.mb || '32', 10);
+  const requestUrl = new URL(req.url || '/', `https://${req.headers.host || 'localhost'}`);
+  const requestedMb = Number.parseInt(requestUrl.searchParams.get('mb') || '32', 10);
   const sizeMb = Math.min(Math.max(Number.isFinite(requestedMb) ? requestedMb : 32, 1), 100);
   const totalBytes = sizeMb * 1024 * 1024;
   const chunkSize = 256 * 1024;
