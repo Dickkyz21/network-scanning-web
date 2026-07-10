@@ -40,7 +40,9 @@
         .menu-btn { display: flex; align-items: center; gap: 10px; background: transparent; color: var(--text); border: none; padding: 12px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; text-align: left; transition: all 0.3s; width: 100%; white-space: nowrap; overflow: hidden; }
         .menu-btn:hover { background: var(--item-bg); color: var(--title); }
         .menu-btn.active { background: var(--item-bg); color: var(--accent); border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0; }
-        .menu-icon { font-size: 1.2rem; }
+        .hero-icon { width: 1.15rem; height: 1.15rem; flex: 0 0 auto; stroke-width: 1.8; vertical-align: middle; }
+        .menu-icon { display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; }
+        .section-title > span:first-child, .inline-icon-text { display: inline-flex; align-items: center; gap: 8px; }
         
         /* Main Content */
         .main-content { flex: 1; padding: 20px 30px; overflow-y: auto; box-sizing: border-box; transition: padding 0.3s ease; }
@@ -227,9 +229,10 @@
         .iqt-footer { color: #7894b7; text-align: center; margin-top: 14px; font-size: 0.75rem; }
 
         /* Waveform-style Speed Test */
-        .wf-shell { background: #07101e; color: var(--text); border: 1px solid #1a304d; border-radius: 8px; padding: 22px; box-shadow: 0 4px 6px rgba(0,0,0,0.15); width: 100%; box-sizing: border-box; }
+        .wf-shell { color: var(--text); border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.15); width: 100%; box-sizing: border-box; }
         .wf-header { display: flex; align-items: center; gap: 16px; width: 100%; margin: 0 0 18px; }
-        .wf-icon { width: 52px; height: 52px; border-radius: 8px; display: grid; place-items: center; background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.45); color: var(--accent); font-size: 1.7rem; box-shadow: inset 0 0 18px rgba(0, 229, 255, 0.06); }
+        .wf-icon { width: 52px; height: 52px; border-radius: 8px; display: grid; place-items: center; background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.45); color: var(--accent); box-shadow: inset 0 0 18px rgba(0, 229, 255, 0.06); }
+        .wf-icon .hero-icon { width: 28px; height: 28px; }
         .wf-title { color: var(--title); font-size: 1.22rem; font-weight: 900; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
         .wf-badge { background: rgba(0, 230, 118, 0.1); color: var(--up); border: 1px solid rgba(0, 230, 118, 0.25); border-radius: 4px; padding: 4px 9px; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
         .wf-subtitle { color: #a9c8ee; margin-top: 4px; font-size: 0.82rem; }
@@ -280,7 +283,8 @@
         .wf-score-copy { color: #c8dcf7; margin-top: 6px; line-height: 1.25; font-size: 0.84rem; }
         .wf-quality-metric { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 17px 0; border-bottom: 1px solid #203856; color: #e9f4ff; }
         .wf-quality-metric:last-child { border-bottom: none; }
-        .wf-qicon { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; border: 1px solid currentColor; font-size: 0.72rem; font-weight: 900; }
+        .wf-qicon { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; border: 1px solid currentColor; }
+        .wf-qicon .hero-icon { width: 14px; height: 14px; }
         .wf-qicon.cyan { color: var(--accent); }
         .wf-qicon.purple { color: #a875ff; }
         .wf-qicon.orange { color: var(--warn); }
@@ -291,7 +295,8 @@
         .wf-app-title h3 { color: #fff; margin: 0 0 6px; font-size: 1.15rem; }
         .wf-app-title p { margin: 0; color: #a9c8ee; line-height: 1.25; }
         .wf-app { display: flex; align-items: center; gap: 10px; border-left: 1px solid #203856; padding-left: 18px; min-height: 46px; }
-        .wf-app-icon { width: 38px; height: 38px; border: 1px solid currentColor; border-radius: 50%; display: grid; place-items: center; font-size: 1.05rem; color: var(--accent); }
+        .wf-app-icon { width: 38px; height: 38px; border: 1px solid currentColor; border-radius: 50%; display: grid; place-items: center; color: var(--accent); }
+        .wf-app-icon .hero-icon { width: 21px; height: 21px; }
         .wf-app:nth-child(3) .wf-app-icon { color: #a875ff; }
         .wf-app:nth-child(5) .wf-app-icon { color: var(--warn); }
         .wf-app:nth-child(6) .wf-app-icon { color: #248dff; }
@@ -305,11 +310,12 @@
         .wf-progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #248dff, var(--accent)); transition: width 0.22s ease; box-shadow: 0 0 18px rgba(36, 141, 255, 0.4); }
         .wf-phase-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: -15px; position: relative; }
         .wf-phase { position: relative; text-align: center; color: #a9c8ee; font-size: 0.8rem; font-weight: 700; padding-top: 48px; }
-        .wf-phase::before { content: attr(data-icon); position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #10213c; border: 1px solid #2a456b; color: #a9c8ee; font-weight: 900; }
+        .wf-phase-icon { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #10213c; border: 1px solid #2a456b; color: #a9c8ee; }
+        .wf-phase-icon .hero-icon { width: 18px; height: 18px; }
         .wf-phase.active { color: #fff; font-weight: 900; }
-        .wf-phase.active::before { background: #248dff; border-color: #45a7ff; color: #fff; box-shadow: 0 0 26px rgba(36, 141, 255, 0.45); }
+        .wf-phase.active .wf-phase-icon { background: #248dff; border-color: #45a7ff; color: #fff; box-shadow: 0 0 26px rgba(36, 141, 255, 0.45); }
         .wf-phase.done { color: #d8eaff; }
-        .wf-phase.done::before { content: "✓"; background: #248dff; border-color: #45a7ff; color: #fff; }
+        .wf-phase.done .wf-phase-icon { background: #248dff; border-color: #45a7ff; color: #fff; }
         .wf-result-grid { display: none !important; }
         .wf-metric-card { background: var(--item-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
         .wf-metric-card.active { border-color: rgba(0, 229, 255, 0.5); box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.06); }
@@ -384,6 +390,30 @@
     </style>
 </head>
 <body>
+<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" style="display:none;">
+    <symbol id="icon-bars-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></symbol>
+    <symbol id="icon-computer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25A2.25 2.25 0 0 1 5.25 3h13.5A2.25 2.25 0 0 1 21 5.25Z"/></symbol>
+    <symbol id="icon-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 13.5 14.25 2.25 12 10.5h8.25L9.75 21.75 12 13.5H3.75Z"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5A2.25 2.25 0 0 0 19.5 19.5v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6h4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></symbol>
+    <symbol id="icon-exclamation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v3.75m9.303 3.376c.866 1.5-.217 3.374-1.948 3.374H4.645c-1.731 0-2.814-1.874-1.948-3.374L10.052 3.374c.866-1.5 3.03-1.5 3.896 0l7.355 12.752ZM12 15.75h.007v.008H12v-.008Z"/></symbol>
+    <symbol id="icon-chart-bar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125C16.5 3.504 17.004 3 17.625 3h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/></symbol>
+    <symbol id="icon-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8.25 3v3m7.5-3v3m-10.5 6H3m18 0h-2.25m-13.5 6v3m10.5-3v3M6.75 6.75h10.5v10.5H6.75V6.75Zm3 3h4.5v4.5h-4.5v-4.5Z"/></symbol>
+    <symbol id="icon-signal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8.288 15.038a5.25 5.25 0 0 1 7.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 0 1 1.06 0Z"/></symbol>
+    <symbol id="icon-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18m0 18a9 9 0 1 1 0-18m0 18c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m-7.5 9h15"/></symbol>
+    <symbol id="icon-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z"/></symbol>
+    <symbol id="icon-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18m0 0 6.75-6.75M12 21l-6.75-6.75"/></symbol>
+    <symbol id="icon-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V3m0 0 6.75 6.75M12 3 5.25 9.75"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.75 6 6 9-13.5"/></symbol>
+    <symbol id="icon-x-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6l12 12"/></symbol>
+    <symbol id="icon-information" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"/></symbol>
+    <symbol id="icon-arrow-trending-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m2.25 18 9-9 4.5 4.5L21.75 7.5m0 0h-6m6 0v6"/></symbol>
+    <symbol id="icon-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25m0-9L3 7.5m9 5.25v9M3 7.5v9l9 5.25"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/><path d="M15.91 11.672a.375.375 0 0 1 0 .656l-5.603 3.113a.375.375 0 0 1-.557-.328V8.887c0-.286.307-.466.557-.327l5.603 3.112Z"/></symbol>
+    <symbol id="icon-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106a1.125 1.125 0 0 0-1.173.417l-.97 1.293a1.125 1.125 0 0 1-1.21.38 12.035 12.035 0 0 1-7.143-7.143 1.125 1.125 0 0 1 .38-1.21l1.293-.97c.36-.27.527-.73.417-1.173L6.963 3.102A1.125 1.125 0 0 0 5.872 2.25H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"/></symbol>
+    <symbol id="icon-cloud-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5A4.5 4.5 0 0 1 6.75 10.5a5.25 5.25 0 0 1 10.325-1.32A3.75 3.75 0 0 1 18 16.5h-.75"/></symbol>
+    <symbol id="icon-command-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6.75 7.5 3 2.25-3 2.25m4.5 3h6M3.75 5.25h16.5v13.5H3.75V5.25Z"/></symbol>
+</svg>
 
 <div id="lockScreen">
     <div class="lock-box">
@@ -398,18 +428,18 @@
 <aside class="sidebar" id="sidebar">
     <div class="brand-container">
         <div class="brand"><span class="hide-on-min">IT Monitoring</span></div>
-        <button class="toggle-btn" onclick="toggleSidebar()" title="Minimize/Maximize">☰</button>
+        <button class="toggle-btn" onclick="toggleSidebar()" title="Minimize/Maximize"><svg class="hero-icon"><use href="#icon-bars-3"></use></svg></button>
     </div>
     
     <div class="menu-container">
         <button class="menu-btn active" onclick="switchTab('zabbixTab', this)" title="Live Monitoring">
-            <span class="menu-icon">💻</span> <span class="hide-on-min">Live Monitoring</span>
+            <span class="menu-icon"><svg class="hero-icon"><use href="#icon-computer"></use></svg></span> <span class="hide-on-min">Live Monitoring</span>
         </button>
         <button class="menu-btn" onclick="switchTab('networkTab', this)" title="Network Test">
-            <span class="menu-icon">⚡</span> <span class="hide-on-min">Network Test</span>
+            <span class="menu-icon"><svg class="hero-icon"><use href="#icon-bolt"></use></svg></span> <span class="hide-on-min">Network Test</span>
         </button>
         <button class="menu-btn" onclick="lockDashboard()" title="Kunci Layar" style="color:var(--warn);">
-            <span class="menu-icon">🔒</span> <span class="hide-on-min">Logout</span>
+            <span class="menu-icon"><svg class="hero-icon"><use href="#icon-lock"></use></svg></span> <span class="hide-on-min">Logout</span>
         </button>
     </div>
 
@@ -423,40 +453,40 @@
     <div id="zabbixTab" class="tab-content active">
         <div class="header-bar">
             <h2>Dashboard</h2>
-            <div id="syncStatus" class="sync-indicator">⏳ Standby...</div>
+            <div id="syncStatus" class="sync-indicator"><svg class="hero-icon"><use href="#icon-clock"></use></svg> Standby...</div>
         </div>
 
         <div id="alertBox" class="alert-box">
-            <div style="font-weight:bold; margin-bottom:5px;">🔴 PERINGATAN SISTEM:</div>
+            <div class="inline-icon-text" style="font-weight:bold; margin-bottom:5px;"><svg class="hero-icon"><use href="#icon-exclamation"></use></svg> PERINGATAN SISTEM:</div>
             <ul id="problemList"></ul>
         </div>
 
         <div class="section-card">
             <div class="section-title">
-                <span>📊 Traffic Uplink (INDIBIZ & OMN)</span>
-                <span id="routerUptime" style="font-size: 0.75rem; font-weight: normal; color: var(--accent); background: var(--item-bg); padding: 4px 10px; border-radius: 4px; border: 1px solid var(--border);">⏱️ Uptime: Memuat...</span>
+                <span><svg class="hero-icon"><use href="#icon-chart-bar"></use></svg> Traffic Uplink (INDIBIZ & OMN)</span>
+                <span id="routerUptime" class="inline-icon-text" style="font-size: 0.75rem; font-weight: normal; color: var(--accent); background: var(--item-bg); padding: 4px 10px; border-radius: 4px; border: 1px solid var(--border);"><svg class="hero-icon"><use href="#icon-clock"></use></svg> Uptime: Memuat...</span>
             </div>
             <div class="chart-wrapper"><canvas id="trafficChart"></canvas></div>
         </div>
 
         <div class="section-card">
-            <div class="section-title">🖥️ Status Resource MikroTik</div>
+            <div class="section-title"><span><svg class="hero-icon"><use href="#icon-cpu"></use></svg> Status Resource MikroTik</span></div>
             <div id="sysGrid" class="cctv-grid">Sedang memuat...</div>
         </div>
 
         <div class="section-card">
-            <div class="section-title">📡 Latensi Network (Ping Non-CCTV)</div>
+            <div class="section-title"><span><svg class="hero-icon"><use href="#icon-signal"></use></svg> Latensi Network (Ping Non-CCTV)</span></div>
             <div id="pingGrid" class="cctv-grid">Sedang memuat...</div>
         </div>
 
         <div class="section-card">
-            <div class="section-title">🌐 Network (Uplink & Local VLAN)</div>
+            <div class="section-title"><span><svg class="hero-icon"><use href="#icon-globe"></use></svg> Network (Uplink & Local VLAN)</span></div>
             <div id="trafficGrid" class="traffic-grid">Sedang memuat...</div>
         </div>
 
         <div class="section-card">
             <div class="section-title">
-                📹 Status CCTV Aktif
+                <span><svg class="hero-icon"><use href="#icon-video"></use></svg> Status CCTV Aktif</span>
                 <span id="cctvSummary" style="font-size: 0.8rem; font-weight: bold; color: var(--accent); background: var(--item-bg); padding: 5px 10px; border-radius: 4px;">-</span>
             </div>
             <div id="cctvGrid" class="cctv-grid">Sedang memuat...</div>
@@ -470,7 +500,7 @@
         </div>
         <div class="wf-shell">
             <div class="wf-header">
-                <div class="wf-icon">◴</div>
+                <div class="wf-icon"><svg class="hero-icon"><use href="#icon-chart-bar"></use></svg></div>
                 <div>
                     <div class="wf-title">Uji Bufferbloat dan Speed Test <span class="wf-badge">Browser realtime</span></div>
                     <div class="wf-subtitle">Mengukur latency, jitter, download, upload, dan kenaikan ping saat jaringan dibebani.</div>
@@ -486,7 +516,7 @@
                                     <h3 id="wfRunTitle" class="wf-chart-title">Menunggu test jaringan</h3>
                                     <div id="wfStatus" class="wf-chart-subtitle">Klik mulai test untuk mengukur throughput dan latency saat jaringan dibebani.</div>
                                 </div>
-                                <div class="wf-pill">◷ Elapsed <strong id="wfElapsedLive">00:00</strong></div>
+                                <div class="wf-pill"><svg class="hero-icon"><use href="#icon-clock"></use></svg> Elapsed <strong id="wfElapsedLive">00:00</strong></div>
                             </div>
                             <div class="wf-chart-grid">
                                 <div class="wf-chart-box latency">
@@ -539,47 +569,47 @@
                                 </div>
                             </div>
                             <div class="wf-quality-metric">
-                                <span class="wf-qicon cyan">◷</span><span>Idle latency</span><strong id="wfLatencyValue">- ms</strong>
+                                <span class="wf-qicon cyan"><svg class="hero-icon"><use href="#icon-clock"></use></svg></span><span>Idle latency</span><strong id="wfLatencyValue">- ms</strong>
                             </div>
                             <div class="wf-quality-metric">
-                                <span class="wf-qicon purple">〽</span><span>Loaded latency</span><strong id="wfLoadedLatencyValue">- ms</strong>
+                                <span class="wf-qicon purple"><svg class="hero-icon"><use href="#icon-signal"></use></svg></span><span>Loaded latency</span><strong id="wfLoadedLatencyValue">- ms</strong>
                             </div>
                             <div class="wf-quality-metric">
-                                <span class="wf-qicon orange">↗</span><span>Increase from idle</span><strong id="wfIncreaseValue" class="warn">- ms</strong>
+                                <span class="wf-qicon orange"><svg class="hero-icon"><use href="#icon-arrow-trending-up"></use></svg></span><span>Increase from idle</span><strong id="wfIncreaseValue" class="warn">- ms</strong>
                             </div>
                             <div class="wf-quality-metric">
-                                <span class="wf-qicon green">◇</span><span>Packet loss</span><strong id="wfPacketLossValue">0.0%</strong>
+                                <span class="wf-qicon green"><svg class="hero-icon"><use href="#icon-cube"></use></svg></span><span>Packet loss</span><strong id="wfPacketLossValue">0.0%</strong>
                             </div>
                         </div>
                     </div>
 
                     <div class="wf-app-panel">
                         <div class="wf-app-title">
-                            <h3>Application quality ⓘ</h3>
+                            <h3 class="inline-icon-text">Application quality <svg class="hero-icon"><use href="#icon-information"></use></svg></h3>
                             <p>How your connection is performing right now</p>
                         </div>
-                        <div class="wf-app"><div class="wf-app-icon">◎</div><div><strong>Browsing</strong><span id="wfAppBrowsing">Waiting</span></div></div>
-                        <div class="wf-app"><div class="wf-app-icon">▻</div><div><strong>Streaming</strong><span id="wfAppStreaming">Waiting</span></div></div>
-                        <div class="wf-app"><div class="wf-app-icon">▱</div><div><strong>Calls</strong><span id="wfAppCalls">Waiting</span></div></div>
-                        <div class="wf-app"><div class="wf-app-icon">⌘</div><div><strong>Gaming</strong><span id="wfAppGaming">Waiting</span></div></div>
-                        <div class="wf-app"><div class="wf-app-icon">↥</div><div><strong>Backup</strong><span id="wfAppBackup">Waiting</span></div></div>
-                        <div class="wf-app"><div class="wf-app-icon">☏</div><div><strong>Phone</strong><span id="wfAppPhone">Waiting</span></div></div>
+                        <div class="wf-app"><div class="wf-app-icon"><svg class="hero-icon"><use href="#icon-globe"></use></svg></div><div><strong>Browsing</strong><span id="wfAppBrowsing">Waiting</span></div></div>
+                        <div class="wf-app"><div class="wf-app-icon"><svg class="hero-icon"><use href="#icon-play"></use></svg></div><div><strong>Streaming</strong><span id="wfAppStreaming">Waiting</span></div></div>
+                        <div class="wf-app"><div class="wf-app-icon"><svg class="hero-icon"><use href="#icon-signal"></use></svg></div><div><strong>Calls</strong><span id="wfAppCalls">Waiting</span></div></div>
+                        <div class="wf-app"><div class="wf-app-icon"><svg class="hero-icon"><use href="#icon-command-line"></use></svg></div><div><strong>Gaming</strong><span id="wfAppGaming">Waiting</span></div></div>
+                        <div class="wf-app"><div class="wf-app-icon"><svg class="hero-icon"><use href="#icon-cloud-arrow-up"></use></svg></div><div><strong>Backup</strong><span id="wfAppBackup">Waiting</span></div></div>
+                        <div class="wf-app"><div class="wf-app-icon"><svg class="hero-icon"><use href="#icon-phone"></use></svg></div><div><strong>Phone</strong><span id="wfAppPhone">Waiting</span></div></div>
                     </div>
 
                     <div class="wf-timeline-panel">
                         <div class="wf-progress-track"><div id="wfProgressFill" class="wf-progress-fill"></div></div>
                         <div class="wf-phase-list">
-                            <div id="wfPhaseLatency" class="wf-phase" data-icon="✓">Baseline</div>
-                            <div id="wfPhaseDownload" class="wf-phase" data-icon="↗">Download</div>
-                            <div id="wfPhaseUpload" class="wf-phase" data-icon="↑">Upload</div>
-                            <div id="wfPhaseResponsiveness" class="wf-phase" data-icon="↔">Responsiveness</div>
-                            <div id="wfPhaseCooldown" class="wf-phase" data-icon="↓">Cooldown</div>
+                            <div id="wfPhaseLatency" class="wf-phase"><span class="wf-phase-icon"><svg class="hero-icon"><use href="#icon-check"></use></svg></span>Baseline</div>
+                            <div id="wfPhaseDownload" class="wf-phase"><span class="wf-phase-icon"><svg class="hero-icon"><use href="#icon-arrow-down"></use></svg></span>Download</div>
+                            <div id="wfPhaseUpload" class="wf-phase"><span class="wf-phase-icon"><svg class="hero-icon"><use href="#icon-arrow-up"></use></svg></span>Upload</div>
+                            <div id="wfPhaseResponsiveness" class="wf-phase"><span class="wf-phase-icon"><svg class="hero-icon"><use href="#icon-signal"></use></svg></span>Responsiveness</div>
+                            <div id="wfPhaseCooldown" class="wf-phase"><span class="wf-phase-icon"><svg class="hero-icon"><use href="#icon-clock"></use></svg></span>Cooldown</div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="wf-powered" style="margin-top:14px;">↯ Test berjalan langsung dari browser memakai endpoint eksternal Waveform.</div>
+            <div class="wf-powered" style="margin-top:14px;"><svg class="hero-icon"><use href="#icon-bolt"></use></svg> Test berjalan langsung dari browser memakai endpoint eksternal Waveform.</div>
         </div>
     </div>
 
@@ -637,7 +667,7 @@
     function lockDashboard() {
         sessionPin = null;
         document.getElementById('lockScreen').style.display = 'flex';
-        document.getElementById('syncStatus').innerText = "🔒 Terkunci";
+        document.getElementById('syncStatus').innerHTML = `${heroIcon('icon-lock')} Terkunci`;
         clearTimeout(inactivityTimer);
     }
 
@@ -687,6 +717,10 @@
             '"': '&quot;',
             "'": '&#39;'
         }[char]));
+    }
+
+    function heroIcon(id, className = 'hero-icon') {
+        return `<svg class="${className}"><use href="#${id}"></use></svg>`;
     }
 
     // --- Pembersih Nama Metrik ---
@@ -758,7 +792,7 @@
                     let d = Math.floor(uptimeSec / 86400);
                     let h = Math.floor((uptimeSec % 86400) / 3600);
                     let m = Math.floor((uptimeSec % 3600) / 60);
-                    document.getElementById('routerUptime').innerText = `⏱️ Uptime: ${d}h ${h}j ${m}m`;
+                    document.getElementById('routerUptime').innerHTML = `${heroIcon('icon-clock')} Uptime: ${d}h ${h}j ${m}m`;
                     return; // Skip agar tidak masuk ke grid di bawah
                 }
 
@@ -805,16 +839,16 @@
                     <div class="tc-title">${escapeHtml(tName)}</div>
                     <div class="tc-data">
                         <div class="tc-col">
-                            <div class="tc-lbl" title="Download">⬇️ RX (DL)</div>
+                            <div class="tc-lbl inline-icon-text" title="Download">${heroIcon('icon-arrow-down')} RX (DL)</div>
                             <div class="tc-val" style="color: ${rxFormat.color}">${rxFormat.html}</div>
                         </div>
                         <div style="border-left:1px solid var(--border); height:30px; margin:0 10px;"></div>
                         <div class="tc-col">
-                            <div class="tc-lbl" title="Upload">⬆️ TX (UL)</div>
+                            <div class="tc-lbl inline-icon-text" title="Upload">${heroIcon('icon-arrow-up')} TX (UL)</div>
                             <div class="tc-val" style="color: ${txFormat.color}">${txFormat.html}</div>
                         </div>
                     </div>
-                    ${isDead ? '<div class="tc-alert">🔴 KONEKSI MATI (0 Mbps)</div>' : (isIdle ? '<div class="tc-warn">🟠 TRAFFIC SANGAT RENDAH (IDLE)</div>' : '')}
+                    ${isDead ? `<div class="tc-alert inline-icon-text">${heroIcon('icon-exclamation')} KONEKSI MATI (0 Mbps)</div>` : (isIdle ? `<div class="tc-warn inline-icon-text">${heroIcon('icon-exclamation')} TRAFFIC SANGAT RENDAH (IDLE)</div>` : '')}
                 </div>`;
             }
 
@@ -852,10 +886,10 @@
             chartObj.data.datasets[1].data.push(omnRxForChart);
             chartObj.update();
 
-            syncStatus.innerHTML = `Update Terakhir: ${new Date().toLocaleTimeString()}`;
+            syncStatus.innerHTML = `${heroIcon('icon-check')} Update Terakhir: ${new Date().toLocaleTimeString()}`;
             syncStatus.style.color = 'var(--up)';
         } catch (error) {
-            syncStatus.innerHTML = `Gagal Menarik Data API`;
+            syncStatus.innerHTML = `${heroIcon('icon-exclamation')} Gagal Menarik Data API`;
             syncStatus.style.color = 'var(--down)';
         }
     }
@@ -1125,7 +1159,7 @@
     }
 
     function passMark(pass) {
-        return pass ? '<span class="conn-pass">✓</span>' : '<span class="conn-warn">▲</span>';
+        return pass ? `<span class="conn-pass">${heroIcon('icon-check')}</span>` : `<span class="conn-warn">${heroIcon('icon-exclamation')}</span>`;
     }
 
     function renderConnectionTable(results) {
@@ -1199,8 +1233,8 @@
         const maxValue = Math.max(unloaded.max, download.max, upload.max, 100) * 1.08;
         document.getElementById('latencyDistribution').innerHTML = [
             renderDistributionRow('Unloaded', unloaded, maxValue),
-            renderDistributionRow('↓ Active', download, maxValue),
-            renderDistributionRow('↑ Active', upload, maxValue)
+            renderDistributionRow('Download Active', download, maxValue),
+            renderDistributionRow('Upload Active', upload, maxValue)
         ].join('');
     }
 
