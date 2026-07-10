@@ -305,17 +305,26 @@
         .wf-app span { display: block; color: #b9cae0; line-height: 1; margin-top: 4px; font-size: 0.76rem; font-weight: 800; }
         .wf-app span.poor { color: #ff6d3b; }
         .wf-app span.good { color: var(--up); }
-        .wf-timeline-panel { width: 100%; margin: 0 0 14px; padding: 18px 44px; box-sizing: border-box; }
-        .wf-progress-track { height: 2px; background: #203856; margin: 14px 42px 0; position: relative; overflow: hidden; }
-        .wf-progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #248dff, var(--accent)); transition: width 0.22s ease; box-shadow: 0 0 18px rgba(36, 141, 255, 0.4); }
-        .wf-phase-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: -15px; position: relative; }
-        .wf-phase { position: relative; text-align: center; color: #a9c8ee; font-size: 0.8rem; font-weight: 700; padding-top: 48px; }
-        .wf-phase-icon { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #10213c; border: 1px solid #2a456b; color: #a9c8ee; }
-        .wf-phase-icon .hero-icon { width: 18px; height: 18px; }
-        .wf-phase.active { color: #fff; font-weight: 900; }
-        .wf-phase.active .wf-phase-icon { background: #248dff; border-color: #45a7ff; color: #fff; box-shadow: 0 0 26px rgba(36, 141, 255, 0.45); }
-        .wf-phase.done { color: #d8eaff; }
-        .wf-phase.done .wf-phase-icon { background: #248dff; border-color: #45a7ff; color: #fff; }
+        .wf-timeline-panel { width: 100%; margin: 0 0 14px; padding: 18px 24px 20px; box-sizing: border-box; }
+        .wf-progress-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+        .wf-progress-title { color: #fff; font-size: 0.92rem; font-weight: 900; }
+        .wf-progress-text { color: #8fb0d8; font-size: 0.78rem; margin-top: 4px; }
+        .wf-progress-percent { min-width: 58px; text-align: right; color: var(--accent); font-family: "Consolas", monospace; font-size: 1rem; font-weight: 900; }
+        .wf-progress-track { height: 8px; background: #101d33; border: 1px solid #203856; border-radius: 999px; position: relative; overflow: hidden; }
+        .wf-progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #248dff, var(--accent), var(--up)); border-radius: inherit; transition: width 0.28s ease; box-shadow: 0 0 18px rgba(0, 229, 255, 0.28); }
+        .wf-phase-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 16px; position: relative; }
+        .wf-phase { position: relative; min-height: 62px; border: 1px solid #1d3553; border-radius: 8px; background: rgba(11, 22, 40, 0.56); color: #8fb0d8; padding: 11px 12px 11px 52px; box-sizing: border-box; }
+        .wf-phase strong { display: block; color: #d7e8ff; font-size: 0.78rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .wf-phase small { display: block; color: #6f8db5; font-size: 0.68rem; margin-top: 5px; }
+        .wf-phase-icon { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #10213c; border: 1px solid #2a456b; color: #a9c8ee; }
+        .wf-phase-icon .hero-icon { width: 15px; height: 15px; }
+        .wf-phase.active { border-color: rgba(0, 229, 255, 0.55); background: rgba(0, 229, 255, 0.08); }
+        .wf-phase.active strong { color: #fff; }
+        .wf-phase.active small { color: #b7d1f6; }
+        .wf-phase.active .wf-phase-icon { background: #248dff; border-color: #45a7ff; color: #fff; box-shadow: 0 0 20px rgba(36, 141, 255, 0.45); animation: wfStepPulse 1.4s ease-in-out infinite; }
+        .wf-phase.done { border-color: rgba(0, 230, 118, 0.32); background: rgba(0, 230, 118, 0.055); }
+        .wf-phase.done .wf-phase-icon { background: rgba(0, 230, 118, 0.18); border-color: rgba(0, 230, 118, 0.6); color: var(--up); animation: none; }
+        @keyframes wfStepPulse { 0%, 100% { transform: translateY(-50%) scale(1); } 50% { transform: translateY(-50%) scale(1.08); } }
         .wf-result-grid { display: none !important; }
         .wf-metric-card { background: var(--item-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
         .wf-metric-card.active { border-color: rgba(0, 229, 255, 0.5); box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.06); }
@@ -373,9 +382,11 @@
             .wf-chart-grid { grid-template-columns: 1fr; }
             .wf-main-chart-wrap { height: 220px; }
             .wf-app { border-left: none; border-top: 1px solid #203856; padding: 14px 0 0; }
-            .wf-timeline-panel { padding: 18px 8px; overflow-x: auto; }
-            .wf-progress-track { min-width: 560px; margin-left: 42px; margin-right: 42px; }
-            .wf-phase-list { min-width: 620px; }
+            .wf-timeline-panel { padding: 16px; overflow-x: auto; }
+            .wf-progress-head { min-width: 620px; }
+            .wf-progress-track { min-width: 620px; }
+            .wf-phase-list { min-width: 620px; gap: 8px; }
+            .wf-phase { padding-left: 44px; }
             .wf-result-grid { grid-template-columns: 1fr; }
             .progress-steps { grid-template-columns: 1fr; }
             .progress-topline { flex-direction: column; gap: 4px; }
@@ -597,13 +608,20 @@
                     </div>
 
                     <div class="wf-timeline-panel">
+                        <div class="wf-progress-head">
+                            <div>
+                                <div class="wf-progress-title">Test progress</div>
+                                <div id="wfProgressText" class="wf-progress-text">Waiting to start</div>
+                            </div>
+                            <div id="wfProgressPercent" class="wf-progress-percent">0%</div>
+                        </div>
                         <div class="wf-progress-track"><div id="wfProgressFill" class="wf-progress-fill"></div></div>
                         <div class="wf-phase-list">
-                            <div id="wfPhaseLatency" class="wf-phase"><span class="wf-phase-icon"><svg class="hero-icon"><use href="#icon-check"></use></svg></span>Baseline</div>
-                            <div id="wfPhaseDownload" class="wf-phase"><span class="wf-phase-icon"><svg class="hero-icon"><use href="#icon-arrow-down"></use></svg></span>Download</div>
-                            <div id="wfPhaseUpload" class="wf-phase"><span class="wf-phase-icon"><svg class="hero-icon"><use href="#icon-arrow-up"></use></svg></span>Upload</div>
-                            <div id="wfPhaseResponsiveness" class="wf-phase"><span class="wf-phase-icon"><svg class="hero-icon"><use href="#icon-signal"></use></svg></span>Responsiveness</div>
-                            <div id="wfPhaseCooldown" class="wf-phase"><span class="wf-phase-icon"><svg class="hero-icon"><use href="#icon-clock"></use></svg></span>Cooldown</div>
+                            <div id="wfPhaseLatency" class="wf-phase"><span class="wf-phase-icon"><svg class="hero-icon"><use href="#icon-check"></use></svg></span><strong>Baseline</strong><small>Idle ping</small></div>
+                            <div id="wfPhaseDownload" class="wf-phase"><span class="wf-phase-icon"><svg class="hero-icon"><use href="#icon-arrow-down"></use></svg></span><strong>Download</strong><small>Load test</small></div>
+                            <div id="wfPhaseUpload" class="wf-phase"><span class="wf-phase-icon"><svg class="hero-icon"><use href="#icon-arrow-up"></use></svg></span><strong>Upload</strong><small>Load test</small></div>
+                            <div id="wfPhaseResponsiveness" class="wf-phase"><span class="wf-phase-icon"><svg class="hero-icon"><use href="#icon-signal"></use></svg></span><strong>Responsiveness</strong><small>Analysis</small></div>
+                            <div id="wfPhaseCooldown" class="wf-phase"><span class="wf-phase-icon"><svg class="hero-icon"><use href="#icon-clock"></use></svg></span><strong>Cooldown</strong><small>Done</small></div>
                         </div>
                     </div>
                 </div>
@@ -1293,11 +1311,22 @@
     }
 
     function setWfProgress(percent) {
-        document.getElementById('wfProgressFill').style.width = `${Math.max(0, Math.min(100, percent))}%`;
+        const safePercent = Math.max(0, Math.min(100, percent));
+        document.getElementById('wfProgressFill').style.width = `${safePercent}%`;
+        document.getElementById('wfProgressPercent').innerText = `${Math.round(safePercent)}%`;
     }
 
     function setWfPhase(activePhase) {
         const phases = ['Latency', 'Download', 'Upload', 'Responsiveness', 'Cooldown'];
+        const phaseText = {
+            Waiting: 'Waiting to start',
+            Latency: 'Measuring idle latency',
+            Download: 'Testing download under load',
+            Upload: 'Testing upload under load',
+            Responsiveness: 'Calculating responsiveness',
+            Cooldown: 'Completed'
+        };
+        document.getElementById('wfProgressText').innerText = phaseText[activePhase] || 'Running test';
         phases.forEach(phase => {
             const el = document.getElementById(`wfPhase${phase}`);
             if (!el) return;
