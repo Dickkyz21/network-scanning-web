@@ -108,6 +108,19 @@
         .bufferbloat-actions .btn-primary { width: auto; min-width: 220px; margin-bottom: 0; background: #85095d; color: #fff; border: none; }
         .bufferbloat-actions .btn-primary:hover:not(:disabled) { background: #6b064b; color: #fff; }
         .test-status-text { color: #334; font-weight: 700; }
+        .test-progress { padding: 18px; background: #fff; border-bottom: 1px solid #d8d8d8; }
+        .test-progress.hidden, .test-results.hidden { display: none; }
+        .progress-topline { display: flex; justify-content: space-between; gap: 16px; color: #223; font-size: 0.85rem; font-weight: 800; margin-bottom: 10px; }
+        .progress-track { height: 10px; background: #d9dee5; overflow: hidden; border-radius: 999px; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0877a7, #85095d); border-radius: inherit; transition: width 0.25s ease; }
+        .progress-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+        .progress-step { border: 1px solid #d6dbe2; background: #f8fafc; border-radius: 8px; padding: 10px; color: #687384; }
+        .progress-step strong { display: block; color: #223; font-size: 0.8rem; margin-bottom: 4px; }
+        .progress-step.active { border-color: #0877a7; box-shadow: 0 0 0 2px rgba(8, 119, 167, 0.12); }
+        .progress-step.done { border-color: #2e9d68; background: #f3fbf7; }
+        .progress-step.error { border-color: #c5294f; background: #fff4f6; }
+        .progress-meta { color: #566273; font-size: 0.8rem; margin-top: 10px; min-height: 18px; }
+        .result-placeholder { padding: 26px 18px; text-align: center; color: #556; background: #f1f1f1; border-bottom: 1px solid #d8d8d8; }
         .result-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px; }
         .result-panel { min-height: 168px; color: #fff; padding: 20px; box-sizing: border-box; }
         .panel-grade { background: linear-gradient(90deg, #4f0638, #8e0d68); text-align: center; }
@@ -168,6 +181,8 @@
             .result-panels { grid-template-columns: 1fr; }
             .bufferbloat-actions { flex-direction: column; align-items: stretch; }
             .bufferbloat-actions .btn-primary { width: 100%; min-width: 0; }
+            .progress-steps { grid-template-columns: 1fr; }
+            .progress-topline { flex-direction: column; gap: 4px; }
             .metric-columns, .metric-columns.two { grid-template-columns: 1fr; }
             .metric-cell { border-left: none; border-top: 1px solid rgba(255,255,255,0.3); }
             .metric-cell:first-child { border-top: none; }
@@ -263,74 +278,93 @@
         <div class="bufferbloat-shell">
             <div class="bufferbloat-actions">
                 <button id="startBtn" class="btn-primary" onclick="runTest()">JALANKAN BUFFERBLOAT TEST</button>
-                <div id="testStatus" class="test-status-text">Siap menguji unloaded latency, download active, dan upload active.</div>
+                <div id="testStatus" class="test-status-text">Siap menguji unloaded latency, download active, dan upload active dengan transfer nyata.</div>
             </div>
 
-            <div class="result-panels">
-                <section class="result-panel panel-grade">
-                    <div class="panel-title">Bufferbloat Grade</div>
-                    <div id="bufferGrade" class="grade-letter">-</div>
-                    <div id="gradeSummary" class="grade-copy">Jalankan test untuk melihat seberapa besar latency naik saat jaringan diberi beban.</div>
-                </section>
-
-                <section class="result-panel panel-latency">
-                    <div class="panel-title">Latency</div>
-                    <div class="metric-columns">
-                        <div class="metric-cell">
-                            <div class="metric-label">Unloaded</div>
-                            <div class="metric-value"><span id="idlePing">-</span><span class="metric-unit">ms</span></div>
-                        </div>
-                        <div class="metric-cell">
-                            <div class="metric-label">Download Active</div>
-                            <div class="metric-value">+<span id="dlBloat">-</span><span class="metric-unit">ms</span></div>
-                        </div>
-                        <div class="metric-cell">
-                            <div class="metric-label">Upload Active</div>
-                            <div class="metric-value">+<span id="ulBloat">-</span><span class="metric-unit">ms</span></div>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="result-panel panel-connection">
-                    <div class="panel-title">Your Connection</div>
-                    <table class="connection-table">
-                        <thead>
-                            <tr>
-                                <th></th>
-                                <th>Under Ideal Conditions</th>
-                                <th>Currently, Due To Bufferbloat</th>
-                            </tr>
-                        </thead>
-                        <tbody id="connectionRows">
-                            <tr><td>Web Browsing</td><td>-</td><td>-</td></tr>
-                            <tr><td>Audio Calls</td><td>-</td><td>-</td></tr>
-                            <tr><td>4K Video Streaming</td><td>-</td><td>-</td></tr>
-                            <tr><td>Video Conferencing</td><td>-</td><td>-</td></tr>
-                            <tr><td>Low Latency Gaming</td><td>-</td><td>-</td></tr>
-                        </tbody>
-                    </table>
-                    <a class="read-more" href="https://www.waveform.com/tools/bufferbloat" target="_blank" rel="noopener noreferrer">Read More</a>
-                </section>
-
-                <section class="result-panel panel-speed">
-                    <div class="panel-title">Speed</div>
-                    <div class="metric-columns two">
-                        <div class="metric-cell">
-                            <div class="metric-label">↓ Download</div>
-                            <div class="metric-value"><span id="dlSpeed">-</span><span class="metric-unit">Mbps</span></div>
-                        </div>
-                        <div class="metric-cell">
-                            <div class="metric-label">↑ Upload</div>
-                            <div class="metric-value"><span id="ulSpeed">-</span><span class="metric-unit">Mbps</span></div>
-                        </div>
-                    </div>
-                </section>
+            <div id="testProgress" class="test-progress hidden">
+                <div class="progress-topline">
+                    <span id="progressTitle">Menyiapkan test...</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+                <div class="progress-steps">
+                    <div id="stepPrepare" class="progress-step"><strong>Prepare</strong><span>Warm-up endpoint</span></div>
+                    <div id="stepIdle" class="progress-step"><strong>Unloaded</strong><span>Baseline latency</span></div>
+                    <div id="stepDownload" class="progress-step"><strong>Download</strong><span>Latency under download</span></div>
+                    <div id="stepUpload" class="progress-step"><strong>Upload</strong><span>Latency under upload</span></div>
+                </div>
+                <div id="progressMeta" class="progress-meta"></div>
             </div>
 
-            <div id="latencyDistribution" class="latency-distribution"></div>
-            <div id="diagBox" class="analysis-box">
-                <h3>Analisa Jaringan</h3>
-                <p>Hasil akan menjelaskan baseline latency, kenaikan latency saat download/upload aktif, jitter, grade bufferbloat, dan rekomendasi singkat.</p>
+            <div id="resultPlaceholder" class="result-placeholder">Hasil lengkap akan muncul setelah semua tahap pengujian selesai.</div>
+
+            <div id="testResults" class="test-results hidden">
+                <div class="result-panels">
+                    <section class="result-panel panel-grade">
+                        <div class="panel-title">Bufferbloat Grade</div>
+                        <div id="bufferGrade" class="grade-letter">-</div>
+                        <div id="gradeSummary" class="grade-copy">Jalankan test untuk melihat seberapa besar latency naik saat jaringan diberi beban.</div>
+                    </section>
+
+                    <section class="result-panel panel-latency">
+                        <div class="panel-title">Latency</div>
+                        <div class="metric-columns">
+                            <div class="metric-cell">
+                                <div class="metric-label">Unloaded</div>
+                                <div class="metric-value"><span id="idlePing">-</span><span class="metric-unit">ms</span></div>
+                            </div>
+                            <div class="metric-cell">
+                                <div class="metric-label">Download Active</div>
+                                <div class="metric-value">+<span id="dlBloat">-</span><span class="metric-unit">ms</span></div>
+                            </div>
+                            <div class="metric-cell">
+                                <div class="metric-label">Upload Active</div>
+                                <div class="metric-value">+<span id="ulBloat">-</span><span class="metric-unit">ms</span></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="result-panel panel-connection">
+                        <div class="panel-title">Your Connection</div>
+                        <table class="connection-table">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>Under Ideal Conditions</th>
+                                    <th>Currently, Due To Bufferbloat</th>
+                                </tr>
+                            </thead>
+                            <tbody id="connectionRows">
+                                <tr><td>Web Browsing</td><td>-</td><td>-</td></tr>
+                                <tr><td>Audio Calls</td><td>-</td><td>-</td></tr>
+                                <tr><td>4K Video Streaming</td><td>-</td><td>-</td></tr>
+                                <tr><td>Video Conferencing</td><td>-</td><td>-</td></tr>
+                                <tr><td>Low Latency Gaming</td><td>-</td><td>-</td></tr>
+                            </tbody>
+                        </table>
+                        <a class="read-more" href="https://www.waveform.com/tools/bufferbloat" target="_blank" rel="noopener noreferrer">Read More</a>
+                    </section>
+
+                    <section class="result-panel panel-speed">
+                        <div class="panel-title">Speed</div>
+                        <div class="metric-columns two">
+                            <div class="metric-cell">
+                                <div class="metric-label">↓ Download</div>
+                                <div class="metric-value"><span id="dlSpeed">-</span><span class="metric-unit">Mbps</span></div>
+                            </div>
+                            <div class="metric-cell">
+                                <div class="metric-label">↑ Upload</div>
+                                <div class="metric-value"><span id="ulSpeed">-</span><span class="metric-unit">Mbps</span></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div id="latencyDistribution" class="latency-distribution"></div>
+                <div id="diagBox" class="analysis-box">
+                    <h3>Analisa Jaringan</h3>
+                    <p>Hasil akan menjelaskan baseline latency, kenaikan latency saat download/upload aktif, jitter, grade bufferbloat, dan rekomendasi singkat.</p>
+                </div>
             </div>
         </div>
     </div>
@@ -615,10 +649,12 @@
     window.addEventListener('load', () => { setInterval(fetchZabbixData, 30000); });
 
     // --- FUNGSI BUFFERBLOAT ---
-    const TEST_DURATION_MS = 7000;
-    const DOWNLOAD_WORKERS = 4;
-    const UPLOAD_WORKERS = 3;
-    const UPLOAD_PAYLOAD = new Blob([new ArrayBuffer(2 * 1024 * 1024)]);
+    const TEST_DURATION_MS = 10000;
+    const DOWNLOAD_WORKERS = 6;
+    const UPLOAD_WORKERS = 4;
+    const DOWNLOAD_CHUNK_MB = 25;
+    const UPLOAD_PAYLOAD = new Blob([new ArrayBuffer(4 * 1024 * 1024)]);
+    const PROGRESS_STEPS = ['stepPrepare', 'stepIdle', 'stepDownload', 'stepUpload'];
 
     async function measurePing() {
         const start = performance.now();
@@ -638,6 +674,37 @@
             await sleep(delay);
         }
         return results;
+    }
+
+    function setProgress(percent, title, meta = '') {
+        const progress = Math.max(0, Math.min(100, percent));
+        document.getElementById('progressFill').style.width = `${progress}%`;
+        document.getElementById('progressPercent').innerText = `${Math.round(progress)}%`;
+        document.getElementById('progressTitle').innerText = title;
+        document.getElementById('progressMeta').innerText = meta;
+    }
+
+    function setStepState(activeStep, doneSteps = [], errorStep = null) {
+        PROGRESS_STEPS.forEach(stepId => {
+            const step = document.getElementById(stepId);
+            step.classList.toggle('active', stepId === activeStep);
+            step.classList.toggle('done', doneSteps.includes(stepId));
+            step.classList.toggle('error', stepId === errorStep);
+        });
+    }
+
+    async function warmUpTestEndpoints() {
+        await measurePing();
+        const dl = await fetch(`/api/download?mb=1&t=${Date.now()}`, { cache: 'no-store' });
+        if (!dl.ok) throw new Error('Warm-up download gagal.');
+        await dl.arrayBuffer();
+
+        const ul = await fetch(`/api/upload?t=${Date.now()}`, {
+            method: 'POST',
+            cache: 'no-store',
+            body: new Blob([new ArrayBuffer(128 * 1024)])
+        });
+        if (!ul.ok) throw new Error('Warm-up upload gagal.');
     }
 
     function average(values) {
@@ -709,7 +776,7 @@
 
         const worker = async () => {
             while (!stop) {
-                const res = await fetch(`/api/download?t=${Date.now()}-${Math.random()}`, { cache: 'no-store' });
+                const res = await fetch(`/api/download?mb=${DOWNLOAD_CHUNK_MB}&t=${Date.now()}-${Math.random()}`, { cache: 'no-store' });
                 if (!res.ok) throw new Error('Download endpoint gagal.');
                 const blob = await res.blob();
                 bytes += blob.size;
@@ -736,7 +803,8 @@
                     body: UPLOAD_PAYLOAD
                 });
                 if (!res.ok) throw new Error('Upload endpoint gagal.');
-                bytes += UPLOAD_PAYLOAD.size;
+                const payload = await res.json().catch(() => null);
+                bytes += payload?.bytes || UPLOAD_PAYLOAD.size;
                 if (performance.now() - startedAt >= durationMs) stop = true;
             }
         };
@@ -747,7 +815,7 @@
         return { mbps: (bytes * 8) / 1000000 / elapsed, bytes };
     }
 
-    async function measureLoadedLatency(type, durationMs) {
+    async function measureLoadedLatency(type, durationMs, onProgress) {
         const loadPromise = type === 'download' ? runDownloadLoad(durationMs) : runUploadLoad(durationMs);
         const samples = [];
         const deadline = performance.now() + durationMs;
@@ -755,6 +823,10 @@
         await sleep(350);
         while (performance.now() < deadline) {
             samples.push(await measurePing());
+            if (onProgress) {
+                const elapsed = durationMs - Math.max(0, deadline - performance.now());
+                onProgress(elapsed / durationMs, samples);
+            }
             await sleep(120);
         }
 
@@ -870,6 +942,16 @@
             <tr><td>Low Latency Gaming</td><td>-</td><td>-</td></tr>
         `;
         document.getElementById('diagBox').innerHTML = '<h3>Analisa Jaringan</h3><p>Test sedang berjalan. Hasil analisa akan muncul setelah semua tahap selesai.</p>';
+        document.getElementById('testProgress').classList.remove('hidden');
+        document.getElementById('testResults').classList.add('hidden');
+        document.getElementById('resultPlaceholder').classList.remove('hidden');
+        setStepState('stepPrepare');
+        setProgress(0, 'Menyiapkan pengujian...', 'Endpoint akan di-warm-up agar angka awal tidak bias.');
+    }
+
+    function showBufferbloatResults() {
+        document.getElementById('testResults').classList.remove('hidden');
+        document.getElementById('resultPlaceholder').classList.add('hidden');
     }
     
     async function runTest() {
@@ -879,17 +961,35 @@
         resetBufferbloatUi();
 
         try {
+            status.innerText = 'Menyiapkan test dan melakukan warm-up endpoint...';
+            setStepState('stepPrepare');
+            setProgress(8, 'Warm-up endpoint...', 'Menghindari hasil palsu dari request pertama yang dingin.');
+            await warmUpTestEndpoints();
+            setStepState('stepIdle', ['stepPrepare']);
+            setProgress(20, 'Mengukur unloaded latency...', 'Mengambil baseline latency tanpa beban download/upload.');
+
             status.innerText = 'Tahap 1/3: mengukur unloaded latency...';
-            const unloaded = getStats(await measurePingSeries(18, 90));
-            document.getElementById('idlePing').innerText = formatNumber(unloaded.mean, 0);
+            const idleSamples = [];
+            for (let i = 0; i < 24; i++) {
+                idleSamples.push(await measurePing());
+                setProgress(20 + ((i + 1) / 24) * 20, 'Mengukur unloaded latency...', `Sample ${i + 1}/24`);
+                await sleep(90);
+            }
+            const unloaded = getStats(idleSamples);
 
+            setStepState('stepDownload', ['stepPrepare', 'stepIdle']);
+            setProgress(45, 'Download active test...', `Membuka ${DOWNLOAD_WORKERS} koneksi download nyata ke endpoint.`);
             status.innerText = 'Tahap 2/3: mengukur download active latency dan speed...';
-            const downloadResult = await measureLoadedLatency('download', TEST_DURATION_MS);
-            document.getElementById('dlSpeed').innerText = formatNumber(downloadResult.speed.mbps, 1);
+            const downloadResult = await measureLoadedLatency('download', TEST_DURATION_MS, (ratio, samples) => {
+                setProgress(45 + ratio * 25, 'Download active test...', `${samples.length} latency samples saat download berjalan.`);
+            });
 
+            setStepState('stepUpload', ['stepPrepare', 'stepIdle', 'stepDownload']);
+            setProgress(72, 'Upload active test...', `Mengirim payload nyata melalui ${UPLOAD_WORKERS} koneksi upload.`);
             status.innerText = 'Tahap 3/3: mengukur upload active latency dan speed...';
-            const uploadResult = await measureLoadedLatency('upload', TEST_DURATION_MS);
-            document.getElementById('ulSpeed').innerText = formatNumber(uploadResult.speed.mbps, 1);
+            const uploadResult = await measureLoadedLatency('upload', TEST_DURATION_MS, (ratio, samples) => {
+                setProgress(72 + ratio * 23, 'Upload active test...', `${samples.length} latency samples saat upload berjalan.`);
+            });
 
             const downloadDelta = Math.max(0, downloadResult.stats.mean - unloaded.mean);
             const uploadDelta = Math.max(0, uploadResult.stats.mean - unloaded.mean);
@@ -910,6 +1010,10 @@
                 loadedWorst: Math.max(downloadResult.stats.mean, uploadResult.stats.mean)
             };
 
+            showBufferbloatResults();
+            document.getElementById('idlePing').innerText = formatNumber(unloaded.mean, 0);
+            document.getElementById('dlSpeed').innerText = formatNumber(downloadResult.speed.mbps, 1);
+            document.getElementById('ulSpeed').innerText = formatNumber(uploadResult.speed.mbps, 1);
             document.getElementById('dlBloat').innerText = formatNumber(downloadDelta, 0);
             document.getElementById('ulBloat').innerText = formatNumber(uploadDelta, 0);
             document.getElementById('bufferGrade').innerText = grade;
@@ -919,10 +1023,13 @@
             renderLatencyDistribution(unloaded, downloadResult.stats, uploadResult.stats);
             renderAnalysis(results);
 
+            setStepState(null, PROGRESS_STEPS);
+            setProgress(100, 'Test selesai.', 'Angka dihitung dari transfer data nyata antara browser dan endpoint aplikasi ini.');
             status.innerText = 'Test selesai. Hasil di bawah menunjukkan dampak bufferbloat saat jaringan diberi beban.';
         } catch (e) {
             status.innerText = 'Uji jaringan gagal. Pastikan endpoint /api/ping, /api/download, dan /api/upload aktif.';
-            document.getElementById('gradeSummary').innerText = e.message || 'Terjadi kesalahan saat menjalankan test.';
+            setStepState(null, [], PROGRESS_STEPS.find(id => document.getElementById(id).classList.contains('active')) || 'stepPrepare');
+            setProgress(100, 'Test gagal.', e.message || 'Terjadi kesalahan saat menjalankan test.');
         } finally {
             btn.disabled = false;
         }
