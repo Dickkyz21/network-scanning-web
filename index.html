@@ -253,20 +253,17 @@
         .wf-chart-subtitle { color: #b7d1f6; margin-top: 6px; font-size: 0.92rem; }
         .wf-pill { display: inline-flex; align-items: center; gap: 8px; background: #132442; border: 1px solid #2a456b; border-radius: 999px; padding: 10px 16px; color: #d7e8ff; font-weight: 800; font-size: 0.82rem; white-space: nowrap; }
         .wf-pill strong { color: #fff; font-family: "Consolas", monospace; font-size: 1rem; }
-        .wf-chart-legend { display: flex; align-items: center; justify-content: center; gap: 28px; color: #d9ecff; font-size: 0.78rem; margin-bottom: 16px; }
-        .wf-chart-legend span::before { content: ""; display: inline-block; width: 22px; height: 2px; margin-right: 8px; vertical-align: middle; background: currentColor; }
-        .wf-legend-download { color: #58dff5; }
-        .wf-legend-upload { color: #42f2a2; }
-        .wf-legend-latency { color: #a875ff; }
-        .wf-main-chart-wrap { position: relative; height: 282px; padding: 0 42px; }
+        .wf-chart-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .wf-chart-box { background: rgba(11, 22, 40, 0.72); border: 1px solid #1d3553; border-radius: 6px; padding: 12px; min-width: 0; }
+        .wf-chart-box-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+        .wf-chart-box-title { color: #fff; font-size: 0.86rem; font-weight: 900; }
+        .wf-chart-box-value { color: #b7d1f6; font-family: "Consolas", monospace; font-size: 0.8rem; white-space: nowrap; }
+        .wf-chart-box.download .wf-chart-box-value { color: #58dff5; }
+        .wf-chart-box.upload .wf-chart-box-value { color: #42f2a2; }
+        .wf-chart-box.latency .wf-chart-box-value { color: #a875ff; }
+        .wf-main-chart-wrap { position: relative; height: 220px; }
         .wf-main-chart { width: 100%; height: 100%; display: block; }
-        .wf-axis-label { position: absolute; color: #bbd2ed; font-size: 0.72rem; font-family: "Consolas", monospace; }
-        .wf-axis-label.left { left: 8px; }
-        .wf-axis-label.right { right: 8px; text-align: right; }
-        .wf-axis-label.top { top: -4px; }
-        .wf-axis-label.mid { top: 50%; transform: translateY(-50%); }
-        .wf-axis-label.bottom { bottom: -4px; }
-        .wf-chart-time { display: flex; justify-content: space-between; padding: 14px 34px 0; color: #b7d1f6; font-family: "Consolas", monospace; font-size: 0.8rem; }
+        .wf-chart-time { display: flex; justify-content: space-between; padding-top: 8px; color: #8fb0d8; font-family: "Consolas", monospace; font-size: 0.72rem; }
         .wf-live-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
         .wf-live-card { background: rgba(11, 22, 40, 0.72); border: 1px solid #1d3553; border-radius: 6px; padding: 10px 12px; text-align: left; }
         .wf-live-label { color: #8fb0d8; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
@@ -361,7 +358,8 @@
             .wf-chart-panel, .wf-quality-panel { padding: 16px; }
             .wf-chart-head { flex-direction: column; }
             .wf-chart-title { font-size: 1.35rem; }
-            .wf-main-chart-wrap { height: 240px; padding: 0 34px; }
+            .wf-chart-grid { grid-template-columns: 1fr; }
+            .wf-main-chart-wrap { height: 220px; }
             .wf-app { border-left: none; border-top: 1px solid #203856; padding: 14px 0 0; }
             .wf-timeline-panel { padding: 18px 8px; overflow-x: auto; }
             .wf-progress-track { min-width: 560px; margin-left: 42px; margin-right: 42px; }
@@ -484,21 +482,32 @@
                                 </div>
                                 <div class="wf-pill">◷ Elapsed <strong id="wfElapsedLive">00:00</strong></div>
                             </div>
-                            <div class="wf-chart-legend">
-                                <span class="wf-legend-download">Download (Mbps)</span>
-                                <span class="wf-legend-upload">Upload (Mbps)</span>
-                                <span class="wf-legend-latency">Latency (ms)</span>
+                            <div class="wf-chart-grid">
+                                <div class="wf-chart-box download">
+                                    <div class="wf-chart-box-head">
+                                        <span class="wf-chart-box-title">Download</span>
+                                        <span id="wfDownloadChartValue" class="wf-chart-box-value">0.00 Mbps</span>
+                                    </div>
+                                    <div class="wf-main-chart-wrap"><canvas id="wfDownloadChart" class="wf-main-chart"></canvas></div>
+                                    <div class="wf-chart-time"><span>0 sec</span><span>30 sec</span></div>
+                                </div>
+                                <div class="wf-chart-box upload">
+                                    <div class="wf-chart-box-head">
+                                        <span class="wf-chart-box-title">Upload</span>
+                                        <span id="wfUploadChartValue" class="wf-chart-box-value">0.00 Mbps</span>
+                                    </div>
+                                    <div class="wf-main-chart-wrap"><canvas id="wfUploadChart" class="wf-main-chart"></canvas></div>
+                                    <div class="wf-chart-time"><span>0 sec</span><span>30 sec</span></div>
+                                </div>
+                                <div class="wf-chart-box latency">
+                                    <div class="wf-chart-box-head">
+                                        <span class="wf-chart-box-title">Latency</span>
+                                        <span id="wfLatencyChartValue" class="wf-chart-box-value">- ms</span>
+                                    </div>
+                                    <div class="wf-main-chart-wrap"><canvas id="wfLatencyChart" class="wf-main-chart"></canvas></div>
+                                    <div class="wf-chart-time"><span>0 sec</span><span>30 sec</span></div>
+                                </div>
                             </div>
-                            <div class="wf-main-chart-wrap">
-                                <span class="wf-axis-label left top">100</span>
-                                <span class="wf-axis-label left mid">50</span>
-                                <span class="wf-axis-label left bottom">0</span>
-                                <span class="wf-axis-label right top">250</span>
-                                <span class="wf-axis-label right mid">125</span>
-                                <span class="wf-axis-label right bottom">0</span>
-                                <canvas id="wfMainChart" class="wf-main-chart"></canvas>
-                            </div>
-                            <div class="wf-chart-time"><span>0 sec</span><span>30 sec</span></div>
                             <div class="wf-live-grid">
                                 <div class="wf-live-card">
                                     <div class="wf-live-label">Download</div>
@@ -1329,18 +1338,23 @@
         const targetId = type === 'download' ? 'wfDownloadLive' : 'wfUploadLive';
         const valueId = type === 'download' ? 'wfDownloadValue' : 'wfUploadValue';
         const bytesId = type === 'download' ? 'wfDownloadBytes' : 'wfUploadBytes';
+        const chartValueId = type === 'download' ? 'wfDownloadChartValue' : 'wfUploadChartValue';
         const mbps = stat?.mbps || 0;
         const megabytes = (stat?.bytes || 0) / 1000000;
         document.getElementById(targetId).innerText = `${formatNumber(mbps, 2)} Mbps`;
+        document.getElementById(chartValueId).innerText = `${formatNumber(mbps, 2)} Mbps`;
         document.getElementById(bytesId).innerText = `${formatNumber(megabytes, 2)} MB`;
         const valueEl = document.getElementById(valueId);
         if (valueEl) valueEl.innerText = formatNumber(mbps, 2);
     }
 
-    const wfChartState = { points: [], maxSeconds: 30 };
+    const wfChartState = { points: [], renderedPoints: [], maxSeconds: 30, animationFrame: null };
 
     function resetWfChart() {
         wfChartState.points = [];
+        wfChartState.renderedPoints = [];
+        ['wfDownloadChartValue', 'wfUploadChartValue'].forEach(id => document.getElementById(id).innerText = '0.00 Mbps');
+        document.getElementById('wfLatencyChartValue').innerText = '- ms';
         drawWfMainChart();
     }
 
@@ -1353,26 +1367,81 @@
             latency: patch.latency ?? previous.latency ?? 0
         });
         if (wfChartState.points.length > 220) wfChartState.points.shift();
-        drawWfMainChart();
+        scheduleWfChartDraw();
+    }
+
+    function scheduleWfChartDraw() {
+        if (wfChartState.animationFrame) return;
+        wfChartState.animationFrame = requestAnimationFrame(() => {
+            wfChartState.animationFrame = null;
+            drawWfMainChart();
+        });
     }
 
     function drawWfMainChart() {
-        const canvas = document.getElementById('wfMainChart');
+        const targetPoints = wfChartState.points;
+        if (wfChartState.renderedPoints.length > targetPoints.length) {
+            wfChartState.renderedPoints = wfChartState.renderedPoints.slice(0, targetPoints.length);
+        }
+        while (wfChartState.renderedPoints.length < targetPoints.length) {
+            const target = targetPoints[wfChartState.renderedPoints.length];
+            const previous = wfChartState.renderedPoints[wfChartState.renderedPoints.length - 1] || { download: 0, upload: 0, latency: 0 };
+            wfChartState.renderedPoints.push({
+                t: target.t,
+                download: previous.download || 0,
+                upload: previous.upload || 0,
+                latency: previous.latency || 0
+            });
+        }
+
+        let needsMoreFrames = false;
+        wfChartState.renderedPoints = wfChartState.renderedPoints.map((point, index) => {
+            const target = targetPoints[index] || point;
+            const next = {
+                t: target.t,
+                download: point.download + ((target.download || 0) - (point.download || 0)) * 0.24,
+                upload: point.upload + ((target.upload || 0) - (point.upload || 0)) * 0.24,
+                latency: point.latency + ((target.latency || 0) - (point.latency || 0)) * 0.24
+            };
+            if (
+                Math.abs((target.download || 0) - next.download) > 0.05 ||
+                Math.abs((target.upload || 0) - next.upload) > 0.05 ||
+                Math.abs((target.latency || 0) - next.latency) > 0.5
+            ) {
+                needsMoreFrames = true;
+            }
+            return next;
+        });
+
+        drawSingleWfChart('wfDownloadChart', 'download', '#58dff5', 'Mbps', 100);
+        drawSingleWfChart('wfUploadChart', 'upload', '#42f2a2', 'Mbps', 100);
+        drawSingleWfChart('wfLatencyChart', 'latency', '#a875ff', 'ms', 250);
+
+        const last = wfChartState.points[wfChartState.points.length - 1];
+        if (last) {
+            document.getElementById('wfDownloadChartValue').innerText = `${formatNumber(last.download, 2)} Mbps`;
+            document.getElementById('wfUploadChartValue').innerText = `${formatNumber(last.upload, 2)} Mbps`;
+            document.getElementById('wfLatencyChartValue').innerText = `${formatNumber(last.latency, 1)} ms`;
+        }
+        if (needsMoreFrames) scheduleWfChartDraw();
+    }
+
+    function drawSingleWfChart(canvasId, field, color, unit, minimumMax) {
+        const canvas = document.getElementById(canvasId);
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
-        const width = canvas.clientWidth || 760;
-        const height = canvas.clientHeight || 282;
+        const width = canvas.clientWidth || 260;
+        const height = canvas.clientHeight || 220;
         const dpr = window.devicePixelRatio || 1;
         canvas.width = width * dpr;
         canvas.height = height * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, width, height);
 
-        const leftMax = Math.max(100, ...wfChartState.points.map(p => Math.max(p.download, p.upload))) * 1.08;
-        const rightMax = Math.max(250, ...wfChartState.points.map(p => p.latency)) * 1.08;
+        const points = wfChartState.renderedPoints;
+        const maxValue = Math.max(minimumMax, ...wfChartState.points.map(p => p[field] || 0)) * 1.08;
         const plotX = value => Math.max(0, Math.min(width, (value / wfChartState.maxSeconds) * width));
-        const plotSpeedY = value => height - Math.max(0, Math.min(1, value / leftMax)) * height;
-        const plotLatencyY = value => height - Math.max(0, Math.min(1, value / rightMax)) * height;
+        const plotY = value => height - Math.max(0, Math.min(1, value / maxValue)) * height;
 
         ctx.strokeStyle = 'rgba(125, 160, 204, 0.16)';
         ctx.lineWidth = 1;
@@ -1395,28 +1464,38 @@
         ctx.strokeStyle = 'rgba(183, 209, 246, 0.28)';
         ctx.strokeRect(0, 0, width, height);
 
-        const drawLine = (field, color, yFn) => {
-            if (!wfChartState.points.length) return;
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            wfChartState.points.forEach((point, index) => {
-                const x = plotX(point.t);
-                const y = yFn(point[field]);
-                if (index === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
-            });
-            ctx.stroke();
-            const last = wfChartState.points[wfChartState.points.length - 1];
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.arc(plotX(last.t), yFn(last[field]), 4, 0, Math.PI * 2);
-            ctx.fill();
-        };
+        ctx.fillStyle = 'rgba(187, 210, 237, 0.78)';
+        ctx.font = '11px Consolas, monospace';
+        ctx.fillText(`${formatNumber(maxValue / 1.08, 0)} ${unit}`, 8, 14);
+        ctx.fillText(`0 ${unit}`, 8, height - 8);
 
-        drawLine('download', '#58dff5', plotSpeedY);
-        drawLine('upload', '#42f2a2', plotSpeedY);
-        drawLine('latency', '#a875ff', plotLatencyY);
+        if (!points.length) return;
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        points.forEach((point, index) => {
+            const x = plotX(point.t);
+            const y = plotY(point[field] || 0);
+            if (index === 0) {
+                ctx.moveTo(x, y);
+                return;
+            }
+            const previous = points[index - 1];
+            const previousX = plotX(previous.t);
+            const previousY = plotY(previous[field] || 0);
+            const midX = (previousX + x) / 2;
+            ctx.bezierCurveTo(midX, previousY, midX, y, x, y);
+        });
+        ctx.stroke();
+
+        const last = points[points.length - 1];
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(plotX(last.t), plotY(last[field] || 0), 4, 0, Math.PI * 2);
+        ctx.fill();
     }
 
     function getWfGrade(results) {
