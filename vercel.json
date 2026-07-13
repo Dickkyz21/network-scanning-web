@@ -3,5 +3,11 @@
     "api/*.js": {
       "regions": ["sin1"]
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/telegram",
+      "schedule": "0 0 * * *"
+    }
+  ]
 }
