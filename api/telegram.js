@@ -1,6 +1,4 @@
 const TRAFFIC_IDLE_THRESHOLD_BPS = 1000000;
-const HIGH_LATENCY_MS = 250;
-
 const severityMap = {
     0: 'Not classified',
     1: 'Information',
@@ -43,7 +41,7 @@ const cleanName = (name) => {
     if (n.includes('ETHER4')) return n.includes('RECEIVED') ? 'TOKO/MKT Rx' : 'TOKO/MKT Tx';
     if (n.includes('ETHER5')) return n.includes('RECEIVED') ? 'NASS Rx' : 'NASS Tx';
     if (n.includes('ETHER6')) return n.includes('RECEIVED') ? 'MESS PUTRI Rx' : 'MESS PUTRI Tx';
-    if (n.includes('ETHER7')) return n.includes('RECEIVED') ? 'RMH ATAS Rx' : 'RMH ATAS Tx';
+    if (n.includes('ETHER7')) return n.includes('RECEIVED') ? 'Meeting Kantin Rx' : 'Meeting Kantin Tx';
     if (n.includes('VLAN-WIFI()')) return n.includes('RECEIVED') ? 'WIFI Rx' : 'WIFI Tx';
     if (n.includes('VLAN-CCTV')) return n.includes('01') ? (n.includes('RECEIVED') ? 'VLAN CCTV-01 Rx' : 'VLAN CCTV-01 Tx') : (n.includes('RECEIVED') ? 'VLAN CCTV-11 Rx' : 'VLAN CCTV-11 Tx');
     if (n.includes('VLAN-WIFI.ID')) return n.includes('RECEIVED') ? 'WIFI.ID Rx' : 'WIFI.ID Tx';
@@ -79,7 +77,7 @@ const formatSince = (lastchange) => {
 
 const getCondition = (rx, tx) => {
     if (rx === 0 && tx === 0) return 'MATI';
-    if (rx < TRAFFIC_IDLE_THRESHOLD_BPS && tx < TRAFFIC_IDLE_THRESHOLD_BPS) return 'IDLE';
+    if (rx < TRAFFIC_IDLE_THRESHOLD_BPS || tx < TRAFFIC_IDLE_THRESHOLD_BPS) return 'IDLE';
     return 'NORMAL';
 };
 
@@ -158,7 +156,7 @@ export default async function handler(req, res) {
     };
 
     try {
-        const [triggerRes, metricRes] = await Promise.all([
+        const [triggerRes, hostRes, metricRes] = await Promise.all([
             fetch(ZABBIX_URL, {
                 method: 'POST',
                 headers,
@@ -182,16 +180,26 @@ export default async function handler(req, res) {
                 headers,
                 body: JSON.stringify({
                     jsonrpc: '2.0',
+                    method: 'host.get',
+                    params: { output: ['host', 'name', 'available', 'error'] },
+                    id: 2
+                })
+            }),
+            fetch(ZABBIX_URL, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({
+                    jsonrpc: '2.0',
                     method: 'item.get',
                     params: {
                         output: ['name', 'lastvalue', 'units'],
                         selectHosts: ['name'],
-                        searchByAny: true,
                         search: {
-                            name: ['CPU', 'Temperature', 'Uptime', 'ICMP', 'Memory', 'Interface ether1', 'Interface ether2', 'Interface ether3', 'Interface ether4', 'Interface ether5', 'Interface ether6', 'Interface ether7', 'vlan-wifi', 'vlan-CCTV', 'vlan-WIFI.ID', 'vlan-PC', 'Interface nas']
+                            name: ['CPU', 'Temperature', 'Uptime (hardware)', 'ICMP response time', 'Memory', 'Interface ether1-UPLINK INDIBIZ(Telkom): Bits received', 'Interface ether1-UPLINK INDIBIZ(Telkom): Bits sent', 'Interface ether2-UPLINK UTAMA(Data Buana Nusantara): Bits received', 'Interface ether2-UPLINK UTAMA(Data Buana Nusantara): Bits sent', 'Interface ether3 -WebHosting(): Bits received', 'Interface ether3 -WebHosting(): Bits sent', 'Interface ether4-Toko&Marketing(): Bits received', 'Interface ether4-Toko&Marketing(): Bits sent', 'Interface ether5(nass): Bits received', 'Interface ether5(nass): Bits sent', 'Interface ether6-TO MESS PUTRI(): Bits received', 'Interface ether6-TO MESS PUTRI(): Bits sent', 'Interface ether7-TO Meeting Kantin(): Bits received', 'Interface ether7-TO Meeting Kantin(): Bits sent', 'Interface vlan-wifi(): Bits received', 'Interface vlan-wifi(): Bits sent', 'Interface [101]-vlan-CCTV-01(): Bits received', 'Interface [101]-vlan-CCTV-01(): Bits sent', 'Interface [111]-vlan-CCTV-11(): Bits received', 'Interface [111]-vlan-CCTV-11(): Bits sent', 'Interface [120] vlan-WIFI.ID(): Bits received', 'Interface [120] vlan-WIFI.ID(): Bits sent', 'Interface [161]-vlan-PC(): Bits received', 'Interface [161]-vlan-PC(): Bits sent', 'Interface nas(): Bits received', 'Interface nas(): Bits sent']
                         },
+                        searchByAny: true,
                         filter: { status: 0 },
-                        limit: 150
+                        limit: 100
                     },
                     id: 3
                 })
@@ -199,16 +207,17 @@ export default async function handler(req, res) {
         ]);
 
         const triggers = await readZabbixResponse(triggerRes, 'Ambil trigger');
+        const hosts = await readZabbixResponse(hostRes, 'Ambil host');
         const metrics = await readZabbixResponse(metricRes, 'Ambil metrik');
 
         const activeAlerts = triggers.result || [];
+        const devices = hosts.result || [];
         const systemInfo = { uptime: 'N/A', cpu: 'N/A', ram: 'N/A', temp: 'N/A' };
         const trafficGroups = {};
         const pingList = [];
+        const pingMap = {};
         const cctvOffline = [];
         const issueDetails = [];
-        let cctvTotal = 0;
-        let cctvOnline = 0;
 
         activeAlerts.forEach((alert) => {
             const hostName = alert.hosts?.[0]?.name || alert.hosts?.[0]?.host || 'N/A';
@@ -240,20 +249,7 @@ export default async function handler(req, res) {
             }
 
             if (hostName.toLowerCase().includes('cctv') && nameOriginal.toUpperCase().includes('ICMP')) {
-                cctvTotal++;
-                const cctvName = hostName.replace(/cctv\s*[-_]?\s*/i, '').toUpperCase();
-                if (val > 0) {
-                    cctvOnline++;
-                } else {
-                    cctvOffline.push(cctvName);
-                    issueDetails.push({
-                        level: 'CCTV OFFLINE',
-                        segment: classifySegment('CCTV', hostName),
-                        host: hostName,
-                        title: 'CCTV tidak merespons ICMP',
-                        detail: `Segmen CCTV | Nilai ICMP: ${val}`
-                    });
-                }
+                pingMap[hostName] = (val * 1000).toFixed(1);
                 return;
             }
 
@@ -286,24 +282,29 @@ export default async function handler(req, res) {
 
             if (nameOriginal.includes('Ping') || nameOriginal.includes('ICMP')) {
                 pingList.push({ name: hostName, val, item: nameOriginal });
-                if (val <= 0) {
-                    issueDetails.push({
-                        level: 'PING RTO',
-                        segment: classifySegment(nameOriginal, hostName),
-                        host: hostName,
-                        title: 'Perangkat non-CCTV tidak merespons ping',
-                        detail: `Item: ${nameOriginal} | Nilai ICMP: ${val}`
-                    });
-                } else if (val * 1000 >= HIGH_LATENCY_MS) {
-                    issueDetails.push({
-                        level: 'LATENSI TINGGI',
-                        segment: classifySegment(nameOriginal, hostName),
-                        host: hostName,
-                        title: 'Latency perangkat melewati ambang batas',
-                        detail: `Latency: ${(val * 1000).toFixed(1)} ms | Ambang: ${HIGH_LATENCY_MS} ms`
-                    });
-                }
             }
+        });
+
+        const cctvDevices = devices.filter((device) => device.name.toLowerCase().includes('cctv'));
+        let cctvOnline = 0;
+
+        cctvDevices.forEach((device) => {
+            const pingVal = pingMap[device.name];
+            const isUp = pingVal !== undefined && Number.parseFloat(pingVal) > 0;
+            if (isUp) {
+                cctvOnline++;
+                return;
+            }
+
+            const cctvName = device.name.replace(/cctv\s*[-_]?\s*/i, '').toUpperCase();
+            cctvOffline.push(cctvName);
+            issueDetails.push({
+                level: 'CCTV OFFLINE',
+                segment: classifySegment('CCTV', device.name),
+                host: device.name,
+                title: 'Status CCTV di dashboard OFFLINE',
+                detail: `Ping dashboard: ${pingVal ?? 'tidak ada data ICMP'} | Host available: ${device.available || 'N/A'}${device.error ? ` | Error: ${device.error}` : ''}`
+            });
         });
 
         Object.entries(trafficGroups).forEach(([tName, tData]) => {
@@ -359,7 +360,7 @@ export default async function handler(req, res) {
             });
         }
 
-        msg += `\n<b>📹 STATUS CCTV (${cctvOnline}/${cctvTotal} ONLINE)</b>\n`;
+        msg += `\n<b>📹 STATUS CCTV (${cctvOnline}/${cctvDevices.length} ONLINE)</b>\n`;
         if (cctvOffline.length > 0) msg += `⚠️ <b>OFFLINE:</b> ${cctvOffline.map(escapeTelegramHtml).join(', ')}\n`;
         else msg += '✅ Seluruh CCTV terpantau hidup dan responsif.\n';
 
