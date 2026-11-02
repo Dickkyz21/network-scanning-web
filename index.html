@@ -359,6 +359,20 @@
         .iface-trend .spark { width: 100%; height: 30px; }
         .iface-trend .spark-empty { font-size: 11px; }
 
+        /* ===== v7: pemisahan Port Ethernet & VLAN ===== */
+        .iface-group { margin-top: 18px; }
+        .iface-group:first-child { margin-top: 0; }
+        .iface-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+        .iface-group-name { font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--title); }
+        .iface-group-count { color: var(--accent); font-family: var(--mono); margin-left: 6px; }
+        .iface-group-desc { font-size: 11.5px; color: var(--text); margin-top: 2px; }
+        .iface-group-sum { font-family: var(--mono); font-size: 11px; color: var(--text); white-space: nowrap; }
+        .iface-group-sum b { font-weight: 700; }
+        .iface-group-sum .ok { color: var(--up); }
+        .iface-group-sum .warn { color: var(--warn); }
+        .iface-group-sum .crit { color: var(--down); }
+        .iface-tag { font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: middle; }
+
     </style>
 </head>
 <body>
@@ -851,6 +865,12 @@
     // --- Pembersih Nama Metrik ---
     function cleanName(name) {
         let n = name.toUpperCase();
+        const etherNo = n.match(/ETHER(\d+)/);
+        if (etherNo && parseInt(etherNo[1], 10) >= 8) {
+            const dir = n.includes('RECEIVED') ? 'Rx' : 'Tx';
+            const label = name.replace(/^\s*Interface\s+/i, '').split(':')[0].replace(/\(.*?\)/g, '').trim();
+            return `${label} ${dir}`;
+        }
         if (n.includes('ETHER1')) return n.includes('RECEIVED') ? 'INDIBIZ Rx' : 'INDIBIZ Tx';
         if (n.includes('ETHER2')) return n.includes('RECEIVED') ? 'OMN Rx' : 'OMN Tx';
         if (n.includes('ETHER3')) return n.includes('RECEIVED') ? 'WEBHOSTING Rx' : 'WEBHOSTING Tx';
@@ -1013,8 +1033,10 @@
                 }
             });
 
-            // 3. Render tabel Interface & VLAN serta Latensi (gaya NOC: LED, bar utilisasi, tren)
-            let trafficHtml = '';
+            // 3. Render Interface & VLAN, dipisah: Port Ethernet dan VLAN (gaya NOC: LED, bar utilisasi, tren)
+            const IFACE_TAGS = { 'INDIBIZ': 'ether1', 'OMN': 'ether2', 'WEBHOSTING': 'ether3', 'TOKO/MKT': 'ether4', 'NASS': 'ether5', 'MESS PUTRI': 'ether6', 'Meeting Kantin': 'ether7', 'NAS': 'bridge', 'WIFI.ID': 'VLAN 120', 'VLAN CCTV-01': 'VLAN 101', 'VLAN CCTV-11': 'VLAN 111', 'VLAN PC': 'VLAN 161', 'WIFI': 'vlan-wifi' };
+            const isVlanIface = (n) => /^VLAN\s/i.test(n) || /^WIFI(\.ID)?$/i.test(n);
+            const ifaceGroups = { ether: { html: '', n: 0, ok: 0, warn: 0, crit: 0 }, vlan: { html: '', n: 0, ok: 0, warn: 0, crit: 0 } };
             for (const [tName, tData] of Object.entries(trafficGroups)) {
                 const rxMbps = tData.rxRaw / 1000000, txMbps = tData.txRaw / 1000000;
                 const hist = pushHistory(trafficHistory, tName, rxMbps);
@@ -1026,9 +1048,12 @@
                 const label = isDead ? 'Koneksi mati' : (isIdle ? 'Trafik rendah' : 'Normal');
                 const rxFormat = formatTraffic(tData.rxRaw, true);
                 const txFormat = formatTraffic(tData.txRaw, false);
-                trafficHtml += `<div class="iface-tile ${state}">
+                const g = ifaceGroups[isVlanIface(tName) ? 'vlan' : 'ether'];
+                g.n++; g[state]++;
+                const tag = IFACE_TAGS[tName] ? `<span class="iface-tag">${IFACE_TAGS[tName]}</span>` : '';
+                g.html += `<div class="iface-tile ${state}">
                     <div class="iface-top">
-                        <span class="iface-name" title="${escapeHtml(tName)}">${escapeHtml(tName)}</span>
+                        <span class="iface-name" title="${escapeHtml(tName)}">${escapeHtml(tName)}${tag}</span>
                         ${led(state)}
                     </div>
                     <div class="iface-status ${state}">${label}</div>
@@ -1044,7 +1069,18 @@
                     <div class="iface-trend">${sparkSvg(hist)}</div>
                 </div>`;
             }
-            trafficHtml = trafficHtml ? `<div class="iface-grid">${trafficHtml}</div>` : '';
+            const renderIfaceGroup = (g, title, desc) => g.n ? `<div class="iface-group">
+                    <div class="iface-group-head">
+                        <div>
+                            <span class="iface-group-name">${title}<span class="iface-group-count">${g.n}</span></span>
+                            <div class="iface-group-desc">${desc}</div>
+                        </div>
+                        <div class="iface-group-sum"><span class="ok"><b>${g.ok}</b> normal</span> · <span class="warn"><b>${g.warn}</b> rendah</span> · <span class="crit"><b>${g.crit}</b> mati</span></div>
+                    </div>
+                    <div class="iface-grid">${g.html}</div>
+                </div>` : '';
+            trafficHtml = renderIfaceGroup(ifaceGroups.ether, 'Port Ethernet', 'Port fisik router (ether1–ether7) dan bridge NAS')
+                        + renderIfaceGroup(ifaceGroups.vlan, 'VLAN', 'Sub-interface VLAN: vlan-wifi, 101, 111, 120, 161');
             pingHtml = pingHtml
                 ? `<table class="data-table noc-table"><thead><tr><th>Status</th><th>Host</th><th>Latensi</th><th class="num">Nilai</th></tr></thead><tbody>${pingHtml}</tbody></table>`
                 : '';
