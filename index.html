@@ -259,6 +259,106 @@
             .page-head h2 { font-size: 19px; }
         }
 
+        /* ===== v3: tabel gaya NOC + indikator grafis ===== */
+        .led { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; background: var(--border); }
+        .led.ok { background: var(--up); box-shadow: 0 0 0 3px color-mix(in srgb, var(--up) 22%, transparent); }
+        .led.warn { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 22%, transparent); }
+        .led.crit { background: var(--down); box-shadow: 0 0 0 3px color-mix(in srgb, var(--down) 25%, transparent); animation: ledPulse 1.6s ease-in-out infinite; }
+        @keyframes ledPulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--down) 8%, transparent); } }
+        .status-cell { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+        .status-text { font-size: 12px; font-weight: 600; }
+        .status-text.ok { color: var(--up); }
+        .status-text.warn { color: var(--warn); }
+        .status-text.crit { color: var(--down); }
+
+        .noc-table th { padding-top: 0; }
+        .noc-table td { padding: 10px; }
+        .noc-table tbody tr { transition: background 0.15s ease; }
+        .noc-table tbody tr:hover td { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+        .noc-table tr.row-dead:hover td { background: color-mix(in srgb, var(--down) 10%, transparent); }
+
+        .util { display: flex; align-items: center; gap: 8px; min-width: 140px; }
+        .util .bar { flex: 1; }
+        .util-val { font-family: var(--mono); font-size: 11.5px; color: var(--title); width: 38px; text-align: right; }
+        .trend { color: var(--accent); width: 112px; }
+        .spark { width: 96px; height: 26px; display: block; overflow: visible; }
+        .spark-empty { color: var(--text); font-size: 11px; }
+        .cctv-status { display: inline-flex; align-items: center; gap: 6px; }
+        .cctv-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent); }
+
+        /* Indikator status pada teks app */
+        .app-item > span.good::before, .app-item > span.poor::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 7px; vertical-align: middle; }
+
+        /* Status & progres (Network Test) */
+        .wf-status-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 14px; }
+        .wf-stage { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+        .wf-msg { font-size: 16px; font-weight: 700; color: var(--title); margin-top: 6px; }
+        .wf-nums { display: flex; gap: 22px; text-align: right; }
+        .wf-num-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text); font-weight: 600; }
+        .wf-num-value { font-family: var(--mono); font-size: 18px; font-weight: 600; color: var(--title); margin-top: 4px; }
+        .wf-progress-track { position: relative; height: 8px; }
+        .wf-progress-track::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 21.6%, var(--card-bg) 21.6%, var(--card-bg) 22.4%, transparent 22.4%, transparent 60.6%, var(--card-bg) 60.6%, var(--card-bg) 61.4%, transparent 61.4%); }
+        .wf-phase-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin-top: 16px; }
+        .wf-phase { position: relative; display: block; padding: 32px 0 0; text-align: center; background: transparent; border: none; border-radius: 0; color: var(--text); min-width: 0; }
+        .wf-phase::before { content: ""; position: absolute; top: 10px; left: 0; right: 0; height: 2px; background: var(--border); }
+        .wf-phase:first-child::before { left: 50%; }
+        .wf-phase:last-child::before { right: 50%; }
+        .wf-phase strong { display: block; color: var(--text); font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .wf-phase small { display: block; font-size: 11px; color: var(--text); margin-top: 2px; }
+        .wf-phase-dot { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); background: var(--card-bg); display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--text); z-index: 1; }
+        .wf-phase.done::before { background: var(--up); }
+        .wf-phase.done .wf-phase-dot { background: var(--up); border-color: var(--up); color: #fff; }
+        .wf-phase.active strong { color: var(--title); }
+        .wf-phase.active .wf-phase-dot { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+        .wf-phase.active { background: transparent; }
+
+        .wf-top-grid { align-items: start; }
+        .wf-main-chart-wrap { height: 130px; }
+        .wf-stats-wrap { margin-top: 14px; }
+        .wf-stats-table th { white-space: nowrap; }
+        .wf-stats-table td { font-family: var(--mono); color: var(--title); font-weight: 600; white-space: nowrap; }
+        .wf-stats-table td.num { text-align: right; }
+        .wf-chart-box.latency .wf-chart-box-value, .wf-chart-box.download .wf-chart-box-value, .wf-chart-box.upload .wf-chart-box-value { font-size: 15px; }
+
+        /* ===== v4: tabel berbentuk grid (garis sel penuh) ===== */
+        .table-wrap { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--card-bg); }
+        .data-table, .noc-table { border-collapse: separate; border-spacing: 0; width: 100%; border: none; }
+        .data-table thead th { background: var(--item-bg); color: var(--text); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        .data-table th, .data-table td { border-right: 1px solid var(--border); }
+        .data-table th:last-child, .data-table td:last-child { border-right: none; }
+        .data-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        .data-table tbody tr:last-child td { border-bottom: none; }
+        .data-table tbody tr:hover td { background: var(--item-bg); }
+        .data-table tbody tr.row-dead td { background: color-mix(in srgb, var(--down) 6%, transparent); }
+        .data-table .num { font-variant-numeric: tabular-nums; }
+        .noc-table td, .noc-table th { padding: 10px 12px; }
+        .wf-stats-table td { white-space: nowrap; }
+        .util { min-width: 104px; }
+        .trend { width: 92px; }
+        .spark { width: 76px; }
+
+        /* ===== v5: grid kotak per interface ===== */
+        .iface-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); gap: 12px; }
+        .iface-tile { position: relative; display: flex; flex-direction: column; gap: 9px; min-width: 0; min-height: 168px; padding: 13px 14px 12px; background: var(--item-bg); border: 1px solid var(--border); border-top: 3px solid var(--border); border-radius: 8px; }
+        .iface-tile.ok { border-top-color: var(--up); }
+        .iface-tile.warn { border-top-color: var(--warn); }
+        .iface-tile.crit { border-top-color: var(--down); background: color-mix(in srgb, var(--down) 7%, var(--item-bg)); }
+        .iface-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .iface-name { font-size: 12.5px; font-weight: 700; color: var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+        .iface-status { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+        .iface-status.ok { color: var(--up); }
+        .iface-status.warn { color: var(--warn); }
+        .iface-status.crit { color: var(--down); }
+        .iface-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+        .iface-lbl { font-size: 10px; font-weight: 600; color: var(--text); text-transform: uppercase; letter-spacing: 0.06em; }
+        .iface-val { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--title); white-space: nowrap; }
+        .iface-val.big { font-size: 16px; }
+        .iface-tile .util { min-width: 0; }
+        .iface-tile .util-val { width: auto; min-width: 34px; }
+        .iface-trend { margin-top: auto; color: var(--accent); }
+        .iface-trend .spark { width: 100%; height: 30px; }
+        .iface-trend .spark-empty { font-size: 11px; }
+
     </style>
 </head>
 <body>
@@ -402,35 +502,25 @@
             <section class="section-card">
                 <div class="section-title">
                     <div>
-                        <div class="card-title">Resource MikroTik</div>
-                        <div class="section-sub">CPU per core, memori, suhu</div>
-                    </div>
-                </div>
-                <div id="sysGrid">Sedang memuat...</div>
-            </section>
-        </div>
-
-        <div class="dash-grid-3">
-            <section class="section-card">
-                <div class="section-title">
-                    <div>
-                        <div class="card-title">Interface &amp; VLAN</div>
-                        <div class="section-sub">Throughput saat ini per interface</div>
-                    </div>
-                </div>
-                <div id="trafficGrid" class="table-wrap">Sedang memuat...</div>
-            </section>
-
-            <section class="section-card">
-                <div class="section-title">
-                    <div>
                         <div class="card-title">Latensi jaringan</div>
                         <div class="section-sub">Ping ke host non-CCTV</div>
                     </div>
                 </div>
-                <div id="pingGrid">Sedang memuat...</div>
+                <div id="pingGrid" class="table-wrap">Sedang memuat...</div>
             </section>
         </div>
+
+        <section class="section-card">
+            <div class="section-title">
+                <div>
+                    <div class="card-title">Interface &amp; VLAN</div>
+                    <div class="section-sub">Throughput saat ini per interface</div>
+                </div>
+            </div>
+            <div id="trafficGrid">Sedang memuat...</div>
+        </section>
+
+        <div id="sysGrid" hidden></div>
 
         <section class="section-card">
             <div class="section-title">
@@ -456,32 +546,36 @@
             <button id="startBtn" class="btn-run" onclick="runTest()">Mulai speed test</button>
         </div>
 
+        <!-- Status & progres: satu sumber informasi -->
         <section class="section-card">
-            <div class="wf-progress-head">
+            <h3 id="wfRunTitle" hidden>Menunggu test jaringan</h3>
+            <div class="wf-status-top">
                 <div>
-                    <div class="wf-progress-title">Tahap test</div>
-                    <div id="wfProgressText" class="wf-progress-text">Waiting to start</div>
+                    <div id="wfProgressText" class="wf-stage">Belum dimulai</div>
+                    <div id="wfStatus" class="wf-msg">Klik mulai test untuk mengukur throughput dan latency saat jaringan dibebani.</div>
                 </div>
-                <div id="wfProgressPercent" class="wf-progress-percent">0%</div>
+                <div class="wf-nums">
+                    <div><div class="wf-num-label">Berjalan</div><div id="wfElapsedLive" class="wf-num-value">00:00</div></div>
+                    <div><div class="wf-num-label">Progres</div><div id="wfProgressPercent" class="wf-num-value">0%</div></div>
+                </div>
             </div>
             <div class="wf-progress-track"><div id="wfProgressFill" class="wf-progress-fill"></div></div>
             <div class="wf-phase-list">
-                <div id="wfPhaseLatency" class="wf-phase"><span class="wf-phase-dot">1</span><div><strong>Baseline</strong><small>Idle ping</small></div></div>
-                <div id="wfPhaseDownload" class="wf-phase"><span class="wf-phase-dot">2</span><div><strong>Download</strong><small>Load test</small></div></div>
-                <div id="wfPhaseUpload" class="wf-phase"><span class="wf-phase-dot">3</span><div><strong>Upload</strong><small>Load test</small></div></div>
-                <div id="wfPhaseResponsiveness" class="wf-phase"><span class="wf-phase-dot">4</span><div><strong>Responsiveness</strong><small>Analisis</small></div></div>
-                <div id="wfPhaseCooldown" class="wf-phase"><span class="wf-phase-dot">5</span><div><strong>Selesai</strong><small>Cooldown</small></div></div>
+                <div id="wfPhaseLatency" class="wf-phase"><span class="wf-phase-dot">1</span><strong>Baseline</strong><small>Idle ping</small></div>
+                <div id="wfPhaseDownload" class="wf-phase"><span class="wf-phase-dot">2</span><strong>Download</strong><small>Load test</small></div>
+                <div id="wfPhaseUpload" class="wf-phase"><span class="wf-phase-dot">3</span><strong>Upload</strong><small>Load test</small></div>
+                <div id="wfPhaseResponsiveness" class="wf-phase"><span class="wf-phase-dot">4</span><strong>Responsiveness</strong><small>Analisis</small></div>
+                <div id="wfPhaseCooldown" class="wf-phase"><span class="wf-phase-dot">5</span><strong>Selesai</strong><small>Cooldown</small></div>
             </div>
         </section>
 
         <div class="wf-top-grid">
             <section class="section-card">
-                <div class="section-title-row">
+                <div class="section-title">
                     <div>
-                        <h3 id="wfRunTitle" class="wf-run-title">Menunggu test jaringan</h3>
-                        <div id="wfStatus" class="wf-status">Klik mulai test untuk mengukur throughput dan latency saat jaringan dibebani.</div>
+                        <div class="card-title">Grafik realtime</div>
+                        <div class="section-sub">Latency, download, dan upload · sumbu waktu 0–30 detik</div>
                     </div>
-                    <span class="chip">Elapsed <b id="wfElapsedLive">00:00</b></span>
                 </div>
 
                 <div class="wf-chart-trio">
@@ -510,15 +604,24 @@
                     </div>
                 </div>
 
-                <div class="wf-stats-grid">
-                    <div class="wf-stat-cell"><div class="wf-stat-label">Jitter</div><div id="wfStatJitter" class="wf-stat-value">- ms</div></div>
-                    <div class="wf-stat-cell"><div class="wf-stat-label">Min</div><div id="wfStatMin" class="wf-stat-value">- ms</div></div>
-                    <div class="wf-stat-cell"><div class="wf-stat-label">Max</div><div id="wfStatMax" class="wf-stat-value">- ms</div></div>
-                    <div class="wf-stat-cell"><div class="wf-stat-label">Mean</div><div id="wfStatMean" class="wf-stat-value">- ms</div></div>
-                    <div class="wf-stat-cell"><div class="wf-stat-label">Median</div><div id="wfStatMedian" class="wf-stat-value">- ms</div></div>
-                    <div class="wf-stat-cell"><div class="wf-stat-label">Persentil 25</div><div id="wfStatP25" class="wf-stat-value">- ms</div></div>
-                    <div class="wf-stat-cell"><div class="wf-stat-label">Persentil 75</div><div id="wfStatP75" class="wf-stat-value">- ms</div></div>
-                    <div class="wf-stat-cell"><div class="wf-stat-label">Persentil 95</div><div id="wfStatP95" class="wf-stat-value">- ms</div></div>
+                <div class="table-wrap wf-stats-wrap">
+                    <table class="data-table noc-table wf-stats-table">
+                        <thead>
+                            <tr><th class="num">Jitter</th><th class="num">Min</th><th class="num">Median</th><th class="num">Mean</th><th class="num">Max</th><th class="num">P25</th><th class="num">P75</th><th class="num">P95</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td id="wfStatJitter" class="num">- ms</td>
+                                <td id="wfStatMin" class="num">- ms</td>
+                                <td id="wfStatMedian" class="num">- ms</td>
+                                <td id="wfStatMean" class="num">- ms</td>
+                                <td id="wfStatMax" class="num">- ms</td>
+                                <td id="wfStatP25" class="num">- ms</td>
+                                <td id="wfStatP75" class="num">- ms</td>
+                                <td id="wfStatP95" class="num">- ms</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </section>
 
@@ -531,15 +634,21 @@
                         <div id="wfQualitySummary" class="wf-summary">Start a test to calculate your final A-F quality score.</div>
                     </div>
                 </div>
-                <div class="wf-metric-row"><span>Idle latency</span><strong id="wfLatencyValue">- ms</strong></div>
-                <div class="wf-metric-row"><span>Loaded latency</span><strong id="wfLoadedLatencyValue">- ms</strong></div>
-                <div class="wf-metric-row"><span>Kenaikan dari idle</span><strong id="wfIncreaseValue" class="warn">- ms</strong></div>
-                <div class="wf-metric-row"><span>Packet loss</span><strong id="wfPacketLossValue">0.0%</strong></div>
+                <div class="table-wrap">
+                    <table class="data-table noc-table">
+                        <tbody>
+                            <tr><td class="name-cell">Idle latency</td><td class="num"><span id="wfLatencyValue">- ms</span></td></tr>
+                            <tr><td class="name-cell">Loaded latency</td><td class="num"><span id="wfLoadedLatencyValue">- ms</span></td></tr>
+                            <tr><td class="name-cell">Kenaikan dari idle</td><td class="num"><span id="wfIncreaseValue" class="warn">- ms</span></td></tr>
+                            <tr><td class="name-cell">Packet loss</td><td class="num"><span id="wfPacketLossValue">0.0%</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </section>
         </div>
 
         <section class="section-card">
-            <div class="section-title-row">
+            <div class="section-title">
                 <div>
                     <div class="card-title">Kualitas aplikasi</div>
                     <div class="section-sub">Estimasi berdasarkan hasil test saat ini</div>
@@ -660,8 +769,8 @@
         data: {
             labels: [],
             datasets: [
-                { label: 'Indibiz RX (DL)', borderColor: '#38bdf8', backgroundColor: 'rgba(56, 189, 248, 0.12)', data: [], fill: true, tension: 0.3, pointRadius: 2 },
-                { label: 'OMN RX (DL)', borderColor: '#34d399', backgroundColor: 'transparent', data: [], borderDash: [5, 5], tension: 0.3, pointRadius: 2 }
+                { label: 'Indibiz RX (DL)', borderColor: '#38bdf8', backgroundColor: 'rgba(56, 189, 248, 0.12)', data: [], fill: true, tension: 0.35, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4 },
+                { label: 'OMN RX (DL)', borderColor: '#34d399', backgroundColor: 'transparent', data: [], borderDash: [5, 5], tension: 0.35, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4 }
             ]
         },
         options: {
@@ -671,7 +780,7 @@
                 y: { beginAtZero: true, grid: { color: '#2a2e39' }, ticks: { color: '#8b92a5', callback: (val) => val + ' Mbps' } },
                 x: { grid: { display: false }, ticks: { color: '#8b92a5', maxTicksLimit: 10 } }
             },
-            plugins: { legend: { labels: { color: '#fff', usePointStyle: true, boxWidth: 8 } } }
+            plugins: { legend: { position: 'top', align: 'end', labels: { color: '#fff', usePointStyle: true, boxWidth: 8, boxHeight: 8 } } }
         }
     });
 
@@ -767,7 +876,40 @@
         return { html: `${(valRaw/1000000).toFixed(2)} <span style="font-size:0.65rem;">Mbps</span>`, color: isRx ? 'var(--accent)' : 'var(--up)' };
     }
 
-    // --- Helper render kartu Zabbix (tampilan baru) ---
+    // --- Helper tabel NOC: indikator LED, bar utilisasi, sparkline ---
+    const LINK_CAPACITY_MBPS = { INDIBIZ: 100, OMN: 100 };   // kapasitas link untuk bar utilisasi (sesuaikan)
+    const DEFAULT_CAPACITY_MBPS = 100;
+    const HISTORY_LEN = 20;
+    const trafficHistory = {};
+    const pingHistory = {};
+
+    function pushHistory(store, key, value) {
+        if (!Number.isFinite(value)) return store[key] || [];
+        store[key] = store[key] || [];
+        store[key].push(value);
+        if (store[key].length > HISTORY_LEN) store[key].shift();
+        return store[key];
+    }
+
+    function led(state) {
+        return `<span class="led ${state}"></span>`;
+    }
+
+    function sparkSvg(values) {
+        if (!values || values.length < 2) return '<span class="spark-empty">—</span>';
+        const W = 96, H = 26;
+        const max = Math.max(...values, 1) * 1.1;
+        const step = W / (values.length - 1);
+        const pts = values.map((v, i) => `${(i * step).toFixed(1)},${(H - (v / max) * (H - 4) - 2).toFixed(1)}`).join(' ');
+        return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+    }
+
+    function utilBar(pct) {
+        const p = Math.max(0, Math.min(100, pct));
+        const cls = p >= 90 ? 'crit' : (p >= 75 ? 'warn' : 'ok');
+        return `<div class="util"><div class="bar"><span class="${cls}" style="width:${p.toFixed(0)}%"></span></div><span class="util-val">${p.toFixed(0)}%</span></div>`;
+    }
+
     function resRow(label, pct, valueText) {
         const cls = pct === null ? '' : (pct >= 90 ? 'crit' : (pct >= 75 ? 'warn' : 'ok'));
         const bar = pct === null
@@ -777,8 +919,16 @@
     }
 
     function pingRow(host, ms) {
-        const high = parseFloat(ms) > 50;
-        return `<div class="ping-row"><span class="ping-host" title="${escapeHtml(host)}">${escapeHtml(host)}</span><span class="ping-ms">${escapeHtml(ms)} ms</span><span class="tag ${high ? 'warn' : 'ok'}">${high ? 'Tinggi' : 'Baik'}</span></div>`;
+        const n = parseFloat(ms);
+        const state = n > 100 ? 'crit' : (n > 50 ? 'warn' : 'ok');
+        const label = n > 100 ? 'Kritis' : (n > 50 ? 'Tinggi' : 'Baik');
+        const pct = Math.min(100, n);   // skala 0–100 ms
+        return `<tr>
+            <td><span class="status-cell">${led(state)}<span class="status-text ${state}">${label}</span></span></td>
+            <td class="name-cell"><b title="${escapeHtml(host)}">${escapeHtml(host)}</b></td>
+            <td><div class="util"><div class="bar"><span class="${state}" style="width:${pct.toFixed(0)}%"></span></div></div></td>
+            <td class="num">${escapeHtml(ms)} ms</td>
+        </tr>`;
     }
 
     // --- Fetch & Proses Data Zabbix ---
@@ -863,25 +1013,40 @@
                 }
             });
 
-            // 3. Render Tabel Interface & VLAN (logika status sama seperti sebelumnya)
+            // 3. Render tabel Interface & VLAN serta Latensi (gaya NOC: LED, bar utilisasi, tren)
             let trafficHtml = '';
             for (const [tName, tData] of Object.entries(trafficGroups)) {
-                const rxFormat = formatTraffic(tData.rxRaw, true);
-                const txFormat = formatTraffic(tData.txRaw, false);
+                const rxMbps = tData.rxRaw / 1000000, txMbps = tData.txRaw / 1000000;
+                const hist = pushHistory(trafficHistory, tName, rxMbps);
+                const cap = LINK_CAPACITY_MBPS[tName] || DEFAULT_CAPACITY_MBPS;
+                const util = Math.max(rxMbps, txMbps) / cap * 100;
                 const isDead = (tData.rxRaw === 0 && tData.txRaw === 0);
                 const isIdle = (!isDead && (tData.rxRaw < 1000000 || tData.txRaw < 1000000));
-                const status = isDead
-                    ? '<span class="status-pill crit">Koneksi mati</span>'
-                    : (isIdle ? '<span class="status-pill warn">Trafik rendah</span>' : '<span class="status-pill ok">Normal</span>');
-                trafficHtml += `<tr class="${isDead ? 'row-dead' : ''}">
-                    <td class="name-cell"><b>${escapeHtml(tName)}</b></td>
-                    <td class="num" style="color:${rxFormat.color}">${rxFormat.html}</td>
-                    <td class="num" style="color:${txFormat.color}">${txFormat.html}</td>
-                    <td>${status}</td>
-                </tr>`;
+                const state = isDead ? 'crit' : (isIdle ? 'warn' : 'ok');
+                const label = isDead ? 'Koneksi mati' : (isIdle ? 'Trafik rendah' : 'Normal');
+                const rxFormat = formatTraffic(tData.rxRaw, true);
+                const txFormat = formatTraffic(tData.txRaw, false);
+                trafficHtml += `<div class="iface-tile ${state}">
+                    <div class="iface-top">
+                        <span class="iface-name" title="${escapeHtml(tName)}">${escapeHtml(tName)}</span>
+                        ${led(state)}
+                    </div>
+                    <div class="iface-status ${state}">${label}</div>
+                    <div class="iface-row">
+                        <span class="iface-lbl">Rx (DL)</span>
+                        <span class="iface-val big" style="color:${rxFormat.color}">${rxFormat.html}</span>
+                    </div>
+                    <div class="iface-row">
+                        <span class="iface-lbl">Tx (UL)</span>
+                        <span class="iface-val" style="color:${txFormat.color}">${txFormat.html}</span>
+                    </div>
+                    ${utilBar(util)}
+                    <div class="iface-trend">${sparkSvg(hist)}</div>
+                </div>`;
             }
-            trafficHtml = trafficHtml
-                ? `<table class="data-table"><thead><tr><th>Interface</th><th class="num">Rx (DL)</th><th class="num">Tx (UL)</th><th>Status</th></tr></thead><tbody>${trafficHtml}</tbody></table>`
+            trafficHtml = trafficHtml ? `<div class="iface-grid">${trafficHtml}</div>` : '';
+            pingHtml = pingHtml
+                ? `<table class="data-table noc-table"><thead><tr><th>Status</th><th>Host</th><th>Latensi</th><th class="num">Nilai</th></tr></thead><tbody>${pingHtml}</tbody></table>`
                 : '';
 
             // 4. Render CCTV Grid
@@ -1364,12 +1529,12 @@
     function setWfPhase(activePhase) {
         const phases = ['Latency', 'Download', 'Upload', 'Responsiveness', 'Cooldown'];
         const phaseText = {
-            Waiting: 'Waiting to start',
-            Latency: 'Measuring idle latency',
-            Download: 'Testing download under load',
-            Upload: 'Testing upload under load',
-            Responsiveness: 'Calculating responsiveness',
-            Cooldown: 'Completed'
+            Waiting: 'Belum dimulai',
+            Latency: 'Tahap 1 dari 5 · Baseline',
+            Download: 'Tahap 2 dari 5 · Download',
+            Upload: 'Tahap 3 dari 5 · Upload',
+            Responsiveness: 'Tahap 4 dari 5 · Responsiveness',
+            Cooldown: 'Selesai · 5 dari 5'
         };
         document.getElementById('wfProgressText').innerText = phaseText[activePhase] || 'Running test';
         phases.forEach(phase => {
@@ -1528,9 +1693,9 @@
             });
         });
 
-        drawSingleWfChart('wfDownloadChart', 'download', '#58dff5', 'Mbps', 100);
-        drawSingleWfChart('wfUploadChart', 'upload', '#42f2a2', 'Mbps', 100);
-        drawSingleWfChart('wfLatencyChart', 'latency', '#a875ff', 'ms', 250);
+        drawSingleWfChart('wfDownloadChart', 'download', '#38bdf8', 'Mbps', 100);
+        drawSingleWfChart('wfUploadChart', 'upload', '#34d399', 'Mbps', 100);
+        drawSingleWfChart('wfLatencyChart', 'latency', '#a78bfa', 'ms', 40);
 
         const lastDownload = wfChartState.series.download[wfChartState.series.download.length - 1];
         const lastUpload = wfChartState.series.upload[wfChartState.series.upload.length - 1];
@@ -1541,60 +1706,100 @@
         if (needsMoreFrames) scheduleWfChartDraw();
     }
 
+    function niceMax(v) {
+        if (v <= 0) return 1;
+        const pow = Math.pow(10, Math.floor(Math.log10(v)));
+        const step = pow / 2;
+        return Math.ceil(v / step) * step;
+    }
+
+    function formatAxisValue(v) {
+        return v >= 10 ? String(Math.round(v)) : v.toFixed(1);
+    }
+
     function drawSingleWfChart(canvasId, field, color, unit, minimumMax) {
         const canvas = document.getElementById(canvasId);
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
         const width = canvas.clientWidth || 260;
-        const height = canvas.clientHeight || 96;
+        const height = canvas.clientHeight || 130;
         const dpr = window.devicePixelRatio || 1;
         canvas.width = width * dpr;
         canvas.height = height * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, width, height);
 
-        const points = wfChartState.renderedSeries[field];
-        const maxValue = Math.max(minimumMax, ...wfChartState.series[field].map(p => p.value || 0)) * 1.08;
-        const plotX = (index, total) => total <= 1 ? 0 : (index / (total - 1)) * width;
-        const plotY = value => {
-            const usableHeight = height - 14;
-            return height - 7 - Math.max(0, Math.min(1, value / maxValue)) * usableHeight;
-        };
+        const styles = getComputedStyle(document.documentElement);
+        const gridColor = styles.getPropertyValue('--border').trim() || '#223244';
+        const textColor = styles.getPropertyValue('--text').trim() || '#8a9bb0';
+        const padL = 44, padR = 6, padT = 8, padB = 20;
+        const plotW = width - padL - padR;
+        const plotH = height - padT - padB;
+        const maxSeconds = wfChartState.maxSeconds;
 
-        ctx.strokeStyle = 'rgba(183, 209, 246, 0.14)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(0, height - 7);
-        ctx.lineTo(width, height - 7);
-        ctx.stroke();
+        const series = wfChartState.series[field];
+        const points = wfChartState.renderedSeries[field];
+        const dataMax = Math.max(0, ...series.map(p => p.value || 0));
+        const maxValue = niceMax(Math.max(minimumMax, dataMax * 1.08));
+        const xOf = t => padL + (Math.max(0, Math.min(maxSeconds, t)) / maxSeconds) * plotW;
+        const yOf = v => padT + plotH - (Math.max(0, Math.min(maxValue, v)) / maxValue) * plotH;
+
+        // Sumbu Y: 0, tengah, maksimum
+        ctx.font = '10px Consolas, monospace';
+        ctx.fillStyle = textColor;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        [0, 0.5, 1].forEach(f => {
+            const y = Math.round(yOf(maxValue * f)) + 0.5;
+            ctx.strokeStyle = gridColor;
+            ctx.lineWidth = 1;
+            ctx.setLineDash(f === 0 ? [] : [3, 4]);
+            ctx.beginPath();
+            ctx.moveTo(padL, y);
+            ctx.lineTo(width - padR, y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillText(formatAxisValue(maxValue * f), padL - 6, y);
+        });
+
+        // Sumbu X: 0s, tengah, akhir
+        ctx.textBaseline = 'alphabetic';
+        [[0, 'left'], [maxSeconds / 2, 'center'], [maxSeconds, 'right']].forEach(([t, align]) => {
+            ctx.textAlign = align;
+            ctx.fillText(`${t}s`, xOf(t), height - 4);
+        });
 
         if (!points.length) return;
 
+        const coords = points.slice(-120).map(p => [xOf(p.t), yOf(p.value || 0)]);
+        const baseY = yOf(0);
+
+        // Area halus di bawah garis
+        const grad = ctx.createLinearGradient(0, padT, 0, baseY);
+        grad.addColorStop(0, color + '40');
+        grad.addColorStop(1, color + '00');
+        ctx.beginPath();
+        coords.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.lineTo(coords[coords.length - 1][0], baseY);
+        ctx.lineTo(coords[0][0], baseY);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Garis data
+        ctx.beginPath();
+        coords.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
         ctx.strokeStyle = color;
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2;
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
-        ctx.beginPath();
-        const visiblePoints = points.slice(-80);
-        visiblePoints.forEach((point, index) => {
-            const x = plotX(index, visiblePoints.length);
-            const y = plotY(point.value || 0);
-            if (index === 0) {
-                ctx.moveTo(x, y);
-                return;
-            }
-            const previous = visiblePoints[index - 1];
-            const previousX = plotX(index - 1, visiblePoints.length);
-            const previousY = plotY(previous.value || 0);
-            const midX = (previousX + x) / 2;
-            ctx.bezierCurveTo(midX, previousY, midX, y, x, y);
-        });
         ctx.stroke();
 
-        const last = visiblePoints[visiblePoints.length - 1] || points[points.length - 1];
-        ctx.fillStyle = color;
+        // Titik terakhir
+        const [lx, ly] = coords[coords.length - 1];
         ctx.beginPath();
-        ctx.arc(width, plotY(last.value || 0), 3.5, 0, Math.PI * 2);
+        ctx.arc(lx, ly, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
         ctx.fill();
     }
 
