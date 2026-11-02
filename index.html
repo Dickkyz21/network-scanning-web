@@ -373,6 +373,12 @@
         .iface-group-sum .crit { color: var(--down); }
         .iface-tag { font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: middle; }
 
+        /* ===== v9: CCTV dipisah per segmen IP ===== */
+        #cctvGrid.cctv-grid { display: block; }
+        #cctvGrid .iface-group { margin-top: 18px; }
+        #cctvGrid .iface-group:first-child { margin-top: 0; }
+        #cctvGrid .iface-group .cctv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+
     </style>
 </head>
 <body>
@@ -968,7 +974,9 @@
             const probList = document.getElementById('problemList');
             if (data.active_issues.length > 0) {
                 alertBox.style.display = 'block';
-                probList.innerHTML = data.active_issues.map(i => `<li>${escapeHtml(i.description)}</li>`).join('');
+                const shortIssue = (t) => t.replace(/^MikroTik:\s*/i, '').replace(/^Interface\s+/i, '').replace(/\(\)/g, '').replace(/:\s*/, ' — ').trim();
+                const issueList = [...new Set(data.active_issues.map(i => shortIssue(i.description)))];
+                probList.innerHTML = issueList.map(t => `<li>${escapeHtml(t)}</li>`).join('');
             } else {
                 alertBox.style.display = 'none';
             }
@@ -1085,24 +1093,50 @@
                 ? `<table class="data-table noc-table"><thead><tr><th>Status</th><th>Host</th><th>Latensi</th><th class="num">Nilai</th></tr></thead><tbody>${pingHtml}</tbody></table>`
                 : '';
 
-            // 4. Render CCTV Grid
+            // 4. Render CCTV Grid, dipisah per segmen IP
             const cctvDevices = data.devices.filter(d => d.name.toLowerCase().includes("cctv"));
             let cctvOnline = 0;
-            
-            let cctvHtml = cctvDevices.map(d => {
+            const CCTV_SEGMENTS = [
+                { key: 'seg0', title: 'SEGMENT 0 · Gudang Timur', desc: '192.168.0.x', test: ip => ip.startsWith('192.168.0.') },
+                { key: 'seg1', title: 'SEGMENT 1 · Gudang Barat', desc: '192.168.1.x', test: ip => ip.startsWith('192.168.1.') },
+            ];
+            const CCTV_OTHER = { key: 'other', title: 'Lainnya', desc: 'IP di luar segmen 0 dan 1' };
+            const cctvSegOf = (d) => {
+                const ip = (d.interfaces || []).map(i => i.ip).find(Boolean) || '';
+                return CCTV_SEGMENTS.find(s => s.test(ip)) || CCTV_OTHER;
+            };
+            const cctvGroups = {};
+            cctvDevices.forEach(d => {
                 const pingVal = pingMap[d.name];
                 const isUp = (pingVal !== undefined && parseFloat(pingVal) > 0);
-                if(isUp) cctvOnline++;
-                
+                if (isUp) cctvOnline++;
+                const seg = cctvSegOf(d);
+                if (!cctvGroups[seg.key]) cctvGroups[seg.key] = { seg, html: '', n: 0, up: 0 };
+                const g = cctvGroups[seg.key];
+                g.n++; if (isUp) g.up++;
                 const shortName = d.name.replace(/cctv\s*[-_]?\s*/i, '').toUpperCase();
-                
-                return `
+                g.html += `
                 <div class="cctv-card ${isUp ? 'online' : 'offline'}">
                     <div class="cctv-name" title="${escapeHtml(d.name)}">${escapeHtml(shortName)}</div>
                     <div class="cctv-ping">${isUp ? pingVal + ' ms' : 'RTO/MATI'}</div>
                     <div class="cctv-status">${isUp ? 'ONLINE' : 'OFFLINE'}</div>
                 </div>`;
-            }).join('');
+            });
+            const cctvHtml = [...CCTV_SEGMENTS.map(s => s.key), CCTV_OTHER.key]
+                .filter(k => cctvGroups[k])
+                .map(k => {
+                    const g = cctvGroups[k];
+                    return `<div class="iface-group">
+                        <div class="iface-group-head">
+                            <div>
+                                <span class="iface-group-name">${escapeHtml(g.seg.title)}<span class="iface-group-count">${g.n}</span></span>
+                                <div class="iface-group-desc">${escapeHtml(g.seg.desc)}</div>
+                            </div>
+                            <div class="iface-group-sum"><span class="ok"><b>${g.up}</b> online</span> · <span class="crit"><b>${g.n - g.up}</b> offline</span></div>
+                        </div>
+                        <div class="cctv-grid">${g.html}</div>
+                    </div>`;
+                }).join('');
 
             // Terapkan ke DOM
             document.getElementById('sysGrid').innerHTML = sysHtml || '<span style="color:#555">Data kosong</span>';
