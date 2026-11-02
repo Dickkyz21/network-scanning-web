@@ -68,7 +68,7 @@ export default async function handler(req, res) {
       method: 'POST', headers: headers,
       body: JSON.stringify({
         jsonrpc: "2.0", method: "host.get",
-        params: { output: ["host", "name", "available", "error"] },
+        params: { output: ["host", "name", "available", "error"], selectInterfaces: ["ip", "main"] },
         id: 2
       })
     });
