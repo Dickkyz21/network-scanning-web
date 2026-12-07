@@ -1,19 +1,12 @@
+import { checkPin } from '../lib/auth.js';
+
 export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.setHeader('Allow', 'GET, HEAD');
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  // Ambil PIN Rahasia dari Vercel Environment Variables
-  const DASHBOARD_PIN = process.env.DASHBOARD_PIN;
-  
-  // Baca PIN yang dikirim oleh Frontend Dashboard (melalui Headers)
-  const clientPin = req.headers['x-dashboard-pin'];
-
-  // Jika PIN diset di Vercel, tetapi PIN yang dimasukkan user tidak cocok/kosong, tolak akses!
-  if (DASHBOARD_PIN && clientPin !== DASHBOARD_PIN) {
-    return res.status(401).json({ error: 'Unauthorized', message: 'PIN Salah atau Kosong!' });
-  }
+  if (!checkPin(req, res)) return;
   
   // Mengambil pengaturan kredensial dari Vercel Environment Variables
   const ZABBIX_URL = process.env.ZABBIX_URL; 
@@ -85,7 +78,7 @@ export default async function handler(req, res) {
           search: { name: ["CPU", "Temperature", "Uptime (hardware)", "ICMP response time", "Memory", "Bits received", "Bits sent"] },
           searchByAny: true,
           filter: { status: 0 }, // Hanya sensor aktif
-          limit: 300 
+          limit: 1000 
         },
         id: 3
       })

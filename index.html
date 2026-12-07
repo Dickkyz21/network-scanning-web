@@ -422,6 +422,7 @@
     <symbol id="icon-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6h4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></symbol>
     <symbol id="icon-exclamation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v3.75m9.303 3.376c.866 1.5-.217 3.374-1.948 3.374H4.645c-1.731 0-2.814-1.874-1.948-3.374L10.052 3.374c.866-1.5 3.03-1.5 3.896 0l7.355 12.752ZM12 15.75h.007v.008H12v-.008Z"/></symbol>
     <symbol id="icon-chart-bar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125C16.5 3.504 17.004 3 17.625 3h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/></symbol>
+    <symbol id="icon-presentation-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6"/></symbol>
     <symbol id="icon-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8.25 3v3m7.5-3v3m-10.5 6H3m18 0h-2.25m-13.5 6v3m10.5-3v3M6.75 6.75h10.5v10.5H6.75V6.75Zm3 3h4.5v4.5h-4.5v-4.5Z"/></symbol>
     <symbol id="icon-signal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8.288 15.038a5.25 5.25 0 0 1 7.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 0 1 1.06 0Z"/></symbol>
     <symbol id="icon-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18m0 18a9 9 0 1 1 0-18m0 18c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m-7.5 9h15"/></symbol>
@@ -475,6 +476,9 @@
         </button>
         <button class="menu-btn" onclick="switchTab('historyTab', this)" title="History 24 Jam">
             <span class="menu-icon"><svg class="hero-icon"><use href="#icon-chart-bar"></use></svg></span> <span class="hide-on-min">History 24 Jam</span>
+        </button>
+        <button class="menu-btn" onclick="switchTab('analysisTab', this)" title="Analisa & Evaluasi">
+            <span class="menu-icon"><svg class="hero-icon"><use href="#icon-presentation-chart"></use></svg></span> <span class="hide-on-min">Analisa &amp; Evaluasi</span>
         </button>
         <button class="menu-btn" onclick="lockDashboard()" title="Kunci Layar" style="color:var(--warn);">
             <span class="menu-icon"><svg class="hero-icon"><use href="#icon-lock"></use></svg></span> <span class="hide-on-min">Logout</span>
@@ -744,6 +748,22 @@
         </div>
     </div>
 
+    <!-- ===== ANALISA & EVALUASI ===== -->
+    <div id="analysisTab" class="tab-content">
+        <div class="page-head">
+            <div>
+                <h2>Analisa &amp; Evaluasi</h2>
+                <div class="crumb">Ringkasan 24 jam per port Ethernet, VLAN, CCTV, dan router · ketersediaan, kecepatan, dan total pemakaian · zona waktu WIB</div>
+            </div>
+            <div class="head-tools">
+                <button class="btn-run" onclick="fetchHistoryData(true)">Muat ulang</button>
+            </div>
+        </div>
+        <div id="analysisContent">
+            <section class="section-card"><div class="hist-empty">Memuat analisa...</div></section>
+        </div>
+    </div>
+
 </main>
 
 <script>
@@ -883,6 +903,10 @@
             fetchHistoryData();
             // Chart dibuat saat tab tersembunyi; sesuaikan ukurannya setelah tab tampil.
             requestAnimationFrame(resizeHistoryCharts);
+        }
+        if (tabId === 'analysisTab') {
+            if (historyState.data) renderHistoryAnalysis(historyState.data);
+            fetchHistoryData();
         }
     }
 
@@ -1678,6 +1702,137 @@
         requestAnimationFrame(resizeHistoryCharts);
     }
 
+    // --- ANALISA & EVALUASI (dihitung dari 24 jam penuh, tidak ikut filter rentang) ---
+    const ANALYSIS_BUCKET_SECONDS = HISTORY_BUCKET_MIN * 60;
+    const ANALYSIS_LIMITS = { availWarn: 90, latencyWarn: 100, latencyCrit: 300, cpuWarn: 80, tempWarn: 65 };
+
+    function analysisStat(values, times) {
+        const nums = values.filter((v) => v !== null && v !== undefined);
+        if (!nums.length) return null;
+        const sorted = [...nums].sort((a, b) => a - b);
+        const max = sorted[sorted.length - 1];
+        const peakIdx = values.indexOf(max);
+        const peakTime = peakIdx >= 0 && times[peakIdx] !== undefined
+            ? new Date(times[peakIdx]).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
+            : '—';
+        const sum = nums.reduce((a, b) => a + b, 0);
+        return {
+            avail: (nums.length / values.length) * 100,
+            avg: sum / nums.length,
+            p95: sorted[Math.min(sorted.length - 1, Math.floor(0.95 * (sorted.length - 1)))],
+            max,
+            peakTime,
+            // Total data 24 jam (bps dikali durasi bucket, dibagi 8 untuk byte).
+            bytes: sum * ANALYSIS_BUCKET_SECONDS / 8
+        };
+    }
+
+    function analysisBytes(bytes) {
+        if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(2)} GB`;
+        if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(1)} MB`;
+        return `${Math.round(bytes / 1e3)} KB`;
+    }
+
+    function analysisBadge(level, text) {
+        const color = level === 'crit' ? 'var(--down)' : level === 'warn' ? 'var(--warn)' : 'var(--up)';
+        return `<div style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;"><span style="color:${color};font-weight:700;white-space:nowrap;">${level === 'crit' ? 'KRITIS' : level === 'warn' ? 'PERHATIAN' : 'OK'}</span><span>${escapeHtml(text)}</span></div>`;
+    }
+
+    function renderHistoryAnalysis(rawData) {
+        const el = document.getElementById('analysisContent');
+        if (!el) return;
+        const series = (rawData && rawData.series) || [];
+        if (!series.length) {
+            el.innerHTML = '<section class="section-card"><div class="hist-empty">Belum ada data untuk dianalisa.</div></section>';
+            return;
+        }
+        const times = rawData.times || [];
+        const cards = buildHistoryCards(series);
+        const findings = [];
+        const sectionHtml = [];
+
+        // Port Ethernet & VLAN: download/upload
+        ['ETHERNET', 'VLAN'].forEach((group) => {
+            const gCards = cards.filter((c) => c.traffic && c.group === group);
+            if (!gCards.length) return;
+            const rows = gCards.map((card) => {
+                const dirs = histDirectionRows(card);
+                const stats = dirs.map((r) => ({ r, st: analysisStat(r.s.values, times) }));
+                const dl = stats.find((x) => x.r.label === 'Download');
+                const ul = stats.find((x) => x.r.label === 'Upload');
+                if (!dl || !ul) {
+                    const missing = !dl ? 'Download' : 'Upload';
+                    findings.push({ level: 'warn', text: `${card.title}: arah ${missing} tidak ada di Zabbix (hanya satu arah yang termonitor).` });
+                }
+                if (dl && dl.st && ul && ul.st && dl.st.avg === 0 && ul.st.avg > 0) {
+                    findings.push({ level: 'crit', text: `${card.title}: Download 0 total padahal Upload aktif. Periksa item Rx di Zabbix (kemungkinan item duplikat/kosong).` });
+                }
+                stats.forEach(({ r, st }) => {
+                    if (st && st.avail < ANALYSIS_LIMITS.availWarn) {
+                        findings.push({ level: 'warn', text: `${card.title} ${r.label}: data hanya tersedia ${st.avail.toFixed(0)}% dari 24 jam.` });
+                    }
+                });
+                const line = (r, st) => st
+                    ? `<tr><td><span class="hist-dot" style="background:${r.color}"></span>${escapeHtml(r.label)}</td>
+                        <td>${st.avail.toFixed(0)}%</td>
+                        <td>${escapeHtml(histFormat(st.avg, r.s.unit))}</td>
+                        <td>${escapeHtml(histFormat(st.p95, r.s.unit))}</td>
+                        <td>${escapeHtml(histFormat(st.max, r.s.unit))} <span style="color:var(--text)">(${st.peakTime})</span></td>
+                        <td>${analysisBytes(st.bytes)}</td></tr>`
+                    : `<tr><td><span class="hist-dot" style="background:${r.color}"></span>${escapeHtml(r.label)}</td><td colspan="5" style="text-align:left;color:var(--text)">Tidak ada data</td></tr>`;
+                const body = stats.map(({ r, st }) => line(r, st)).join('');
+                return `<div style="margin-bottom:14px"><div style="font-weight:600;color:var(--title)">${escapeHtml(card.title)}</div>
+                    <table class="hist-stats"><thead><tr><th>Arah</th><th>Ketersediaan</th><th>Rata-rata</th><th>P95</th><th>Puncak (jam)</th><th>Total 24 jam</th></tr></thead><tbody>${body}</tbody></table></div>`;
+            }).join('');
+            const title = group === 'ETHERNET' ? 'Port Ethernet' : 'VLAN';
+            sectionHtml.push(`<section class="section-card"><div class="section-title"><div><h3>${title}<span class="iface-group-count">${gCards.length}</span></h3></div></div>${rows}</section>`);
+        });
+
+        // CCTV, latensi, router: satu baris per series
+        ['CCTV', 'LATENSI', 'ROUTER', 'LAINNYA'].forEach((group) => {
+            const gCards = cards.filter((c) => !c.traffic && c.group === group);
+            if (!gCards.length) return;
+            const rows = gCards.flatMap((card) => card.series.map((s) => {
+                const st = analysisStat(s.values, times);
+                if (!st) {
+                    findings.push({ level: 'warn', text: `${s.label}: tidak ada data dalam 24 jam.` });
+                    return `<tr><td>${escapeHtml(s.label)}</td><td colspan="5" style="text-align:left;color:var(--text)">Tidak ada data</td></tr>`;
+                }
+                if (st.avail < ANALYSIS_LIMITS.availWarn) {
+                    findings.push({ level: 'warn', text: `${s.label}: data hanya tersedia ${st.avail.toFixed(0)}% dari 24 jam.` });
+                }
+                if (s.unit === 'ms') {
+                    if (st.max >= ANALYSIS_LIMITS.latencyCrit) findings.push({ level: 'crit', text: `${s.label}: lonjakan latensi sampai ${st.max.toFixed(0)} ms (${st.peakTime}).` });
+                    else if (st.avg >= ANALYSIS_LIMITS.latencyWarn) findings.push({ level: 'warn', text: `${s.label}: latensi rata-rata ${st.avg.toFixed(0)} ms.` });
+                }
+                if (/CPU/i.test(s.label) && st.max >= ANALYSIS_LIMITS.cpuWarn) {
+                    findings.push({ level: 'warn', text: `${s.label}: beban CPU mencapai ${st.max.toFixed(0)}% (${st.peakTime}).` });
+                }
+                if (/TEMPERATURE/i.test(s.label) && st.max >= ANALYSIS_LIMITS.tempWarn) {
+                    findings.push({ level: 'warn', text: `${s.label}: suhu mencapai ${st.max.toFixed(0)}° (${st.peakTime}).` });
+                }
+                return `<tr><td>${escapeHtml(s.label)}</td>
+                    <td>${st.avail.toFixed(0)}%</td>
+                    <td>${escapeHtml(histFormat(st.avg, s.unit))}</td>
+                    <td>${escapeHtml(histFormat(st.p95, s.unit))}</td>
+                    <td>${escapeHtml(histFormat(st.max, s.unit))} <span style="color:var(--text)">(${st.peakTime})</span></td>
+                    <td>${s.unit === 'bps' ? analysisBytes(st.bytes) : '—'}</td></tr>`;
+            })).join('');
+            const title = { CCTV: 'CCTV (Latensi per kamera)', LATENSI: 'Latensi', ROUTER: 'Router MikroTik', LAINNYA: 'Lainnya' }[group];
+            sectionHtml.push(`<section class="section-card"><div class="section-title"><div><h3>${escapeHtml(title)}</h3></div></div>
+                <table class="hist-stats"><thead><tr><th>Item</th><th>Ketersediaan</th><th>Rata-rata</th><th>P95</th><th>Puncak (jam)</th><th>Total 24 jam</th></tr></thead><tbody>${rows}</tbody></table></section>`);
+        });
+
+        const order = { crit: 0, warn: 1 };
+        findings.sort((a, b) => order[a.level] - order[b.level]);
+        const findingsHtml = findings.length
+            ? findings.map((f) => analysisBadge(f.level, f.text)).join('')
+            : analysisBadge('ok', 'Semua metrik dalam batas wajar selama 24 jam terakhir.');
+        const summary = `<section class="section-card"><div class="section-title"><div><h3>Temuan & evaluasi<span class="iface-group-count">${findings.length}</span></h3><div class="iface-group-desc">Batas: ketersediaan &lt; ${ANALYSIS_LIMITS.availWarn}%, latensi ≥ ${ANALYSIS_LIMITS.latencyWarn} ms, CPU ≥ ${ANALYSIS_LIMITS.cpuWarn}%, suhu ≥ ${ANALYSIS_LIMITS.tempWarn}°</div></div></div>${findingsHtml}</section>`;
+
+        el.innerHTML = summary + sectionHtml.join('');
+    }
+
     async function fetchHistoryData(force = false) {
         if (!sessionPin || historyState.loading) return;
         if (!force && Date.now() - historyState.lastFetchAt < HISTORY_MIN_FETCH_GAP_MS) return;
@@ -1697,6 +1852,7 @@
             historyState.data = data;
             historyState.lastFetchAt = Date.now();
             renderHistory(data);
+            renderHistoryAnalysis(data);
             syncEl.innerHTML = `${heroIcon('icon-check')} Diperbarui ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB`;
             syncEl.style.color = 'var(--up)';
         } catch (error) {
@@ -1717,6 +1873,10 @@
     let currentProgress = 0;
     const PROGRESS_STEPS = ['stepPrepare', 'stepIdle', 'stepDownload', 'stepUpload'];
 
+    function pinHeaders() {
+        return { 'x-dashboard-pin': sessionPin || '' };
+    }
+
     async function fetchWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
@@ -1735,7 +1895,7 @@
 
     async function measurePing() {
         const start = performance.now();
-        const res = await fetchWithTimeout(`/api/ping?t=${Date.now()}-${Math.random()}`, { cache: 'no-store' }, 5000);
+        const res = await fetchWithTimeout(`/api/ping?t=${Date.now()}-${Math.random()}`, { cache: 'no-store', headers: pinHeaders() }, 5000);
         if (!res.ok) throw new Error('Ping endpoint gagal.');
         return performance.now() - start;
     }
@@ -1773,13 +1933,14 @@
 
     async function warmUpTestEndpoints() {
         await measurePing();
-        const dl = await fetchWithTimeout(`/api/download?mb=1&t=${Date.now()}`, { cache: 'no-store' }, 8000);
+        const dl = await fetchWithTimeout(`/api/download?mb=1&t=${Date.now()}`, { cache: 'no-store', headers: pinHeaders() }, 8000);
         if (!dl.ok) throw new Error('Warm-up download gagal.');
         await dl.arrayBuffer();
 
         const ul = await fetchWithTimeout(`/api/upload?t=${Date.now()}`, {
             method: 'POST',
             cache: 'no-store',
+            headers: pinHeaders(),
             body: new Blob([new ArrayBuffer(128 * 1024)])
         }, 8000);
         if (!ul.ok) throw new Error('Warm-up upload gagal.');
@@ -1879,6 +2040,7 @@
             try {
                 const res = await fetch(`/api/download?mb=${DOWNLOAD_CHUNK_MB}&t=${Date.now()}-${Math.random()}`, {
                     cache: 'no-store',
+                    headers: pinHeaders(),
                     signal: controller.signal
                 });
                 if (!res.ok) throw new Error('Download endpoint gagal.');
@@ -1933,6 +2095,7 @@
                 const res = await fetchWithTimeout(`/api/upload?t=${Date.now()}-${Math.random()}`, {
                     method: 'POST',
                     cache: 'no-store',
+                    headers: pinHeaders(),
                     body: payloadBlob
                 }, REQUEST_TIMEOUT_MS);
                 if (!res.ok) throw new Error('Upload endpoint gagal.');

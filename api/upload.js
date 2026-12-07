@@ -1,8 +1,11 @@
+import { checkPin } from '../lib/auth.js';
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ message: 'Method Not Allowed' });
   }
+  if (!checkPin(req, res)) return;
 
   const contentLength = Number.parseInt(req.headers['content-length'] || '0', 10);
   let bytes = 0;

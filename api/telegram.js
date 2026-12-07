@@ -1,3 +1,4 @@
+import { checkPin, safeEqual } from '../lib/auth.js';
 import { cleanName, readZabbixResponse, severityMap, splitTelegramMessage } from '../lib/zabbix.js';
 
 const TRAFFIC_IDLE_THRESHOLD_BPS = 1000000;
@@ -56,30 +57,20 @@ const getCondition = (rx, tx) => {
 };
 
 const authorizeRequest = (req, res) => {
-    if (req.method === 'POST') {
-        const dashboardPin = process.env.DASHBOARD_PIN;
-        const clientPin = req.headers['x-dashboard-pin'];
-
-        if (dashboardPin && clientPin !== dashboardPin) {
-            res.status(401).json({ error: 'Unauthorized', message: 'PIN salah atau kosong.' });
-            return false;
-        }
-
-        return true;
-    }
+    if (req.method === 'POST') return checkPin(req, res);
 
     if (req.method === 'GET' || req.method === 'HEAD') {
+        // Vercel Cron mengirim "Authorization: Bearer <CRON_SECRET>" saat CRON_SECRET diatur.
+        // User-Agent/header cron tidak dipercaya karena mudah dipalsukan.
         const cronSecret = process.env.CRON_SECRET;
-        const authHeader = req.headers.authorization || '';
-        const userAgent = req.headers['user-agent'] || '';
-        const cronSchedule = req.headers['x-vercel-cron-schedule'];
-        const isVercelCron = userAgent.includes('vercel-cron/1.0') && Boolean(cronSchedule);
-
-        if (cronSecret && authHeader !== `Bearer ${cronSecret}` && !isVercelCron) {
+        if (!cronSecret) {
+            res.status(500).json({ error: 'CRON_SECRET belum diatur di Vercel Env.' });
+            return false;
+        }
+        if (!safeEqual(req.headers.authorization || '', `Bearer ${cronSecret}`)) {
             res.status(401).json({ error: 'Unauthorized', message: 'CRON_SECRET tidak cocok.' });
             return false;
         }
-
         return true;
     }
 
