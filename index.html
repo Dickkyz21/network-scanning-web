@@ -10,7 +10,7 @@
             document.documentElement.dataset.theme = savedTheme;
         })();
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
     <style>
         /* ===== DAFFI NOC — redesign (dark default, light optional) ===== */
         :root {
@@ -379,6 +379,15 @@
         #cctvGrid .iface-group:first-child { margin-top: 0; }
         #cctvGrid .iface-group .cctv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 
+        /* ---------- History 24 jam ---------- */
+        .hist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+        .hist-card { background: var(--item-bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+        .hist-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+        .hist-title { font-size: 12.5px; font-weight: 700; color: var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+        .hist-now { font-family: var(--mono); font-size: 11px; color: var(--text); white-space: nowrap; }
+        .hist-now b { color: var(--title); font-weight: 700; }
+        .hist-chart { position: relative; height: 170px; width: 100%; }
+        .hist-empty { color: var(--text); padding: 24px; text-align: center; font-size: 13px; }
     </style>
 </head>
 <body>
@@ -440,6 +449,9 @@
         </button>
         <button class="menu-btn" onclick="switchTab('networkTab', this)" title="Network Test">
             <span class="menu-icon"><svg class="hero-icon"><use href="#icon-bolt"></use></svg></span> <span class="hide-on-min">Network Test</span>
+        </button>
+        <button class="menu-btn" onclick="switchTab('historyTab', this)" title="History 24 Jam">
+            <span class="menu-icon"><svg class="hero-icon"><use href="#icon-chart-bar"></use></svg></span> <span class="hide-on-min">History 24 Jam</span>
         </button>
         <button class="menu-btn" onclick="lockDashboard()" title="Kunci Layar" style="color:var(--warn);">
             <span class="menu-icon"><svg class="hero-icon"><use href="#icon-lock"></use></svg></span> <span class="hide-on-min">Logout</span>
@@ -687,6 +699,24 @@
         <div class="wf-powered"><svg class="hero-icon"><use href="#icon-bolt"></use></svg> Test berjalan langsung dari browser memakai endpoint eksternal Waveform.</div>
     </div>
 
+    <!-- ===== HISTORY 24 JAM ===== -->
+    <div id="historyTab" class="tab-content">
+        <div class="page-head">
+            <div>
+                <h2>History 24 Jam</h2>
+                <div class="crumb">Traffic &amp; resource per port Ethernet, VLAN, CCTV, dan router · rata-rata per 5 menit · zona waktu WIB</div>
+            </div>
+            <div class="head-tools">
+                <span class="chip"><svg class="hero-icon"><use href="#icon-clock"></use></svg> 24 jam terakhir</span>
+                <button class="btn-run" onclick="fetchHistoryData(true)">Muat ulang</button>
+                <div id="historySync" class="sync-indicator"><svg class="hero-icon"><use href="#icon-clock"></use></svg> Standby...</div>
+            </div>
+        </div>
+        <div id="historyContent">
+            <section class="section-card"><div class="hist-empty">Memuat history...</div></section>
+        </div>
+    </div>
+
 </main>
 
 <script>
@@ -754,10 +784,14 @@
         try {
             // Cek PIN ke Zabbix API via Header
             const res = await fetch('/api/zabbix', { headers: { 'x-dashboard-pin': input } });
-            
+
             if (res.status === 401 || res.status === 403) {
                 errText.style.color = "var(--down)";
                 errText.innerText = "PIN Salah / Ditolak!";
+            } else if (!res.ok) {
+                // PIN sudah diterima server, tapi API Zabbix gagal (mis. 500). Jangan anggap PIN benar.
+                errText.style.color = "var(--down)";
+                errText.innerText = `Server monitoring bermasalah (HTTP ${res.status}).`;
             } else {
                 // PIN Benar
                 sessionPin = input;
@@ -809,7 +843,7 @@
         const sidebar = document.getElementById('sidebar');
         sidebar.classList.toggle('minimized');
         // Trigger resize untuk Chart.js agar menyesuaikan layout baru
-        setTimeout(() => { if (chartObj) chartObj.resize(); }, 310);
+        setTimeout(() => { if (chartObj) chartObj.resize(); resizeHistoryCharts(); }, 310);
     }
 
     function switchTab(tabId, btn) {
@@ -818,6 +852,11 @@
         document.getElementById(tabId).classList.add('active');
         btn.classList.add('active');
         if (tabId === 'networkTab') requestAnimationFrame(drawWfMainChart);
+        if (tabId === 'historyTab') {
+            fetchHistoryData();
+            // Chart dibuat saat tab tersembunyi; sesuaikan ukurannya setelah tab tampil.
+            requestAnimationFrame(resizeHistoryCharts);
+        }
     }
 
     function escapeHtml(value) {
@@ -860,6 +899,7 @@
         const label = document.getElementById('themeLabel');
         if (label) label.innerText = safeTheme === 'light' ? 'Light mode' : 'Dark mode';
         updateChartTheme();
+        updateHistoryTheme();
         requestAnimationFrame(drawWfMainChart);
     }
 
@@ -907,7 +947,6 @@
     const DEFAULT_CAPACITY_MBPS = 100;
     const HISTORY_LEN = 20;
     const trafficHistory = {};
-    const pingHistory = {};
 
     function pushHistory(store, key, value) {
         if (!Number.isFinite(value)) return store[key] || [];
@@ -981,7 +1020,7 @@
                 alertBox.style.display = 'none';
             }
 
-            let sysHtml = '', pingHtml = '';
+            let sysHtml = '', pingHtml = '', trafficHtml = '';
             const pingMap = {};
             const trafficGroups = {}; 
             let indibizRxForChart = 0, omnRxForChart = 0;
@@ -1194,6 +1233,208 @@
 
     // Tarik data setiap 30 detik (Hanya jika sedang Login)
     window.addEventListener('load', () => { setInterval(fetchZabbixData, 30000); });
+    // History 24 jam cukup disegarkan tiap 5 menit, dan hanya saat tab-nya sedang dibuka.
+    window.addEventListener('load', () => {
+        setInterval(() => {
+            if (document.getElementById('historyTab')?.classList.contains('active')) fetchHistoryData(true);
+        }, HISTORY_REFRESH_MS);
+    });
+
+    // --- HISTORY 24 JAM (Chart.js, data dari /api/history) ---
+    const HISTORY_REFRESH_MS = 5 * 60 * 1000;
+    const HISTORY_MIN_FETCH_GAP_MS = 60 * 1000;
+    const HISTORY_SECTIONS = [
+        { group: 'ETHERNET', title: 'Port Ethernet', desc: 'Traffic Rx/Tx per port fisik router (ether1–ether7) dan bridge NAS' },
+        { group: 'VLAN', title: 'VLAN', desc: 'Traffic Rx/Tx per sub-interface VLAN (kecuali VLAN CCTV)' },
+        { group: 'CCTV', title: 'CCTV', desc: 'Traffic VLAN CCTV dan latensi (ICMP) per kamera' },
+        { group: 'ROUTER', title: 'Router MikroTik', desc: 'CPU, memori, dan suhu router' },
+        { group: 'LATENSI', title: 'Latensi perangkat', desc: 'ICMP response time perangkat non-CCTV' },
+        { group: 'LAINNYA', title: 'Lainnya', desc: 'Item lain yang cocok dengan filter' }
+    ];
+    // scale: nilai mentah dibagi ini agar tampil dalam satuan yang mudah dibaca
+    const HIST_UNITS = {
+        bps: { scale: 1000000, label: 'Mbps', digits: 2 },
+        B: { scale: 1048576, label: 'MB', digits: 0 },
+        ms: { scale: 1, label: 'ms', digits: 1 },
+        '%': { scale: 1, label: '%', digits: 1 },
+        C: { scale: 1, label: '°C', digits: 1 },
+        '°C': { scale: 1, label: '°C', digits: 1 }
+    };
+    const HIST_RX_COLOR = '#38bdf8';
+    const HIST_TX_COLOR = '#34d399';
+    const HIST_OTHER_COLOR = '#a78bfa';
+    const historyState = { data: null, charts: [], lastFetchAt: 0, loading: false };
+
+    function histUnit(unit) {
+        return HIST_UNITS[unit] || { scale: 1, label: unit || '', digits: 2 };
+    }
+
+    function histToDisplay(value, unit) {
+        if (value === null || value === undefined) return null;
+        return value / histUnit(unit).scale;
+    }
+
+    function histFormat(value, unit) {
+        if (value === null || value === undefined) return '—';
+        const u = histUnit(unit);
+        return `${(value / u.scale).toFixed(u.digits)} ${u.label}`;
+    }
+
+    function histLastValue(values) {
+        for (let i = values.length - 1; i >= 0; i--) {
+            if (values[i] !== null) return values[i];
+        }
+        return null;
+    }
+
+    function histTimeLabel(ms) {
+        return new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }); // format HH:MM
+    }
+
+    function histChartOptions(unit, showLegend) {
+        const colors = getThemeColors();
+        const u = histUnit(unit);
+        return {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+                y: { beginAtZero: true, grid: { color: colors.border }, ticks: { color: colors.text, callback: (v) => `${v} ${u.label}` } },
+                x: { grid: { display: false }, ticks: { color: colors.text, maxTicksLimit: 5, autoSkip: true, maxRotation: 0 } }
+            },
+            plugins: {
+                legend: { display: showLegend, position: 'top', align: 'end', labels: { color: colors.title, usePointStyle: true, boxWidth: 8, boxHeight: 8 } },
+                tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(u.digits)} ${u.label}` } }
+            }
+        };
+    }
+
+    function destroyHistoryCharts() {
+        historyState.charts.forEach((chart) => chart.destroy());
+        historyState.charts = [];
+    }
+
+    function resizeHistoryCharts() {
+        historyState.charts.forEach((chart) => chart.resize());
+    }
+
+    function updateHistoryTheme() {
+        if (!historyState.charts.length) return;
+        const colors = getThemeColors();
+        historyState.charts.forEach((chart) => {
+            chart.options.scales.y.grid.color = colors.border;
+            chart.options.scales.y.ticks.color = colors.text;
+            chart.options.scales.x.ticks.color = colors.text;
+            chart.options.plugins.legend.labels.color = colors.title;
+            chart.update('none');
+        });
+    }
+
+    // Rx dan Tx digabung dalam satu kartu per interface; item lain satu kartu per item.
+    function buildHistoryCards(series) {
+        const cards = new Map();
+        series.forEach((s) => {
+            const key = s.dir ? `${s.group}|${s.base}` : `${s.group}|${s.id}`;
+            if (!cards.has(key)) {
+                cards.set(key, { group: s.group, title: s.dir ? s.base : s.label, unit: s.unit, series: [] });
+            }
+            cards.get(key).series.push(s);
+        });
+        cards.forEach((card) => card.series.sort((a, b) => (a.dir === 'Tx') - (b.dir === 'Tx')));
+        return [...cards.values()];
+    }
+
+    function renderHistory(data) {
+        destroyHistoryCharts();
+        const content = document.getElementById('historyContent');
+        const cards = buildHistoryCards(data.series || []);
+        const pending = [];
+        let counter = 0;
+
+        const sectionsHtml = HISTORY_SECTIONS.map((section) => {
+            const sectionCards = cards.filter((card) => card.group === section.group);
+            if (!sectionCards.length) return '';
+
+            const cardsHtml = sectionCards.map((card) => {
+                const canvasId = `hist-chart-${counter++}`;
+                pending.push({ canvasId, card });
+                const nowParts = card.series.map((s) => {
+                    const prefix = s.dir ? `${s.dir} ` : '';
+                    return `${prefix}<b>${escapeHtml(histFormat(histLastValue(s.values), s.unit))}</b>`;
+                });
+                return `<div class="hist-card">
+                    <div class="hist-head">
+                        <span class="hist-title" title="${escapeHtml(card.title)}">${escapeHtml(card.title)}</span>
+                        <span class="hist-now">${nowParts.join(' · ')}</span>
+                    </div>
+                    <div class="hist-chart"><canvas id="${canvasId}"></canvas></div>
+                </div>`;
+            }).join('');
+
+            return `<section class="section-card">
+                <div class="section-title">
+                    <div>
+                        <h3>${escapeHtml(section.title)}<span class="iface-group-count">${sectionCards.length}</span></h3>
+                        <div class="iface-group-desc">${escapeHtml(section.desc)}</div>
+                    </div>
+                </div>
+                <div class="hist-grid">${cardsHtml}</div>
+            </section>`;
+        }).join('');
+
+        content.innerHTML = sectionsHtml || '<section class="section-card"><div class="hist-empty">Tidak ada data history untuk 24 jam terakhir.</div></section>';
+
+        pending.forEach(({ canvasId, card }) => {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const datasets = card.series.map((s) => ({
+                label: s.dir === 'Rx' ? 'Rx (DL)' : (s.dir === 'Tx' ? 'Tx (UL)' : s.label),
+                data: s.values.map((v) => histToDisplay(v, s.unit)),
+                borderColor: s.dir === 'Tx' ? HIST_TX_COLOR : (s.dir === 'Rx' ? HIST_RX_COLOR : HIST_OTHER_COLOR),
+                backgroundColor: 'transparent',
+                borderWidth: 1.6,
+                pointRadius: 0,
+                pointHoverRadius: 3,
+                tension: 0.3,
+                spanGaps: true
+            }));
+            historyState.charts.push(new Chart(canvas.getContext('2d'), {
+                type: 'line',
+                data: { labels: data.times.map(histTimeLabel), datasets },
+                options: histChartOptions(card.unit, datasets.length > 1)
+            }));
+        });
+    }
+
+    async function fetchHistoryData(force = false) {
+        if (!sessionPin || historyState.loading) return;
+        if (!force && Date.now() - historyState.lastFetchAt < HISTORY_MIN_FETCH_GAP_MS) return;
+
+        const syncEl = document.getElementById('historySync');
+        historyState.loading = true;
+        syncEl.innerHTML = `${heroIcon('icon-clock')} Memuat history...`;
+        syncEl.style.color = 'var(--text)';
+
+        try {
+            const res = await fetch(`/api/history?t=${Date.now()}`, { headers: { 'x-dashboard-pin': sessionPin }, cache: 'no-store' });
+            if (res.status === 401) { lockDashboard(); return; }
+
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.details || data.error || `HTTP ${res.status}`);
+
+            historyState.data = data;
+            historyState.lastFetchAt = Date.now();
+            renderHistory(data);
+            syncEl.innerHTML = `${heroIcon('icon-check')} Diperbarui ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB`;
+            syncEl.style.color = 'var(--up)';
+        } catch (error) {
+            syncEl.innerHTML = `${heroIcon('icon-exclamation')} Gagal memuat history`;
+            syncEl.style.color = 'var(--down)';
+        } finally {
+            historyState.loading = false;
+        }
+    }
 
     // --- FUNGSI BUFFERBLOAT ---
     const TEST_DURATION_MS = 8000;

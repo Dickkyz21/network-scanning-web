@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check api/zabbix.js && node --check api/telegram.js && node --check api/upload.js && node --check api/download.js && node --check api/ping.js"
+    "check": "node --check api/zabbix.js && node --check api/telegram.js && node --check api/history.js && node --check api/upload.js && node --check api/download.js && node --check api/ping.js && node --check lib/zabbix.js"
   },
   "dependencies": {}
 }
