@@ -402,6 +402,9 @@
         .hist-tab.active { color: var(--title); border-bottom-color: var(--accent); }
         .hist-tab-count { font-family: var(--mono); font-size: 11px; color: var(--accent); margin-left: 6px; }
         .hist-pane { display: none; }
+        .rw-info { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 11.5px; margin-bottom: 8px; }
+        .rw-info span { color: var(--text); margin-right: 6px; }
+        .rw-info b { color: var(--title); font-weight: 600; }
         .hist-pane.active { display: block; }
     </style>
 </head>
@@ -1263,6 +1266,7 @@
         { group: 'VLAN', title: 'VLAN', desc: 'Traffic per sub-interface VLAN, termasuk VLAN CCTV-01 dan CCTV-11' },
         { group: 'CCTV', title: 'CCTV', desc: 'Latensi (ICMP) per kamera' },
         { group: 'ROUTER', title: 'Router MikroTik', desc: 'CPU, memori, dan suhu router' },
+        { group: 'WIFI', title: 'Router WiFi', desc: 'Router WiFi dan jalur traffic-nya' },
         { group: 'LATENSI', title: 'Latensi perangkat', desc: 'ICMP response time perangkat non-CCTV' },
         { group: 'LAINNYA', title: 'Lainnya', desc: 'NAS (bridge) dan item lain yang tidak termasuk seksi di atas' }
     ];
@@ -1502,6 +1506,52 @@
         });
     }
 
+    // Daftar router WiFi. source = base traffic di Port/VLAN (null untuk mode WISP).
+    const ROUTER_WIFI = [
+        { name: 'Daffi1', brand: 'Ruijie', location: 'Gudang Barat', mode: 'Access Point', path: 'VLAN WIFI.ID', ip: '10.11.0.3', source: 'WIFI.ID' },
+        { name: 'Daffi2', brand: 'TP-Link', location: 'Gudang Barat', mode: 'WISP → Daffi1', path: 'WISP ke Daffi1', ip: '192.168.110.x', source: null },
+        { name: 'Daffi4', brand: 'Ruijie', location: 'Gudang FG', mode: 'Access Point', path: 'VLAN CCTV-01', ip: '192.168.0.250', source: 'VLAN CCTV-01' },
+        { name: 'iot_ext', brand: 'TotoLink', location: 'Gudang FG', mode: 'WISP → Daffi4', path: 'WISP ke Daffi4', ip: '192.168.110.x', source: null },
+        { name: 'Live', brand: 'Ruijie', location: 'Rumah / Marketing', mode: 'Access Point', path: 'ether4 · TOKO/Marketing', ip: '192.168.15.49', source: 'TOKO/MKT' },
+        { name: 'Rumah Atas', brand: 'TP-Link', location: 'Rumah Atas', mode: 'WISP → Live', path: 'WISP ke Live', ip: '192.168.110.x', source: null }
+    ];
+
+    function buildRouterWifi(series) {
+        const pending = [];
+        const cardsHtml = ROUTER_WIFI.map((r, i) => {
+            const canvasId = `rw-chart-${i}`;
+            const sourceSeries = r.source ? series.filter((s) => s.base === r.source) : [];
+            const card = sourceSeries.length ? buildHistoryCards(sourceSeries)[0] : null;
+            if (card) pending.push({ canvasId, card });
+
+            let body;
+            if (card) body = `<div class="hist-chart"><canvas id="${canvasId}"></canvas></div>`;
+            else if (!r.source) body = '<div class="hist-empty">Mode WISP: trafik tidak bisa dibaca dari router ini karena tersambung ke WiFi lain.</div>';
+            else body = '<div class="hist-empty">Belum ada data trafik untuk jalur ini.</div>';
+
+            return `<div class="hist-card">
+                <div class="hist-head"><span class="hist-title">${escapeHtml(r.name)}</span><span class="hist-period">${escapeHtml(r.brand)}</span></div>
+                <div class="rw-info">
+                    <div><span>Lokasi</span><b>${escapeHtml(r.location)}</b></div>
+                    <div><span>Mode</span><b>${escapeHtml(r.mode)}</b></div>
+                    <div><span>Jalur</span><b>${escapeHtml(r.path)}</b></div>
+                    <div><span>IP</span><b>${r.ip ? escapeHtml(r.ip) : 'belum diisi'}</b></div>
+                </div>
+                ${body}
+            </div>`;
+        }).join('');
+        const html = `<div class="hist-pane" data-group="WIFI"><section class="section-card">
+            <div class="section-title">
+                <div>
+                    <h3>Router WiFi<span class="iface-group-count">${ROUTER_WIFI.length}</span></h3>
+                    <div class="iface-group-desc">Router WiFi dan jalur traffic-nya</div>
+                </div>
+            </div>
+            <div class="hist-grid">${cardsHtml}</div>
+        </section></div>`;
+        return { html, pending };
+    }
+
     function renderHistory(data) {
         destroyHistoryCharts();
         const content = document.getElementById('historyContent');
@@ -1509,7 +1559,11 @@
         const pending = [];
         let counter = 0;
 
+        const wifi = buildRouterWifi(data.series || []);
+        pending.push(...wifi.pending);
+
         const sectionsHtml = HISTORY_SECTIONS.map((section) => {
+            if (section.group === 'WIFI') return wifi.html;
             const sectionCards = cards.filter((card) => card.group === section.group);
             if (!sectionCards.length) return '';
 
@@ -1530,9 +1584,9 @@
             </section></div>`;
         }).join('');
 
-        const visibleSections = HISTORY_SECTIONS.filter((sec) => cards.some((c) => c.group === sec.group));
+        const visibleSections = HISTORY_SECTIONS.filter((sec) => sec.group === 'WIFI' || cards.some((c) => c.group === sec.group));
         const tabsHtml = `<div class="hist-tabs">${visibleSections.map((sec) => {
-            const count = cards.filter((c) => c.group === sec.group).length;
+            const count = sec.group === 'WIFI' ? ROUTER_WIFI.length : cards.filter((c) => c.group === sec.group).length;
             return `<button class="hist-tab" data-group="${sec.group}" onclick="selectHistoryGroup('${sec.group}')">${escapeHtml(sec.title)}<span class="hist-tab-count">${count}</span></button>`;
         }).join('')}</div>`;
 
