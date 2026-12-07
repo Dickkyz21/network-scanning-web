@@ -7,11 +7,14 @@ for (let i = 0; i < testChunk.length; i++) {
   testChunk[i] = (i * 31 + 17) & 255;
 }
 
+import { checkPin } from '../lib/auth.js';
+
 export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.setHeader('Allow', 'GET, HEAD');
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
+  if (!checkPin(req, res)) return;
 
   const requestUrl = new URL(req.url || '/', `https://${req.headers.host || 'localhost'}`);
   const requestedMb = Number.parseInt(requestUrl.searchParams.get('mb') || '32', 10);

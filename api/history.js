@@ -1,4 +1,5 @@
 import { cleanName, zabbixCall } from '../lib/zabbix.js';
+import { checkPin } from '../lib/auth.js';
 
 // Riwayat 24 jam untuk grafik dashboard.
 // Data diambil dari history.get Zabbix lalu dirata-ratakan per bucket 5 menit,
@@ -63,15 +64,7 @@ export function describeItem(name, host) {
     return { group: 'LAINNYA', base: itemName, label: itemName, dir: null, unit: null, scale: 1 };
 }
 
-const authorize = (req, res) => {
-    const dashboardPin = process.env.DASHBOARD_PIN;
-    const clientPin = req.headers['x-dashboard-pin'];
-    if (dashboardPin && clientPin !== dashboardPin) {
-        res.status(401).json({ error: 'Unauthorized', message: 'PIN salah atau kosong.' });
-        return false;
-    }
-    return true;
-};
+const authorize = checkPin;
 
 export default async function handler(req, res) {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
