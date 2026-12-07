@@ -419,6 +419,15 @@
             .ana-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .ana-port-grid { grid-template-columns: 1fr; }
         }
+        .topo .ico { color: var(--accent); }
+        .topo .isp .ico { color: var(--warn); }
+        .topo .core .ico { color: var(--title); }
+        .topo .t-live { font-size: 10.5px; font-family: var(--mono); fill: var(--title); }
+        .topo .on .t-sub, .topo .on .t-live { animation: blinkDot 1.6s ease-in-out infinite; }
+        .topo .pkt-dl { fill: var(--up); }
+        .topo .pkt-ul { fill: #1d6fd9; }
+        @keyframes blinkDot { 50% { opacity: .45; } }
+        @media (prefers-reduced-motion: reduce) { .topo circle { display: none; } }
         .hist-stats { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 8px; font-family: var(--mono); }
         .hist-stats th { text-align: right; color: var(--text); font-weight: 600; padding: 4px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
         .hist-stats td { text-align: right; padding: 4px 6px; color: var(--title); white-space: nowrap; }
@@ -1770,22 +1779,22 @@
     // Port MikroTik -> perangkat/jalur yang dilayani (sumber: diagram topologi).
     // match = kata kunci judul kartu traffic untuk mengambil data live jalur tersebut.
     const PORT_LAYOUT = {
-        1: { short: 'INDIBIZ', name: 'Internet Backup (INDIBIZ)', subs: [{ text: 'ISP INDIBIZ (Telkom) · jalur backup internet' }] },
-        2: { short: 'OMN', name: 'Internet Utama (OMN)', subs: [{ text: 'ISP OMN (Data Buana Nusantara) · jalur utama' }] },
-        3: { short: 'WEBHOSTING', name: 'WEBHOSTING', subs: [{ text: 'Server web hosting · 192.161.200.13' }] },
+        1: { short: 'INDIBIZ', name: 'Internet Backup (INDIBIZ)', subs: [{ icon: 'globe', text: 'Internet · jalur backup (Telkom)' }] },
+        2: { short: 'OMN', name: 'Internet Utama (OMN)', subs: [{ icon: 'globe', text: 'Internet · jalur utama (Data Buana Nusantara)' }] },
+        3: { short: 'WEBHOSTING', name: 'WEBHOSTING', subs: [{ icon: 'server', text: 'Server web hosting · 192.161.200.13' }] },
         4: { short: 'TOKO/MARKETING', name: 'TOKO/MARKETING', subs: [
-            { text: 'Marketing · 192.168.15.1/24' },
-            { text: 'Wifi Live & Rumah Atas (WISP)' },
-            { text: 'PC Admin Marketing, PC Design, PC Hostlive' }
+            { icon: 'building', text: 'Marketing · 192.168.15.1/24' },
+            { icon: 'wifi', text: 'Wifi Live & Rumah Atas · Ruijie / TP-Link WISP' },
+            { icon: 'pc', text: 'PC Marketing · Admin, Design, Hostlive' }
         ] },
-        5: { short: 'NAS', name: 'NASS (Lokal Penyimpanan)', subs: [{ text: 'NAS · 192.161.100.2', match: ['NAS'] }] },
-        6: { short: 'MESS PUTRI', name: 'MESS PUTRI (Rumah Timur)', subs: [{ text: 'Mess Putri · 192.168.6.1/24', match: ['MESS PUTRI'] }] },
-        7: { short: 'KANTIN', name: 'Meeting/Kantin (LAN)', subs: [{ text: 'Kantin / Meeting · 192.168.7.1/24', match: ['KANTIN', 'MEETING'] }] },
+        5: { short: 'NAS', name: 'NASS (Lokal Penyimpanan)', subs: [{ icon: 'storage', text: 'NAS · 192.161.100.2', match: ['NAS'] }] },
+        6: { short: 'MESS PUTRI', name: 'MESS PUTRI (Rumah Timur)', subs: [{ icon: 'building', text: 'Mess Putri · 192.168.6.1/24', match: ['MESS PUTRI'] }] },
+        7: { short: 'KANTIN', name: 'Meeting/Kantin (LAN)', subs: [{ icon: 'building', text: 'Kantin / Meeting · 192.168.7.1/24', match: ['KANTIN', 'MEETING'] }] },
         8: { short: 'LOKAL DAFFI', name: 'ether8-LOKAL DAFFI', subs: [
-            { text: 'PC Staff/Admin & PC Gudang · 10.10.161.1/24', match: ['PC'] },
-            { text: 'WIFI.ID · 10.11.0.1/23 (Daffi1, Daffi2, Daffi4, iot_ext)', match: ['WIFI'] },
-            { text: 'CCTV Segmen 0 · 192.168.0.1/24 (VLAN CCTV-01)', match: ['CCTV-01'] },
-            { text: 'CCTV Segmen 1 · 192.168.1.1/24 (VLAN CCTV-11)', match: ['CCTV-11'] }
+            { icon: 'pc', text: 'PC Staff/Admin & PC Gudang · 10.10.161.1/24', match: ['PC'] },
+            { icon: 'wifi', text: 'WIFI.ID · 10.11.0.1/23 (Daffi1, Daffi2, Daffi4, iot_ext)', match: ['WIFI'] },
+            { icon: 'cam', text: 'CCTV Segmen 0 · 192.168.0.1/24 (VLAN CCTV-01)', match: ['CCTV-01'] },
+            { icon: 'cam', text: 'CCTV Segmen 1 · 192.168.1.1/24 (VLAN CCTV-11)', match: ['CCTV-11'] }
         ] }
     };
 
@@ -1863,46 +1872,107 @@
         const totalDl = Object.values(ports).reduce((a, p) => a + ((p.live && p.live.dl && p.live.dl.now) || 0), 0);
         const totalUl = Object.values(ports).reduce((a, p) => a + ((p.live && p.live.ul && p.live.ul.now) || 0), 0);
 
-        // 2. Topologi animasi. Tiap sambungan digambar dua garis: hijau = download (maju), biru = upload (mundur).
-        const yOf = (n) => 52 + (n - 1) * 56;
-        const mtY = 250;
-        const link = (x1, y1, x2, y2, dlI, ulI) => {
+        // 2. Topologi detail: ikon per fungsi, satu node per perangkat, paket animasi download/upload.
+        const DEV_H = 46, DEV_GAP = 8, GROUP_GAP = 16;
+        let cursorY = 40;
+        const portCy = {}, devCy = {};
+        for (let n = 1; n <= 8; n++) {
+            const count = PORT_LAYOUT[n].subs.length;
+            const h = count * DEV_H + (count - 1) * DEV_GAP;
+            portCy[n] = cursorY + h / 2;
+            devCy[n] = PORT_LAYOUT[n].subs.map((_, i) => cursorY + i * (DEV_H + DEV_GAP) + DEV_H / 2);
+            cursorY += h + GROUP_GAP;
+        }
+        const H = cursorY + 20;
+        const mtCy = H / 2;
+        const ispCy = [H * 0.28, H * 0.72];
+
+        let uid = 0;
+        const pathD = (x1, y1, x2, y2, dy) => {
             const mx = (x1 + x2) / 2;
-            const d = (dy) => `M${x1},${y1 + dy} C${mx},${y1 + dy} ${mx},${y2 + dy} ${x2},${y2 + dy}`;
-            return `<path class="flow-link dl${dlI > 0.005 ? '' : ' idle'}" style="--dur:${analysisDur(dlI)}s" d="${d(-3)}"/>`
-                + `<path class="flow-link ul${ulI > 0.005 ? '' : ' idle'}" style="--dur:${analysisDur(ulI)}s" d="${d(3)}"/>`;
+            return `M${x1},${y1 + dy} C${mx},${y1 + dy} ${mx},${y2 + dy} ${x2},${y2 + dy}`;
         };
-        const node = (x, y, w, h, title, sub, cls = '') => `<g class="topo-node ${cls}">
-                <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>
-                <text x="${x + w / 2}" y="${y + h / 2 - 2}" text-anchor="middle" class="t-title">${escapeHtml(title)}</text>
-                <text x="${x + w / 2}" y="${y + h / 2 + 13}" text-anchor="middle" class="t-sub">${escapeHtml(sub)}</text>
+        // Paket: dua titik per arah. Upload (reverse) berjalan dari perangkat ke internet.
+        const packets = (pathId, dur, cls, reverse) => [0, 0.5].map((off) => {
+            const motion = reverse ? ' keyPoints="1;0" keyTimes="0;1" calcMode="linear"' : '';
+            return `<circle r="3.4" class="${cls}"><animateMotion dur="${dur.toFixed(2)}s" repeatCount="indefinite" begin="${(off * dur).toFixed(2)}s"${motion}><mpath href="#${pathId}"/></animateMotion></circle>`;
+        }).join('');
+        const link = (x1, y1, x2, y2, dlI, ulI) => {
+            const id = ++uid;
+            const dl = dlI > 0.005;
+            const ul = ulI > 0.005;
+            let out = `<path id="pd${id}" class="flow-link dl${dl ? '' : ' idle'}" style="--dur:${analysisDur(dlI)}s" d="${pathD(x1, y1, x2, y2, -3)}"/>`;
+            out += `<path id="pu${id}" class="flow-link ul${ul ? '' : ' idle'}" style="--dur:${analysisDur(ulI)}s" d="${pathD(x1, y1, x2, y2, 3)}"/>`;
+            if (dl) out += packets(`pd${id}`, Number(analysisDur(dlI)) * 1.2, 'pkt-dl', false);
+            if (ul) out += packets(`pu${id}`, Number(analysisDur(ulI)) * 1.2, 'pkt-ul', true);
+            return out;
+        };
+        const node = (x, cy, w, h, icon, title, line, cls = '') => `<g class="topo-node ${cls}">
+                <rect x="${x}" y="${cy - h / 2}" width="${w}" height="${h}" rx="8"/>
+                <use href="#ico-${icon}" x="${x + 9}" y="${cy - 9}" width="18" height="18" class="ico"/>
+                <text x="${x + 34}" y="${cy - 3}" class="t-title">${escapeHtml(title)}</text>
+                <text x="${x + 34}" y="${cy + 12}" class="t-sub">${escapeHtml(line)}</text>
+            </g>`;
+        const devNode = (x, cy, w, h, icon, title, line, live, on) => `<g class="topo-node dev${on ? ' on' : ''}">
+                <rect x="${x}" y="${cy - h / 2}" width="${w}" height="${h}" rx="8"/>
+                <use href="#ico-${icon}" x="${x + 9}" y="${cy - 9}" width="18" height="18" class="ico"/>
+                <text x="${x + 34}" y="${cy - 3}" class="t-title">${escapeHtml(title)}</text>
+                <text x="${x + 34}" y="${cy + 12}" class="t-sub">${escapeHtml(line)}</text>
+                ${live ? `<text x="${x + w - 10}" y="${cy - 3}" text-anchor="end" class="t-live">${escapeHtml(live)}</text>` : ''}
             </g>`;
         const clip = (text, max) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
+        const splitText = (t) => {
+            const k = t.indexOf(' · ');
+            return k < 0 ? [t, ''] : [t.slice(0, k), t.slice(k + 3)];
+        };
+        const liveTxt = (dl, ul) => `↓${analysisMbps(dl)} ↑${analysisMbps(ul)}`;
 
         let links = '';
-        links += link(220, 106, 380, mtY, ports[1].dlI, ports[1].ulI);
-        links += link(220, 296, 380, mtY, ports[2].dlI, ports[2].ulI);
-        for (let n = 1; n <= 8; n++) {
-            const p = ports[n];
-            links += link(520, mtY, 550, yOf(n), p.dlI, p.ulI);
-            links += link(740, yOf(n), 800, yOf(n), p.dlI, p.ulI);
-        }
-
         let nodes = '';
-        nodes += node(20, 80, 200, 52, 'ISP INDIBIZ', 'Telkom · ether1');
-        nodes += node(20, 270, 200, 52, 'ISP OMN', 'Data Buana Nusantara · ether2');
-        nodes += node(380, mtY - 35, 140, 70, 'MIKROTIK', 'Router utama');
+        links += link(184, ispCy[0], 268, mtCy, ports[1].dlI, ports[1].ulI);
+        links += link(184, ispCy[1], 268, mtCy, ports[2].dlI, ports[2].ulI);
+        nodes += node(14, ispCy[0], 170, 56, 'cloud', 'ISP INDIBIZ', 'Telkom', 'isp');
+        nodes += node(14, ispCy[1], 170, 56, 'cloud', 'ISP OMN', 'Data Buana Nusantara', 'isp');
+        nodes += node(268, mtCy, 120, 74, 'router', 'MIKROTIK', 'Router utama', 'core');
+
         for (let n = 1; n <= 8; n++) {
             const p = ports[n];
-            const subs = PORT_LAYOUT[n].subs;
-            const live = p.card ? `↓${analysisMbps(p.live.dl && p.live.dl.now)} ↑${analysisMbps(p.live.ul && p.live.ul.now)} Mbps` : 'tidak ada data';
-            nodes += node(550, yOf(n) - 22, 190, 44, `Ether ${n} · ${PORT_LAYOUT[n].short}`, live, 'port');
-            const first = clip(subs[0].text, 27);
-            const sub = subs.length > 1 ? `${subs.length} jalur/perangkat` : 'perangkat';
-            nodes += node(800, yOf(n) - 22, 185, 44, first, sub);
+            links += link(388, mtCy, 440, portCy[n], p.dlI, p.ulI);
+            const portLive = p.card ? `${liveTxt(p.live.dl && p.live.dl.now, p.live.ul && p.live.ul.now)} Mbps` : 'tidak ada data';
+            nodes += node(440, portCy[n], 220, 50, 'switch', `Ether ${n} · ${PORT_LAYOUT[n].short}`, portLive, p.card ? 'port on' : 'port');
+
+            PORT_LAYOUT[n].subs.forEach((s, i) => {
+                const sc = s.match ? analysisFindCard(trafficCards, s.match) : null;
+                const sl = sc ? analysisLive(sc, times) : null;
+                let dlI = p.dlI;
+                let ulI = p.ulI;
+                let live = '';
+                if (sl) {
+                    const ref = Math.max(sl.dl && sl.dl.st ? sl.dl.st.max : 0, sl.ul && sl.ul.st ? sl.ul.st.max : 0) || 1;
+                    dlI = Math.min(1, ((sl.dl && sl.dl.now) || 0) / ref);
+                    ulI = Math.min(1, ((sl.ul && sl.ul.now) || 0) / ref);
+                    live = liveTxt(sl.dl && sl.dl.now, sl.ul && sl.ul.now);
+                }
+                const [title, detail] = splitText(s.text);
+                links += link(660, portCy[n], 730, devCy[n][i], dlI, ulI);
+                nodes += devNode(730, devCy[n][i], 260, DEV_H, s.icon, clip(title, 19), clip(detail, 40), live, dlI + ulI > 0.005);
+            });
         }
 
-        const topo = `<svg class="topo" viewBox="0 0 1000 480" role="img" aria-label="Topologi distribusi internet per port">${links}${nodes}</svg>`;
+        const defs = `<defs>
+            <symbol id="ico-cloud" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.2 9.5 4.5 4.5 0 0 0 7 18z"/></symbol>
+            <symbol id="ico-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></g></symbol>
+            <symbol id="ico-router" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="12" width="18" height="6" rx="2"/><path d="M7 15h.01M10 15h.01M8 12V6m8 6V6"/></g></symbol>
+            <symbol id="ico-switch" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="8" width="20" height="8" rx="2"/><path d="M6 12h.01M9 12h.01M12 12h.01M15 12h.01M18 12h.01"/></g></symbol>
+            <symbol id="ico-server" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="3" width="16" height="7" rx="1.5"/><rect x="4" y="14" width="16" height="7" rx="1.5"/><path d="M8 6.5h.01M8 17.5h.01"/></g></symbol>
+            <symbol id="ico-storage" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5.5" rx="8" ry="2.5"/><path d="M4 5.5v13c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5v-13M4 12c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5"/></g></symbol>
+            <symbol id="ico-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 8h11v8H3z"/><path d="M14 11l7-4v10l-7-4"/></g></symbol>
+            <symbol id="ico-wifi" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></g></symbol>
+            <symbol id="ico-pc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></g></symbol>
+            <symbol id="ico-building" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6M9 11h.01M15 11h.01"/></g></symbol>
+        </defs>`;
+
+        const topo = `<svg class="topo" viewBox="0 0 1000 ${Math.ceil(H)}" role="img" aria-label="Topologi distribusi internet per port">${defs}${links}${nodes}</svg>`;
 
         // 3. Kartu per port: jalur yang dilayani + nilai live tiap jalur.
         const portCards = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
