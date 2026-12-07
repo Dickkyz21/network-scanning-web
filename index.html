@@ -404,7 +404,8 @@
         .ana-subs li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed var(--border); color: var(--text); }
         .ana-val { font-family: var(--mono); color: var(--title); white-space: nowrap; }
         .ana-chip { font-size: 11.5px; font-weight: 600; }
-        .topo { width: 100%; height: 540px; display: block; }
+        .topo-wrap { width: 100%; overflow-x: auto; }
+        .topo { width: 100%; height: auto; min-width: 880px; display: block; }
         .topo .topo-node rect { fill: none; stroke: var(--border); stroke-width: 1.2; }
         .topo .topo-node.port rect { stroke: var(--accent); }
         .topo .t-title { font-size: 12px; font-weight: 700; fill: var(--title); }
@@ -416,7 +417,6 @@
         @keyframes flowRun { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -16px; } }
         @media (prefers-reduced-motion: reduce) { .flow-link { animation: none; } }
         @media (max-width: 900px) {
-            .topo { height: 460px; }
             .ana-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .ana-port-grid { grid-template-columns: 1fr; }
         }
@@ -1843,10 +1843,23 @@
         const trafficCards = cards.filter((c) => c.traffic);
         const findings = [];
 
+        // Dari beberapa kandidat kartu, pilih yang paling aktif (bukan yang kebetulan pertama).
+        const bestCard = (list) => {
+            let best = null;
+            let bestScore = -1;
+            list.forEach((c) => {
+                const l = analysisLive(c, times);
+                const score = ((l.dl && l.dl.st) ? l.dl.st.bytes : 0) + ((l.ul && l.ul.st) ? l.ul.st.bytes : 0);
+                if (score > bestScore) { best = c; bestScore = score; }
+            });
+            return best;
+        };
+        const findSubCard = (keys) => bestCard(trafficCards.filter((c) => keys.some((k) => String(c.title || '').toUpperCase().includes(k))));
+
         // 1. Kondisi tiap port Ethernet 1–8.
         const ports = {};
         for (let n = 1; n <= 8; n++) {
-            const card = trafficCards.find((c) => c.group === 'ETHERNET' && c.port === n) || null;
+            const card = bestCard(trafficCards.filter((c) => c.group === 'ETHERNET' && c.port === n));
             const live = analysisLive(card, times);
             const ref = PORT_CAPACITY_BPS[n] || Math.max((live && live.dl && live.dl.st ? live.dl.st.max : 0), (live && live.ul && live.ul.st ? live.ul.st.max : 0)) || 1;
             const dlI = Math.min(1, ((live && live.dl && live.dl.now) || 0) / ref);
@@ -1915,7 +1928,8 @@
                 <text x="${x + 34}" y="${cy - 2}" class="t-title">${escapeHtml(title)}</text>
                 <text x="${x + 34}" y="${cy + 12}" class="t-sub">${escapeHtml(line)}</text>
             </g>`;
-        const devNode = (x, cy, w, h, icon, title, line, live, on) => `<g class="topo-node dev${on ? ' on' : ''}">
+        const devNode = (x, cy, w, h, icon, title, line, live, on, tip = '') => `<g class="topo-node dev${on ? ' on' : ''}">
+                <title>${escapeHtml(tip)}</title>
                 <rect x="${x}" y="${cy - h / 2}" width="${w}" height="${h}" rx="7"/>
                 <use href="#ico-${icon}" x="${x + 10}" y="${cy - 8}" width="16" height="16" class="ico"/>
                 <text x="${x + 34}" y="${cy - 2}" class="t-title">${escapeHtml(title)}</text>
@@ -1933,21 +1947,21 @@
 
         let links = '';
         let nodes = '';
-        links += link(184, ispCy[0], 268, mtCy, ports[1].dlI, ports[1].ulI);
-        links += link(184, ispCy[1], 268, mtCy, ports[2].dlI, ports[2].ulI);
-        nodes += colHead(14, 'UPLINK ISP') + colHead(268, 'ROUTER') + colHead(440, 'PORT ETHERNET') + colHead(730, 'PERANGKAT / JALUR');
-        nodes += node(14, ispCy[0], 170, 50, 'cloud', 'ISP INDIBIZ', 'Telkom · ether1', 'isp');
-        nodes += node(14, ispCy[1], 170, 50, 'cloud', 'ISP OMN', 'Data Buana Nusantara · ether2', 'isp');
-        nodes += node(268, mtCy, 120, 64, 'router', 'MIKROTIK', 'Router utama', 'core');
+        links += link(214, ispCy[0], 400, mtCy, ports[1].dlI, ports[1].ulI);
+        links += link(214, ispCy[1], 400, mtCy, ports[2].dlI, ports[2].ulI);
+        nodes += colHead(14, 'UPLINK ISP') + colHead(400, 'ROUTER') + colHead(640, 'PORT ETHERNET') + colHead(1040, 'PERANGKAT / JALUR');
+        nodes += node(14, ispCy[0], 200, 50, 'cloud', 'ISP INDIBIZ', 'Telkom · ether1', 'isp');
+        nodes += node(14, ispCy[1], 200, 50, 'cloud', 'ISP OMN', 'Data Buana Nusantara · ether2', 'isp');
+        nodes += node(400, mtCy, 130, 64, 'router', 'MIKROTIK', 'Router utama', 'core');
 
         for (let n = 1; n <= 8; n++) {
             const p = ports[n];
-            links += link(388, mtCy, 440, portCy[n], p.dlI, p.ulI);
+            links += link(530, mtCy, 640, portCy[n], p.dlI, p.ulI);
             const portLive = p.card ? `${liveTxt(p.live.dl && p.live.dl.now, p.live.ul && p.live.ul.now)} Mbps` : 'tidak ada data';
-            nodes += node(440, portCy[n], 220, 44, 'switch', `Ether ${n} · ${PORT_LAYOUT[n].short}`, portLive, p.card ? 'port on' : 'port');
+            nodes += node(640, portCy[n], 260, 44, 'switch', `Ether ${n} · ${PORT_LAYOUT[n].short}`, portLive, p.card ? 'port on' : 'port');
 
             PORT_LAYOUT[n].subs.forEach((s, i) => {
-                const sc = s.match ? analysisFindCard(trafficCards, s.match) : null;
+                const sc = s.match ? findSubCard(s.match) : null;
                 const sl = s.match ? (sc ? analysisLive(sc, times) : null) : p.live;
                 let dlI = p.dlI;
                 let ulI = p.ulI;
@@ -1961,8 +1975,8 @@
                     live = liveTxt(sl.dl && sl.dl.now, sl.ul && sl.ul.now);
                 }
                 const [title, detail] = splitText(s.text);
-                links += link(660, portCy[n], 730, devCy[n][i], dlI, ulI);
-                nodes += devNode(730, devCy[n][i], 260, DEV_H, s.icon, clip(title, 19), clip(detail, 40), live, dlI + ulI > 0.005);
+                links += link(900, portCy[n], 1040, devCy[n][i], dlI, ulI);
+                nodes += devNode(1040, devCy[n][i], 346, DEV_H, s.icon, clip(title, 30), clip(detail, 56), live, dlI + ulI > 0.005, sc ? `Sumber: ${sc.title}` : `Mengikuti ${PORT_LAYOUT[n].short}`);
             });
         }
 
@@ -1979,14 +1993,14 @@
             <symbol id="ico-building" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6M9 11h.01M15 11h.01"/></g></symbol>
         </defs>`;
 
-        const topo = `<svg class="topo" viewBox="0 0 1000 ${Math.ceil(H)}" role="img" aria-label="Topologi distribusi internet per port">${defs}${links}${nodes}</svg>`;
+        const topo = `<div class="topo-wrap"><svg class="topo" viewBox="0 0 1400 ${Math.ceil(H)}" role="img" aria-label="Topologi distribusi internet per port">${defs}${links}${nodes}</svg></div>`;
 
         // 3. Kartu per port: jalur yang dilayani + nilai live tiap jalur.
         const portCards = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
             const p = ports[n];
             const L = PORT_LAYOUT[n];
             const subsHtml = L.subs.map((sub) => {
-                const sl = sub.match ? analysisLive(analysisFindCard(trafficCards, sub.match), times) : p.live;
+                const sl = sub.match ? analysisLive(findSubCard(sub.match), times) : p.live;
                 const val = sl ? `↓ ${analysisMbps(sl.dl && sl.dl.now)} · ↑ ${analysisMbps(sl.ul && sl.ul.now)} Mbps` : '—';
                 return `<li><span>${escapeHtml(sub.text)}</span><span class="ana-val">${val}</span></li>`;
             }).join('');
