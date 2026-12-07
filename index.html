@@ -380,13 +380,13 @@
         #cctvGrid .iface-group .cctv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 
         /* ---------- History 24 jam ---------- */
-        .hist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+        .hist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 12px; }
         .hist-card { background: var(--item-bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; min-width: 0; }
         .hist-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
         .hist-title { font-size: 12.5px; font-weight: 700; color: var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
         .hist-now { font-family: var(--mono); font-size: 11px; color: var(--text); white-space: nowrap; }
         .hist-now b { color: var(--title); font-weight: 700; }
-        .hist-chart { position: relative; height: 170px; width: 100%; }
+        .hist-chart { position: relative; height: 210px; width: 100%; }
         .hist-empty { color: var(--text); padding: 24px; text-align: center; font-size: 13px; }
     </style>
 </head>
@@ -1331,18 +1331,13 @@
         });
     }
 
-    // Rx dan Tx digabung dalam satu kartu per interface; item lain satu kartu per item.
+    // Setiap arah (Rx / Tx) punya grafik sendiri agar garisnya tidak saling menimpa.
     function buildHistoryCards(series) {
-        const cards = new Map();
-        series.forEach((s) => {
-            const key = s.dir ? `${s.group}|${s.base}` : `${s.group}|${s.id}`;
-            if (!cards.has(key)) {
-                cards.set(key, { group: s.group, title: s.dir ? s.base : s.label, unit: s.unit, series: [] });
-            }
-            cards.get(key).series.push(s);
+        return series.map((s) => {
+            const title = s.dir === 'Rx' ? `${s.base} · Download (Rx)`
+                : (s.dir === 'Tx' ? `${s.base} · Upload (Tx)` : s.label);
+            return { group: s.group, title, unit: s.unit, series: [s] };
         });
-        cards.forEach((card) => card.series.sort((a, b) => (a.dir === 'Tx') - (b.dir === 'Tx')));
-        return [...cards.values()];
     }
 
     function renderHistory(data) {
@@ -1389,7 +1384,7 @@
             const canvas = document.getElementById(canvasId);
             if (!canvas) return;
             const datasets = card.series.map((s) => ({
-                label: s.dir === 'Rx' ? 'Rx (DL)' : (s.dir === 'Tx' ? 'Tx (UL)' : s.label),
+                label: s.dir === 'Rx' ? 'Download (Rx)' : (s.dir === 'Tx' ? 'Upload (Tx)' : s.label),
                 data: s.values.map((v) => histToDisplay(v, s.unit)),
                 borderColor: s.dir === 'Tx' ? HIST_TX_COLOR : (s.dir === 'Rx' ? HIST_RX_COLOR : HIST_OTHER_COLOR),
                 backgroundColor: 'transparent',
@@ -1402,7 +1397,7 @@
             historyState.charts.push(new Chart(canvas.getContext('2d'), {
                 type: 'line',
                 data: { labels: data.times.map(histTimeLabel), datasets },
-                options: histChartOptions(card.unit, datasets.length > 1)
+                options: histChartOptions(card.unit, false)
             }));
         });
     }

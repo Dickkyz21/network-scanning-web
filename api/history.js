@@ -174,7 +174,19 @@ export default async function handler(req, res) {
             });
         }
 
-        series.sort((a, b) =>
+        // Nama interface yang sama bisa muncul di lebih dari satu item/host (mis. duplikat template).
+        // Hanya satu series per (kelompok, interface, arah) yang ditampilkan: yang datanya paling lengkap.
+        const bestByKey = new Map();
+        for (const s of series) {
+            const key = `${s.group}|${s.base}|${s.dir || s.id}`;
+            const filled = s.values.reduce((n, v) => n + (v === null ? 0 : 1), 0);
+            const current = bestByKey.get(key);
+            if (!current || filled > current.filled) bestByKey.set(key, { series: s, filled });
+        }
+        const uniqueSeries = [...bestByKey.values()].map((entry) => entry.series);
+        const duplicatesRemoved = series.length - uniqueSeries.length;
+
+        uniqueSeries.sort((a, b) =>
             GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group)
             || a.base.localeCompare(b.base, 'id')
             || (a.dir || '').localeCompare(b.dir || '')
@@ -186,7 +198,8 @@ export default async function handler(req, res) {
             to: now * 1000,
             bucketMinutes: BUCKET_SECONDS / 60,
             times: Array.from({ length: BUCKET_COUNT }, (_, i) => (from + i * BUCKET_SECONDS) * 1000),
-            series
+            duplicatesRemoved,
+            series: uniqueSeries
         });
     } catch (error) {
         res.status(500).json({ error: 'Gagal mengambil history Zabbix', details: error.message });
