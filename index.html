@@ -1347,10 +1347,13 @@
 
     // Rx dan Tx satu interface digabung dalam satu kartu; item lain satu kartu per item.
     function histPortInfo(title) {
-        const known = ETHER_PORT_INFO[title];
-        if (known) return known;
-        const m = /ether\s*(\d+)/i.exec(title || '');
-        return m ? { port: parseInt(m[1], 10), name: title } : null;
+        let port = ETHER_PORT_BY_TITLE[title] || null;
+        if (!port) {
+            const m = /ether\s*(\d+)/i.exec(title || '');
+            port = m ? parseInt(m[1], 10) : null;
+        }
+        if (!port) return null;
+        return { port, name: ETHER_PORT_LABELS[port] || title };
     }
 
     function buildHistoryCards(series) {
@@ -1434,15 +1437,19 @@
     // Sisi LAN (VLAN, port ke segmen lokal, NAS): arahnya terbalik, Rx router = Upload.
     const UPLINK_PORTS = [1, 2];
     // Nama port sesuai label Zabbix. ether1 = Backup (Indibiz), ether2 = Internet Utama.
-    const ETHER_PORT_INFO = {
-        'INDIBIZ': { port: 1, name: 'Backup (Indibiz)' },
-        'OMN': { port: 2, name: 'Internet Utama' },
-        'WEBHOSTING': { port: 3, name: 'WEBHOSTING' },
-        'TOKO/MKT': { port: 4, name: 'TOKO/MARKETING' },
-        'NASS': { port: 5, name: 'NASS' },
-        'MESS PUTRI': { port: 6, name: 'MESS PUTRI' },
-        'Meeting Kantin': { port: 7, name: 'Meeting Kantin' }
+    // Nama tampilan per nomor port (ditambah keterangan jalur/perangkat).
+    const ETHER_PORT_LABELS = {
+        1: 'Backup (Indibiz)',
+        2: 'Internet Utama (OMN)',
+        3: 'WEBHOSTING',
+        4: 'TOKO/MARKETING (Wifi : Live & Rumah atas, PC Admin Marketing, PC DESIGN, PC HOSTLIVE)',
+        5: 'NASS (Lokal Penyimpanan)',
+        6: 'MESS PUTRI (Rumah Timur)',
+        7: 'Meeting/Kantin (LAN)',
+        8: 'ether8-LOKAL DAFFI (CCTV, PC Staff/ADMIN, Wifi : Daffi1 & Daffi4, PC Gudang)'
     };
+    // Judul traffic Zabbix yang sudah dikenali -> nomor port.
+    const ETHER_PORT_BY_TITLE = { 'INDIBIZ': 1, 'OMN': 2, 'WEBHOSTING': 3, 'TOKO/MKT': 4, 'NASS': 5, 'MESS PUTRI': 6, 'Meeting Kantin': 7 };
 
     function histDirectionRows(card) {
         if (!card.traffic) return [];
