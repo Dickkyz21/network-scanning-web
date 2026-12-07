@@ -1529,6 +1529,26 @@
             else if (!r.source) body = '<div class="hist-empty">Mode WISP: trafik tidak bisa dibaca dari router ini karena tersambung ke WiFi lain.</div>';
             else body = '<div class="hist-empty">Belum ada data trafik untuk jalur ini.</div>';
 
+            // Tabel Download/Upload: Min, Maks, Rata-rata, Terakhir (sama seperti kartu history).
+            let statsTable = '';
+            if (card) {
+                const statRows = histDirectionRows(card).map((row) => {
+                    const st = histStats(row.s.values);
+                    const cell = (v) => (st ? escapeHtml(histFormat(v, row.s.unit)) : '—');
+                    return `<tr>
+                        <td><span class="hist-dot" style="background:${row.color}"></span>${escapeHtml(row.label)}</td>
+                        <td>${st ? cell(st.min) : '—'}</td>
+                        <td>${st ? cell(st.max) : '—'}</td>
+                        <td>${st ? cell(st.avg) : '—'}</td>
+                        <td>${st ? cell(st.last) : '—'}</td>
+                    </tr>`;
+                }).join('');
+                statsTable = `<table class="hist-stats">
+                    <thead><tr><th>Item</th><th>Min</th><th>Maks</th><th>Rata-rata</th><th>Terakhir</th></tr></thead>
+                    <tbody>${statRows}</tbody>
+                </table>`;
+            }
+
             return `<div class="hist-card">
                 <div class="hist-head"><span class="hist-title">${escapeHtml(r.name)}</span><span class="hist-period">${escapeHtml(r.brand)}</span></div>
                 <div class="rw-info">
@@ -1538,6 +1558,7 @@
                     <div><span>IP</span><b>${r.ip ? escapeHtml(r.ip) : 'belum diisi'}</b></div>
                 </div>
                 ${body}
+                ${statsTable}
             </div>`;
         }).join('');
         const html = `<div class="hist-pane" data-group="WIFI"><section class="section-card">
