@@ -396,6 +396,13 @@
         .hist-stats td:first-child { color: var(--text); }
         .hist-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
         .hist-empty { color: var(--text); padding: 24px; text-align: center; font-size: 13px; }
+        .hist-tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+        .hist-tab { background: transparent; border: none; border-bottom: 2px solid transparent; color: var(--text); padding: 9px 14px; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600; margin-bottom: -1px; }
+        .hist-tab:hover { color: var(--title); }
+        .hist-tab.active { color: var(--title); border-bottom-color: var(--accent); }
+        .hist-tab-count { font-family: var(--mono); font-size: 11px; color: var(--accent); margin-left: 6px; }
+        .hist-pane { display: none; }
+        .hist-pane.active { display: block; }
     </style>
 </head>
 <body>
@@ -1271,7 +1278,7 @@
     const HIST_DOWN_COLOR = '#22c55e';
     const HIST_UP_COLOR = '#1d6fd9';
     const HIST_OTHER_COLOR = '#a78bfa';
-    const historyState = { data: null, charts: [], lastFetchAt: 0, loading: false };
+    const historyState = { data: null, charts: [], lastFetchAt: 0, loading: false, activeGroup: null };
 
     function histUnit(unit) {
         return HIST_UNITS[unit] || { scale: 1, label: unit || '', digits: 2 };
@@ -1480,7 +1487,7 @@
                 return histCardHtml(card, canvasId);
             }).join('');
 
-            return `<section class="section-card">
+            return `<div class="hist-pane" data-group="${section.group}"><section class="section-card">
                 <div class="section-title">
                     <div>
                         <h3>${escapeHtml(section.title)}<span class="iface-group-count">${sectionCards.length}</span></h3>
@@ -1488,16 +1495,41 @@
                     </div>
                 </div>
                 <div class="hist-grid">${cardsHtml}</div>
-            </section>`;
+            </section></div>`;
         }).join('');
 
-        content.innerHTML = sectionsHtml || '<section class="section-card"><div class="hist-empty">Tidak ada data history untuk 24 jam terakhir.</div></section>';
+        const visibleSections = HISTORY_SECTIONS.filter((sec) => cards.some((c) => c.group === sec.group));
+        const tabsHtml = `<div class="hist-tabs">${visibleSections.map((sec) => {
+            const count = cards.filter((c) => c.group === sec.group).length;
+            return `<button class="hist-tab" data-group="${sec.group}" onclick="selectHistoryGroup('${sec.group}')">${escapeHtml(sec.title)}<span class="hist-tab-count">${count}</span></button>`;
+        }).join('')}</div>`;
+
+        content.innerHTML = sectionsHtml
+            ? tabsHtml + sectionsHtml
+            : '<section class="section-card"><div class="hist-empty">Tidak ada data history untuk 24 jam terakhir.</div></section>';
 
         pending.forEach(({ canvasId, card }) => {
             const canvas = document.getElementById(canvasId);
             if (!canvas) return;
             historyState.charts.push(createHistoryChart(canvas, card, data.times));
         });
+
+        const keep = visibleSections.some((sec) => sec.group === historyState.activeGroup);
+        selectHistoryGroup(keep ? historyState.activeGroup : (visibleSections[0] || {}).group);
+    }
+
+    // Menampilkan satu seksi saja agar halaman tidak perlu di-scroll.
+    function selectHistoryGroup(group) {
+        if (!group) return;
+        historyState.activeGroup = group;
+        document.querySelectorAll('#historyContent .hist-pane').forEach((pane) => {
+            pane.classList.toggle('active', pane.dataset.group === group);
+        });
+        document.querySelectorAll('#historyContent .hist-tab').forEach((tab) => {
+            tab.classList.toggle('active', tab.dataset.group === group);
+        });
+        // Grafik yang dibuat saat panel tersembunyi perlu diukur ulang setelah tampil.
+        requestAnimationFrame(resizeHistoryCharts);
     }
 
     async function fetchHistoryData(force = false) {
