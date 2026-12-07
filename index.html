@@ -1787,7 +1787,7 @@
         3: { short: 'WEBHOSTING', name: 'WEBHOSTING', subs: [{ icon: 'server', text: 'Server web hosting · 192.161.200.13' }] },
         4: { short: 'TOKO/MARKETING', name: 'TOKO/MARKETING', subs: [
             { icon: 'building', text: 'Marketing · 192.168.15.1/24 (Admin, Design, Hostlive)' },
-            { icon: 'wifi', text: 'Wifi Live · Ruijie (192.168.15.49) & Rumah Atas · TP-Link WISP' }
+            { icon: 'wifi', text: 'Wifi Live · Ruijie (192.168.15.49) & Rumah Atas · TP-Link WISP', shared: true }
         ] },
         5: { short: 'NAS', name: 'NASS (Lokal Penyimpanan)', subs: [{ icon: 'storage', text: 'NAS · 192.161.100.2', match: ['NAS'] }] },
         6: { short: 'MESS PUTRI', name: 'MESS PUTRI (Rumah Timur)', subs: [{ icon: 'building', text: 'Mess Putri · 192.168.6.1/24', match: ['MESS PUTRI'] }] },
@@ -1975,7 +1975,7 @@
 
             PORT_LAYOUT[n].subs.forEach((s, i) => {
                 const sc = s.match ? findSubCard(s.match) : null;
-                const sl = s.match ? (sc ? analysisLive(sc, times) : null) : p.live;
+                const sl = s.match ? (sc ? analysisLive(sc, times) : null) : (s.shared ? null : p.live);
                 let dlI = p.dlI;
                 let ulI = p.ulI;
                 let live = '';
@@ -1989,7 +1989,7 @@
                 }
                 const [title, detail] = splitText(s.text);
                 links += link(900, portCy[n], 1040, devCy[n][i], dlI, ulI);
-                nodes += devNode(1040, devCy[n][i], 346, DEV_H, s.icon, clip(title, 30), clip(detail, 56), live, dlI + ulI > 0.005, sc ? `Sumber: ${sc.title}` : `Mengikuti ${PORT_LAYOUT[n].short}`);
+                nodes += devNode(1040, devCy[n][i], 346, DEV_H, s.icon, clip(title, 30), clip(detail, 56), live, dlI + ulI > 0.005, sc ? `Sumber: ${sc.title}` : (s.shared ? `Ikut total ${PORT_LAYOUT[n].short} (tanpa item terpisah)` : `Mengikuti ${PORT_LAYOUT[n].short}`));
             });
         }
 
@@ -2013,8 +2013,8 @@
             const p = ports[n];
             const L = PORT_LAYOUT[n];
             const subsHtml = L.subs.map((sub) => {
-                const sl = sub.match ? analysisLive(findSubCard(sub.match), times) : p.live;
-                const val = sl ? `↓ ${analysisRate(sl.dl && sl.dl.now)} · ↑ ${analysisRate(sl.ul && sl.ul.now)}` : '—';
+                const sl = sub.match ? analysisLive(findSubCard(sub.match), times) : (sub.shared ? null : p.live);
+                const val = sub.shared ? 'ikut total Ether ' + n : (sl ? `↓ ${analysisRate(sl.dl && sl.dl.now)} · ↑ ${analysisRate(sl.ul && sl.ul.now)}` : '—');
                 return `<li><span>${escapeHtml(sub.text)}</span><span class="ana-val">${val}</span></li>`;
             }).join('');
             const status = p.card
