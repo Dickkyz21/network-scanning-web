@@ -40,10 +40,10 @@ export function describeItem(name, host) {
         const base = mapped !== itemName
             ? mapped.replace(/\s(Rx|Tx)$/, '')
             : itemName.replace(/^\s*Interface\s+/i, '').split(':')[0].replace(/\(.*?\)/g, '').trim();
-        const isCctv = /cctv/i.test(itemName);
+        // Traffic VLAN CCTV (mis. [101] / [111]) termasuk grup VLAN; latensi kamera tetap di grup CCTV.
         const isVlan = /vlan/i.test(itemName) || /\[\d+\]/.test(itemName);
         return {
-            group: isCctv ? 'CCTV' : (isVlan ? 'VLAN' : 'ETHERNET'),
+            group: isVlan ? 'VLAN' : 'ETHERNET',
             base,
             label: `${base} ${dir}`,
             dir,

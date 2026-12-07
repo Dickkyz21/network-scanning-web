@@ -1253,8 +1253,8 @@
     const HISTORY_MIN_FETCH_GAP_MS = 60 * 1000;
     const HISTORY_SECTIONS = [
         { group: 'ETHERNET', title: 'Port Ethernet', desc: 'Traffic Rx/Tx per port fisik router (ether1–ether7) dan bridge NAS' },
-        { group: 'VLAN', title: 'VLAN', desc: 'Traffic Rx/Tx per sub-interface VLAN (kecuali VLAN CCTV)' },
-        { group: 'CCTV', title: 'CCTV', desc: 'Traffic VLAN CCTV dan latensi (ICMP) per kamera' },
+        { group: 'VLAN', title: 'VLAN', desc: 'Traffic per sub-interface VLAN, termasuk VLAN CCTV-01 dan CCTV-11' },
+        { group: 'CCTV', title: 'CCTV', desc: 'Latensi (ICMP) per kamera' },
         { group: 'ROUTER', title: 'Router MikroTik', desc: 'CPU, memori, dan suhu router' },
         { group: 'LATENSI', title: 'Latensi perangkat', desc: 'ICMP response time perangkat non-CCTV' },
         { group: 'LAINNYA', title: 'Lainnya', desc: 'Item lain yang cocok dengan filter' }
@@ -1268,8 +1268,8 @@
         C: { scale: 1, label: '°C', digits: 1 },
         '°C': { scale: 1, label: '°C', digits: 1 }
     };
-    const HIST_RX_COLOR = '#22c55e';
-    const HIST_TX_COLOR = '#1d6fd9';
+    const HIST_DOWN_COLOR = '#22c55e';
+    const HIST_UP_COLOR = '#1d6fd9';
     const HIST_OTHER_COLOR = '#a78bfa';
     const historyState = { data: null, charts: [], lastFetchAt: 0, loading: false };
 
@@ -1320,8 +1320,8 @@
     }
 
     // Warna & isian gaya MRTG: input (Rx) di atas nol, output (Tx) di bawah nol.
-    const HIST_RX_FILL = 'rgba(34, 197, 94, 0.55)';
-    const HIST_TX_FILL = 'rgba(29, 111, 217, 0.65)';
+    const HIST_DOWN_FILL = 'rgba(34, 197, 94, 0.55)';
+    const HIST_UP_FILL = 'rgba(29, 111, 217, 0.65)';
     const HIST_OTHER_FILL = 'rgba(167, 139, 250, 0.35)';
 
     // Rx dan Tx satu interface digabung dalam satu kartu; item lain satu kartu per item.
@@ -1386,14 +1386,31 @@
         };
     }
 
+    // Arah tampilan mengikuti sudut pandang pengguna, bukan MikroTik.
+    // Port uplink ISP: Rx router = Download, Tx = Upload.
+    // Sisi LAN (VLAN, port ke segmen lokal, NAS): arahnya terbalik, Rx router = Upload.
+    const UPLINK_BASES = ['INDIBIZ', 'OMN'];
+
+    function histDirectionRows(card) {
+        if (!card.traffic) return [];
+        const uplink = card.group === 'ETHERNET' && UPLINK_BASES.includes(card.title);
+        const download = uplink ? card.rx : card.tx;
+        const upload = uplink ? card.tx : card.rx;
+        return [
+            { label: 'Download', color: HIST_DOWN_COLOR, fill: HIST_DOWN_FILL, s: download },
+            { label: 'Upload', color: HIST_UP_COLOR, fill: HIST_UP_FILL, s: upload }
+        ].filter((r) => r.s);
+    }
+
     function histCardHtml(card, canvasId) {
-        const rows = card.series.map((s) => {
-            const st = histStats(s.values);
-            const label = s.dir === 'Rx' ? 'Input (Rx)' : (s.dir === 'Tx' ? 'Output (Tx)' : s.label);
-            const color = s.dir === 'Tx' ? HIST_TX_COLOR : (s.dir === 'Rx' ? HIST_RX_COLOR : HIST_OTHER_COLOR);
-            const cell = (v) => (st ? escapeHtml(histFormat(v, s.unit)) : '—');
+        const rowSources = card.traffic
+            ? histDirectionRows(card)
+            : card.series.map((s) => ({ label: s.label, color: HIST_OTHER_COLOR, s }));
+        const rows = rowSources.map((r) => {
+            const st = histStats(r.s.values);
+            const cell = (v) => (st ? escapeHtml(histFormat(v, r.s.unit)) : '—');
             return `<tr>
-                <td><span class="hist-dot" style="background:${color}"></span>${escapeHtml(label)}</td>
+                <td><span class="hist-dot" style="background:${r.color}"></span>${escapeHtml(r.label)}</td>
                 <td>${st ? cell(st.min) : '—'}</td>
                 <td>${st ? cell(st.max) : '—'}</td>
                 <td>${st ? cell(st.avg) : '—'}</td>
@@ -1417,19 +1434,22 @@
         const ctx = canvas.getContext('2d');
         const labels = times.map(histTimeLabel);
         if (card.traffic) {
-            const rx = card.rx ? card.rx.values.map((v) => histToDisplay(v, card.unit)) : [];
-            const tx = card.tx ? card.tx.values.map((v) => histToDisplay(v, card.unit)) : [];
-            const mirroredTx = tx.map((v) => (v === null ? null : -v));
+            const rows = histDirectionRows(card);
+            const dl = rows.find((r) => r.label === 'Download');
+            const ul = rows.find((r) => r.label === 'Upload');
+            const downVals = dl ? dl.s.values.map((v) => histToDisplay(v, card.unit)) : [];
+            const upVals = ul ? ul.s.values.map((v) => histToDisplay(v, card.unit)) : [];
+            const mirroredUp = upVals.map((v) => (v === null ? null : -v));
             return new Chart(ctx, {
                 type: 'line',
                 data: {
                     labels,
                     datasets: [
-                        { label: 'Input (Rx)', data: rx, borderColor: HIST_RX_COLOR, backgroundColor: HIST_RX_FILL, fill: 'origin', borderWidth: 1, pointRadius: 0, tension: 0.25, spanGaps: true },
-                        { label: 'Output (Tx)', data: mirroredTx, borderColor: HIST_TX_COLOR, backgroundColor: HIST_TX_FILL, fill: 'origin', borderWidth: 1, pointRadius: 0, tension: 0.25, spanGaps: true }
+                        { label: 'Download', data: downVals, borderColor: HIST_DOWN_COLOR, backgroundColor: HIST_DOWN_FILL, fill: 'origin', borderWidth: 1, pointRadius: 0, tension: 0.25, spanGaps: true },
+                        { label: 'Upload', data: mirroredUp, borderColor: HIST_UP_COLOR, backgroundColor: HIST_UP_FILL, fill: 'origin', borderWidth: 1, pointRadius: 0, tension: 0.25, spanGaps: true }
                     ]
                 },
-                options: histOptions(card.unit, histMirrorLimit(rx, tx))
+                options: histOptions(card.unit, histMirrorLimit(downVals, upVals))
             });
         }
         const s = card.series[0];
