@@ -404,7 +404,7 @@
         .ana-subs li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed var(--border); color: var(--text); }
         .ana-val { font-family: var(--mono); color: var(--title); white-space: nowrap; }
         .ana-chip { font-size: 11.5px; font-weight: 600; }
-        .topo { width: 100%; height: auto; display: block; }
+        .topo { width: 100%; height: 540px; display: block; }
         .topo .topo-node rect { fill: none; stroke: var(--border); stroke-width: 1.2; }
         .topo .topo-node.port rect { stroke: var(--accent); }
         .topo .t-title { font-size: 12px; font-weight: 700; fill: var(--title); }
@@ -416,6 +416,7 @@
         @keyframes flowRun { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -16px; } }
         @media (prefers-reduced-motion: reduce) { .flow-link { animation: none; } }
         @media (max-width: 900px) {
+            .topo { height: 460px; }
             .ana-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .ana-port-grid { grid-template-columns: 1fr; }
         }
@@ -423,6 +424,8 @@
         .topo .isp .ico { color: var(--warn); }
         .topo .core .ico { color: var(--title); }
         .topo .t-live { font-size: 10.5px; font-family: var(--mono); fill: var(--title); }
+        .topo .col-h { font-size: 10px; font-weight: 700; letter-spacing: .08em; fill: var(--text); }
+        .topo .topo-node rect { fill: var(--item-bg); }
         .topo .on .t-sub, .topo .on .t-live { animation: blinkDot 1.6s ease-in-out infinite; }
         .topo .pkt-dl { fill: var(--up); }
         .topo .pkt-ul { fill: #1d6fd9; }
@@ -1872,8 +1875,8 @@
         const totalUl = Object.values(ports).reduce((a, p) => a + ((p.live && p.live.ul && p.live.ul.now) || 0), 0);
 
         // 2. Topologi detail: ikon per fungsi, satu node per perangkat, paket animasi download/upload.
-        const DEV_H = 46, DEV_GAP = 8, GROUP_GAP = 16;
-        let cursorY = 40;
+        const DEV_H = 40, DEV_GAP = 6, GROUP_GAP = 12;
+        let cursorY = 46;
         const portCy = {}, devCy = {};
         for (let n = 1; n <= 8; n++) {
             const count = PORT_LAYOUT[n].subs.length;
@@ -1882,7 +1885,7 @@
             devCy[n] = PORT_LAYOUT[n].subs.map((_, i) => cursorY + i * (DEV_H + DEV_GAP) + DEV_H / 2);
             cursorY += h + GROUP_GAP;
         }
-        const H = cursorY + 20;
+        const H = cursorY + 14;
         const mtCy = H / 2;
         const ispCy = [H * 0.28, H * 0.72];
 
@@ -1907,18 +1910,20 @@
             return out;
         };
         const node = (x, cy, w, h, icon, title, line, cls = '') => `<g class="topo-node ${cls}">
-                <rect x="${x}" y="${cy - h / 2}" width="${w}" height="${h}" rx="8"/>
-                <use href="#ico-${icon}" x="${x + 9}" y="${cy - 9}" width="18" height="18" class="ico"/>
-                <text x="${x + 34}" y="${cy - 3}" class="t-title">${escapeHtml(title)}</text>
+                <rect x="${x}" y="${cy - h / 2}" width="${w}" height="${h}" rx="7"/>
+                <use href="#ico-${icon}" x="${x + 10}" y="${cy - 8}" width="16" height="16" class="ico"/>
+                <text x="${x + 34}" y="${cy - 2}" class="t-title">${escapeHtml(title)}</text>
                 <text x="${x + 34}" y="${cy + 12}" class="t-sub">${escapeHtml(line)}</text>
             </g>`;
         const devNode = (x, cy, w, h, icon, title, line, live, on) => `<g class="topo-node dev${on ? ' on' : ''}">
-                <rect x="${x}" y="${cy - h / 2}" width="${w}" height="${h}" rx="8"/>
-                <use href="#ico-${icon}" x="${x + 9}" y="${cy - 9}" width="18" height="18" class="ico"/>
-                <text x="${x + 34}" y="${cy - 3}" class="t-title">${escapeHtml(title)}</text>
+                <rect x="${x}" y="${cy - h / 2}" width="${w}" height="${h}" rx="7"/>
+                <use href="#ico-${icon}" x="${x + 10}" y="${cy - 8}" width="16" height="16" class="ico"/>
+                <text x="${x + 34}" y="${cy - 2}" class="t-title">${escapeHtml(title)}</text>
                 <text x="${x + 34}" y="${cy + 12}" class="t-sub">${escapeHtml(line)}</text>
-                ${live ? `<text x="${x + w - 10}" y="${cy - 3}" text-anchor="end" class="t-live">${escapeHtml(live)}</text>` : ''}
+                ${live ? `<text x="${x + w - 10}" y="${cy - 2}" text-anchor="end" class="t-live">${escapeHtml(live)}</text>` : ''}
             </g>`;
+        // Label kolom agar diagram mudah dibaca.
+        const colHead = (x, text, anchor = 'start') => `<text x="${x}" y="22" text-anchor="${anchor}" class="col-h">${escapeHtml(text)}</text>`;
         const clip = (text, max) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
         const splitText = (t) => {
             const k = t.indexOf(' · ');
@@ -1930,15 +1935,16 @@
         let nodes = '';
         links += link(184, ispCy[0], 268, mtCy, ports[1].dlI, ports[1].ulI);
         links += link(184, ispCy[1], 268, mtCy, ports[2].dlI, ports[2].ulI);
-        nodes += node(14, ispCy[0], 170, 56, 'cloud', 'ISP INDIBIZ', 'Telkom', 'isp');
-        nodes += node(14, ispCy[1], 170, 56, 'cloud', 'ISP OMN', 'Data Buana Nusantara', 'isp');
-        nodes += node(268, mtCy, 120, 74, 'router', 'MIKROTIK', 'Router utama', 'core');
+        nodes += colHead(14, 'UPLINK ISP') + colHead(268, 'ROUTER') + colHead(440, 'PORT ETHERNET') + colHead(730, 'PERANGKAT / JALUR');
+        nodes += node(14, ispCy[0], 170, 50, 'cloud', 'ISP INDIBIZ', 'Telkom · ether1', 'isp');
+        nodes += node(14, ispCy[1], 170, 50, 'cloud', 'ISP OMN', 'Data Buana Nusantara · ether2', 'isp');
+        nodes += node(268, mtCy, 120, 64, 'router', 'MIKROTIK', 'Router utama', 'core');
 
         for (let n = 1; n <= 8; n++) {
             const p = ports[n];
             links += link(388, mtCy, 440, portCy[n], p.dlI, p.ulI);
             const portLive = p.card ? `${liveTxt(p.live.dl && p.live.dl.now, p.live.ul && p.live.ul.now)} Mbps` : 'tidak ada data';
-            nodes += node(440, portCy[n], 220, 50, 'switch', `Ether ${n} · ${PORT_LAYOUT[n].short}`, portLive, p.card ? 'port on' : 'port');
+            nodes += node(440, portCy[n], 220, 44, 'switch', `Ether ${n} · ${PORT_LAYOUT[n].short}`, portLive, p.card ? 'port on' : 'port');
 
             PORT_LAYOUT[n].subs.forEach((s, i) => {
                 const sc = s.match ? analysisFindCard(trafficCards, s.match) : null;
