@@ -1783,17 +1783,16 @@
         2: { short: 'OMN', name: 'Internet Utama (OMN)', subs: [{ icon: 'globe', text: 'Internet · jalur utama (Data Buana Nusantara)' }] },
         3: { short: 'WEBHOSTING', name: 'WEBHOSTING', subs: [{ icon: 'server', text: 'Server web hosting · 192.161.200.13' }] },
         4: { short: 'TOKO/MARKETING', name: 'TOKO/MARKETING', subs: [
-            { icon: 'building', text: 'Marketing · 192.168.15.1/24' },
-            { icon: 'wifi', text: 'Wifi Live & Rumah Atas · Ruijie / TP-Link WISP' },
-            { icon: 'pc', text: 'PC Marketing · Admin, Design, Hostlive' }
+            { icon: 'building', text: 'Marketing · 192.168.15.1/24 (Admin, Design, Hostlive)' },
+            { icon: 'wifi', text: 'Wifi Live · Ruijie (192.168.15.49) & Rumah Atas · TP-Link WISP' }
         ] },
         5: { short: 'NAS', name: 'NASS (Lokal Penyimpanan)', subs: [{ icon: 'storage', text: 'NAS · 192.161.100.2', match: ['NAS'] }] },
         6: { short: 'MESS PUTRI', name: 'MESS PUTRI (Rumah Timur)', subs: [{ icon: 'building', text: 'Mess Putri · 192.168.6.1/24', match: ['MESS PUTRI'] }] },
         7: { short: 'KANTIN', name: 'Meeting/Kantin (LAN)', subs: [{ icon: 'building', text: 'Kantin / Meeting · 192.168.7.1/24', match: ['KANTIN', 'MEETING'] }] },
         8: { short: 'LOKAL DAFFI', name: 'ether8-LOKAL DAFFI', subs: [
             { icon: 'pc', text: 'PC Staff/Admin & PC Gudang · 10.10.161.1/24', match: ['PC'] },
-            { icon: 'wifi', text: 'WIFI.ID · 10.11.0.1/23 (Daffi1, Daffi2, Daffi4, iot_ext)', match: ['WIFI'] },
-            { icon: 'cam', text: 'CCTV Segmen 0 · 192.168.0.1/24 (VLAN CCTV-01)', match: ['CCTV-01'] },
+            { icon: 'wifi', text: 'VLAN WIFI.ID · 10.11.0.1/23 → Daffi1 Ruijie (10.11.0.3) & Daffi2 · TP-Link WISP', match: ['WIFI'] },
+            { icon: 'cam', text: 'CCTV Segmen 0 · 192.168.0.1/24 (VLAN CCTV-01) → WIFI Daffi4 Ruijie (192.168.0.250) & iot_ext · TOTO-Link WISP', match: ['CCTV-01'] },
             { icon: 'cam', text: 'CCTV Segmen 1 · 192.168.1.1/24 (VLAN CCTV-11)', match: ['CCTV-11'] }
         ] }
     };
@@ -1943,14 +1942,16 @@
 
             PORT_LAYOUT[n].subs.forEach((s, i) => {
                 const sc = s.match ? analysisFindCard(trafficCards, s.match) : null;
-                const sl = sc ? analysisLive(sc, times) : null;
+                const sl = s.match ? (sc ? analysisLive(sc, times) : null) : p.live;
                 let dlI = p.dlI;
                 let ulI = p.ulI;
                 let live = '';
                 if (sl) {
-                    const ref = Math.max(sl.dl && sl.dl.st ? sl.dl.st.max : 0, sl.ul && sl.ul.st ? sl.ul.st.max : 0) || 1;
-                    dlI = Math.min(1, ((sl.dl && sl.dl.now) || 0) / ref);
-                    ulI = Math.min(1, ((sl.ul && sl.ul.now) || 0) / ref);
+                    if (sc) {
+                        const ref = Math.max(sl.dl && sl.dl.st ? sl.dl.st.max : 0, sl.ul && sl.ul.st ? sl.ul.st.max : 0) || 1;
+                        dlI = Math.min(1, ((sl.dl && sl.dl.now) || 0) / ref);
+                        ulI = Math.min(1, ((sl.ul && sl.ul.now) || 0) / ref);
+                    }
                     live = liveTxt(sl.dl && sl.dl.now, sl.ul && sl.ul.now);
                 }
                 const [title, detail] = splitText(s.text);
@@ -1979,7 +1980,7 @@
             const p = ports[n];
             const L = PORT_LAYOUT[n];
             const subsHtml = L.subs.map((sub) => {
-                const sl = analysisLive(sub.match ? analysisFindCard(trafficCards, sub.match) : null, times);
+                const sl = sub.match ? analysisLive(analysisFindCard(trafficCards, sub.match), times) : p.live;
                 const val = sl ? `↓ ${analysisMbps(sl.dl && sl.dl.now)} · ↑ ${analysisMbps(sl.ul && sl.ul.now)} Mbps` : '—';
                 return `<li><span>${escapeHtml(sub.text)}</span><span class="ana-val">${val}</span></li>`;
             }).join('');
