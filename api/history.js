@@ -179,9 +179,14 @@ export default async function handler(req, res) {
         const bestByKey = new Map();
         for (const s of series) {
             const key = `${s.group}|${s.base}|${s.dir || s.id}`;
+            // Utamakan seri yang benar-benar berisi trafik (nilai > 0); nol penuh dari item duplikat
+            // tidak boleh mengalahkan item yang datanya sungguhan. Seri nol tetap dipakai bila tidak ada pilihan lain.
+            const active = s.values.reduce((n, v) => n + (v !== null && v > 0 ? 1 : 0), 0);
             const filled = s.values.reduce((n, v) => n + (v === null ? 0 : 1), 0);
             const current = bestByKey.get(key);
-            if (!current || filled > current.filled) bestByKey.set(key, { series: s, filled });
+            if (!current || active > current.active || (active === current.active && filled > current.filled)) {
+                bestByKey.set(key, { series: s, active, filled });
+            }
         }
         const uniqueSeries = [...bestByKey.values()].map((entry) => entry.series);
         const duplicatesRemoved = series.length - uniqueSeries.length;
