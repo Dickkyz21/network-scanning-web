@@ -395,7 +395,8 @@
         .hist-range-btn:hover { color: var(--title); }
         .hist-range-btn.active { background: var(--accent); color: #fff; }
         /* ---------- Analisa & Evaluasi ---------- */
-        .ana-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+        #analysisContent { display: flex; flex-direction: column; gap: 16px; }
+        .ana-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
         .ana-kpi { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
         .ana-kpi span { font-size: 11.5px; color: var(--text); }
         .ana-kpi b { display: block; font-size: 20px; color: var(--title); font-family: var(--mono); margin-top: 4px; }
@@ -1808,7 +1809,7 @@
         const rows = histDirectionRows(card);
         const pick = (label) => {
             const r = rows.find((x) => x.label === label);
-            return r ? { now: histLastValue(r.s.values), st: analysisStat(r.s.values, times) } : null;
+            return r ? { now: histLastValue(r.s.values), st: analysisStat(r.s.values, times), values: r.s.values } : null;
         };
         return { dl: pick('Download'), ul: pick('Upload') };
     }
@@ -2027,35 +2028,37 @@
             </div>`;
         }).join('');
 
-        // 4. Perangkat lain: CCTV (latensi), latensi, router.
-        const otherRows = [];
-        cards.filter((c) => !c.traffic).forEach((card) => {
-            card.series.forEach((s) => {
-                const st = analysisStat(s.values, times);
-                if (!st) {
-                    findings.push({ level: 'warn', text: `${s.label}: tidak ada data dalam 24 jam.` });
-                    otherRows.push(`<tr><td>${escapeHtml(s.label)}</td><td colspan="5" style="text-align:left;color:var(--text)">Tidak ada data</td></tr>`);
+        // 4. Pemeriksaan jaringan: offline (tanpa data 30 menit terakhir) dan trafik turun drastis.
+        const checkDirection = (name, label, d) => {
+            if (!d || !d.st) return;
+            const recent = d.values.slice(-6).filter((v) => v !== null && v !== undefined);
+            if (!recent.length) {
+                findings.push({ level: 'crit', text: `${name} ${label}: OFFLINE, tidak ada data 30 menit terakhir.` });
+                return;
+            }
+            const nowAvg = recent.reduce((x, y) => x + y, 0) / recent.length;
+            if (d.st.avg >= 1e5 && nowAvg < d.st.avg * 0.1) {
+                findings.push({ level: 'crit', text: `${name} ${label}: turun drastis. 30 menit terakhir ${analysisRate(nowAvg)}, rata-rata 24 jam ${analysisRate(d.st.avg)}.` });
+            }
+        };
+        const checkLive = (name, live) => {
+            if (!live) return;
+            checkDirection(name, 'Download', live.dl);
+            checkDirection(name, 'Upload', live.ul);
+        };
+        for (let n = 1; n <= 8; n++) {
+            if (ports[n].card) checkLive(`Ether ${n}`, ports[n].live);
+            PORT_LAYOUT[n].subs.forEach((sub) => {
+                if (!sub.match || sub.shared) return;
+                const title = splitText(sub.text)[0];
+                const sc = findSubCard(sub.match);
+                if (!sc) {
+                    findings.push({ level: 'warn', text: `${title}: jalur tidak termonitor (tidak ada item di Zabbix).` });
                     return;
                 }
-                if (st.avail < ANALYSIS_LIMITS.availWarn) findings.push({ level: 'warn', text: `${s.label}: data hanya tersedia ${st.avail.toFixed(0)}% dari 24 jam.` });
-                if (s.unit === 'ms') {
-                    if (st.max >= ANALYSIS_LIMITS.latencyCrit) findings.push({ level: 'crit', text: `${s.label}: lonjakan latensi sampai ${st.max.toFixed(0)} ms (${st.peakTime}).` });
-                    else if (st.avg >= ANALYSIS_LIMITS.latencyWarn) findings.push({ level: 'warn', text: `${s.label}: latensi rata-rata ${st.avg.toFixed(0)} ms.` });
-                }
-                if (/CPU/i.test(s.label) && st.max >= ANALYSIS_LIMITS.cpuWarn) findings.push({ level: 'warn', text: `${s.label}: beban CPU mencapai ${st.max.toFixed(0)}% (${st.peakTime}).` });
-                if (/TEMPERATURE/i.test(s.label) && st.max >= ANALYSIS_LIMITS.tempWarn) findings.push({ level: 'warn', text: `${s.label}: suhu mencapai ${st.max.toFixed(0)}° (${st.peakTime}).` });
-                otherRows.push(`<tr><td>${escapeHtml(s.label)}</td>
-                    <td>${st.avail.toFixed(0)}%</td>
-                    <td>${escapeHtml(histFormat(st.avg, s.unit))}</td>
-                    <td>${escapeHtml(histFormat(st.p95, s.unit))}</td>
-                    <td>${escapeHtml(histFormat(st.max, s.unit))} <span style="color:var(--text)">(${st.peakTime})</span></td>
-                    <td>${s.unit === 'bps' ? analysisBytes(st.bytes) : '—'}</td></tr>`);
+                checkLive(title, analysisLive(sc, times));
             });
-        });
-        const otherHtml = otherRows.length
-            ? `<section class="section-card"><div class="section-title"><div><h3>CCTV, latensi & router</h3></div></div>
-                <table class="hist-stats"><thead><tr><th>Item</th><th>Ketersediaan</th><th>Rata-rata</th><th>P95</th><th>Puncak (jam)</th><th>Total 24 jam</th></tr></thead><tbody>${otherRows.join('')}</tbody></table></section>`
-            : '';
+        }
 
         // 5. Temuan.
         const order = { crit: 0, warn: 1 };
@@ -2073,12 +2076,12 @@
 
         el.innerHTML = kpi
             + `<section class="section-card"><div class="section-title"><div><h3>Temuan & evaluasi<span class="iface-group-count">${findings.length}</span></h3>
-                <div class="iface-group-desc">Batas: ketersediaan &lt; ${ANALYSIS_LIMITS.availWarn}%, latensi ≥ ${ANALYSIS_LIMITS.latencyWarn} ms, CPU ≥ ${ANALYSIS_LIMITS.cpuWarn}%, suhu ≥ ${ANALYSIS_LIMITS.tempWarn}°</div></div></div>${findingsHtml}</section>`
+                <div class="iface-group-desc">Aturan: OFFLINE bila tanpa data 30 menit terakhir; turun drastis bila trafik 30 menit terakhir di bawah 10% rata-rata 24 jam; ketersediaan di bawah 90% diberi peringatan.</div></div></div>${findingsHtml}</section>`
             + `<section class="section-card"><div class="section-title"><div><h3>Topologi distribusi internet</h3>
                 <div class="iface-group-desc">Hijau = download (internet → perangkat), biru = upload (perangkat → internet). Kecepatan animasi mengikuti trafik saat ini. Acuan kapasitas ISP: 100 Mbps.</div></div></div>${topo}</section>`
             + `<section class="section-card"><div class="section-title"><div><h3>Port Ethernet 1–8 & jalur yang dilayani</h3></div></div>
                 <div class="ana-port-grid">${portCards}</div></section>`
-            + otherHtml;
+            ;
     }
 
     async function fetchHistoryData(force = false) {
