@@ -394,6 +394,31 @@
         .hist-range-btn + .hist-range-btn { border-left: 1px solid var(--border); }
         .hist-range-btn:hover { color: var(--title); }
         .hist-range-btn.active { background: var(--accent); color: #fff; }
+        /* ---------- Analisa & Evaluasi ---------- */
+        .ana-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+        .ana-kpi { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+        .ana-kpi span { font-size: 11.5px; color: var(--text); }
+        .ana-kpi b { display: block; font-size: 20px; color: var(--title); font-family: var(--mono); margin-top: 4px; }
+        .ana-port-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .ana-subs { list-style: none; padding: 0; margin: 6px 0 4px; font-size: 12px; }
+        .ana-subs li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed var(--border); color: var(--text); }
+        .ana-val { font-family: var(--mono); color: var(--title); white-space: nowrap; }
+        .ana-chip { font-size: 11.5px; font-weight: 600; }
+        .topo { width: 100%; height: auto; display: block; }
+        .topo .topo-node rect { fill: none; stroke: var(--border); stroke-width: 1.2; }
+        .topo .topo-node.port rect { stroke: var(--accent); }
+        .topo .t-title { font-size: 12px; font-weight: 700; fill: var(--title); }
+        .topo .t-sub { font-size: 10.5px; fill: var(--text); }
+        .flow-link { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 6 10; animation: flowRun var(--dur, 2s) linear infinite; }
+        .flow-link.dl { stroke: var(--up); }
+        .flow-link.ul { stroke: #1d6fd9; animation-direction: reverse; }
+        .flow-link.idle { animation: none; stroke-dasharray: none; opacity: .18; stroke: var(--text); }
+        @keyframes flowRun { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -16px; } }
+        @media (prefers-reduced-motion: reduce) { .flow-link { animation: none; } }
+        @media (max-width: 900px) {
+            .ana-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .ana-port-grid { grid-template-columns: 1fr; }
+        }
         .hist-stats { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 8px; font-family: var(--mono); }
         .hist-stats th { text-align: right; color: var(--text); font-weight: 600; padding: 4px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
         .hist-stats td { text-align: right; padding: 4px 6px; color: var(--title); white-space: nowrap; }
@@ -753,7 +778,7 @@
         <div class="page-head">
             <div>
                 <h2>Analisa &amp; Evaluasi</h2>
-                <div class="crumb">Ringkasan 24 jam per port Ethernet, VLAN, CCTV, dan router · ketersediaan, kecepatan, dan total pemakaian · zona waktu WIB</div>
+                <div class="crumb">Distribusi internet per port Ethernet 1–8 sesuai topologi · animasi mengikuti trafik · zona waktu WIB</div>
             </div>
             <div class="head-tools">
                 <button class="btn-run" onclick="fetchHistoryData(true)">Muat ulang</button>
@@ -1738,6 +1763,62 @@
         return `<div style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;"><span style="color:${color};font-weight:700;white-space:nowrap;">${level === 'crit' ? 'KRITIS' : level === 'warn' ? 'PERHATIAN' : 'OK'}</span><span>${escapeHtml(text)}</span></div>`;
     }
 
+    // --- ANALISA & EVALUASI: distribusi internet per port Ethernet (mengikuti topologi) ---
+    // Kapasitas link ISP (bps). Dipakai sebagai acuan kecepatan animasi.
+    const PORT_CAPACITY_BPS = { 1: 100e6, 2: 100e6 };
+
+    // Port MikroTik -> perangkat/jalur yang dilayani (sumber: diagram topologi).
+    // match = kata kunci judul kartu traffic untuk mengambil data live jalur tersebut.
+    const PORT_LAYOUT = {
+        1: { short: 'INDIBIZ', name: 'Internet Backup (INDIBIZ)', subs: [{ text: 'ISP INDIBIZ (Telkom) · jalur backup internet' }] },
+        2: { short: 'OMN', name: 'Internet Utama (OMN)', subs: [{ text: 'ISP OMN (Data Buana Nusantara) · jalur utama' }] },
+        3: { short: 'WEBHOSTING', name: 'WEBHOSTING', subs: [{ text: 'Server web hosting · 192.161.200.13' }] },
+        4: { short: 'TOKO/MARKETING', name: 'TOKO/MARKETING', subs: [
+            { text: 'Marketing · 192.168.15.1/24' },
+            { text: 'Wifi Live & Rumah Atas (WISP)' },
+            { text: 'PC Admin Marketing, PC Design, PC Hostlive' }
+        ] },
+        5: { short: 'NAS', name: 'NASS (Lokal Penyimpanan)', subs: [{ text: 'NAS · 192.161.100.2', match: ['NAS'] }] },
+        6: { short: 'MESS PUTRI', name: 'MESS PUTRI (Rumah Timur)', subs: [{ text: 'Mess Putri · 192.168.6.1/24', match: ['MESS PUTRI'] }] },
+        7: { short: 'KANTIN', name: 'Meeting/Kantin (LAN)', subs: [{ text: 'Kantin / Meeting · 192.168.7.1/24', match: ['KANTIN', 'MEETING'] }] },
+        8: { short: 'LOKAL DAFFI', name: 'ether8-LOKAL DAFFI', subs: [
+            { text: 'PC Staff/Admin & PC Gudang · 10.10.161.1/24', match: ['PC'] },
+            { text: 'WIFI.ID · 10.11.0.1/23 (Daffi1, Daffi2, Daffi4, iot_ext)', match: ['WIFI'] },
+            { text: 'CCTV Segmen 0 · 192.168.0.1/24 (VLAN CCTV-01)', match: ['CCTV-01'] },
+            { text: 'CCTV Segmen 1 · 192.168.1.1/24 (VLAN CCTV-11)', match: ['CCTV-11'] }
+        ] }
+    };
+
+    const analysisFindCard = (cards, keys) => cards.find((c) => keys.some((k) => String(c.title || '').toUpperCase().includes(k))) || null;
+
+    // Nilai terakhir (live) dan statistik 24 jam per arah untuk satu kartu traffic.
+    function analysisLive(card, times) {
+        if (!card) return null;
+        const rows = histDirectionRows(card);
+        const pick = (label) => {
+            const r = rows.find((x) => x.label === label);
+            return r ? { now: histLastValue(r.s.values), st: analysisStat(r.s.values, times) } : null;
+        };
+        return { dl: pick('Download'), ul: pick('Upload') };
+    }
+
+    const analysisMbps = (v) => (v === null || v === undefined ? '—' : (v / 1e6).toFixed(1));
+    const analysisDur = (intensity) => Math.max(0.5, 3.2 - 2.8 * intensity).toFixed(2);
+
+    function analysisPortStatsTable(live) {
+        const rows = [['Download', live && live.dl], ['Upload', live && live.ul]].filter(([, d]) => d && d.st);
+        if (!rows.length) return '<div class="hist-empty">Tidak ada data dalam 24 jam</div>';
+        const body = rows.map(([label, d]) => `<tr>
+                <td>${label}</td>
+                <td>${d.st.avail.toFixed(0)}%</td>
+                <td>${escapeHtml(histFormat(d.st.avg, 'bps'))}</td>
+                <td>${escapeHtml(histFormat(d.st.p95, 'bps'))}</td>
+                <td>${escapeHtml(histFormat(d.st.max, 'bps'))} <span style="color:var(--text)">(${d.st.peakTime})</span></td>
+                <td>${analysisBytes(d.st.bytes)}</td>
+            </tr>`).join('');
+        return `<table class="hist-stats"><thead><tr><th>Arah</th><th>Ketersediaan</th><th>Rata-rata</th><th>P95</th><th>Puncak (jam)</th><th>Total 24 jam</th></tr></thead><tbody>${body}</tbody></table>`;
+    }
+
     function renderHistoryAnalysis(rawData) {
         const el = document.getElementById('analysisContent');
         if (!el) return;
@@ -1748,89 +1829,152 @@
         }
         const times = rawData.times || [];
         const cards = buildHistoryCards(series);
+        const trafficCards = cards.filter((c) => c.traffic);
         const findings = [];
-        const sectionHtml = [];
 
-        // Port Ethernet & VLAN: download/upload
-        ['ETHERNET', 'VLAN'].forEach((group) => {
-            const gCards = cards.filter((c) => c.traffic && c.group === group);
-            if (!gCards.length) return;
-            const rows = gCards.map((card) => {
-                const dirs = histDirectionRows(card);
-                const stats = dirs.map((r) => ({ r, st: analysisStat(r.s.values, times) }));
-                const dl = stats.find((x) => x.r.label === 'Download');
-                const ul = stats.find((x) => x.r.label === 'Upload');
-                if (!dl || !ul) {
-                    const missing = !dl ? 'Download' : 'Upload';
-                    findings.push({ level: 'warn', text: `${card.title}: arah ${missing} tidak ada di Zabbix (hanya satu arah yang termonitor).` });
+        // 1. Kondisi tiap port Ethernet 1–8.
+        const ports = {};
+        for (let n = 1; n <= 8; n++) {
+            const card = trafficCards.find((c) => c.group === 'ETHERNET' && c.port === n) || null;
+            const live = analysisLive(card, times);
+            const ref = PORT_CAPACITY_BPS[n] || Math.max((live && live.dl && live.dl.st ? live.dl.st.max : 0), (live && live.ul && live.ul.st ? live.ul.st.max : 0)) || 1;
+            const dlI = Math.min(1, ((live && live.dl && live.dl.now) || 0) / ref);
+            const ulI = Math.min(1, ((live && live.ul && live.ul.now) || 0) / ref);
+            ports[n] = { card, live, dlI, ulI };
+
+            if (!card) {
+                findings.push({ level: 'warn', text: `Ether ${n} (${PORT_LAYOUT[n].short}): tidak ada data traffic dalam 24 jam.` });
+                continue;
+            }
+            if (!live.dl || !live.ul) {
+                findings.push({ level: 'warn', text: `Ether ${n}: hanya satu arah yang termonitor (${!live.dl ? 'Download' : 'Upload'} tidak ada di Zabbix).` });
+            }
+            if (live.dl && live.dl.st && live.ul && live.ul.st && live.dl.st.avg === 0 && live.ul.st.avg > 0) {
+                findings.push({ level: 'crit', text: `Ether ${n}: Download 0 total padahal Upload aktif. Periksa item Rx di Zabbix.` });
+            }
+            [['Download', live.dl], ['Upload', live.ul]].forEach(([label, d]) => {
+                if (d && d.st && d.st.avail < ANALYSIS_LIMITS.availWarn) {
+                    findings.push({ level: 'warn', text: `Ether ${n} ${label}: data hanya tersedia ${d.st.avail.toFixed(0)}% dari 24 jam.` });
                 }
-                if (dl && dl.st && ul && ul.st && dl.st.avg === 0 && ul.st.avg > 0) {
-                    findings.push({ level: 'crit', text: `${card.title}: Download 0 total padahal Upload aktif. Periksa item Rx di Zabbix (kemungkinan item duplikat/kosong).` });
-                }
-                stats.forEach(({ r, st }) => {
-                    if (st && st.avail < ANALYSIS_LIMITS.availWarn) {
-                        findings.push({ level: 'warn', text: `${card.title} ${r.label}: data hanya tersedia ${st.avail.toFixed(0)}% dari 24 jam.` });
-                    }
-                });
-                const line = (r, st) => st
-                    ? `<tr><td><span class="hist-dot" style="background:${r.color}"></span>${escapeHtml(r.label)}</td>
-                        <td>${st.avail.toFixed(0)}%</td>
-                        <td>${escapeHtml(histFormat(st.avg, r.s.unit))}</td>
-                        <td>${escapeHtml(histFormat(st.p95, r.s.unit))}</td>
-                        <td>${escapeHtml(histFormat(st.max, r.s.unit))} <span style="color:var(--text)">(${st.peakTime})</span></td>
-                        <td>${analysisBytes(st.bytes)}</td></tr>`
-                    : `<tr><td><span class="hist-dot" style="background:${r.color}"></span>${escapeHtml(r.label)}</td><td colspan="5" style="text-align:left;color:var(--text)">Tidak ada data</td></tr>`;
-                const body = stats.map(({ r, st }) => line(r, st)).join('');
-                return `<div style="margin-bottom:14px"><div style="font-weight:600;color:var(--title)">${escapeHtml(card.title)}</div>
-                    <table class="hist-stats"><thead><tr><th>Arah</th><th>Ketersediaan</th><th>Rata-rata</th><th>P95</th><th>Puncak (jam)</th><th>Total 24 jam</th></tr></thead><tbody>${body}</tbody></table></div>`;
+            });
+        }
+
+        const activeCount = Object.values(ports).filter((p) => p.card).length;
+        const totalDl = Object.values(ports).reduce((a, p) => a + ((p.live && p.live.dl && p.live.dl.now) || 0), 0);
+        const totalUl = Object.values(ports).reduce((a, p) => a + ((p.live && p.live.ul && p.live.ul.now) || 0), 0);
+
+        // 2. Topologi animasi. Tiap sambungan digambar dua garis: hijau = download (maju), biru = upload (mundur).
+        const yOf = (n) => 52 + (n - 1) * 56;
+        const mtY = 250;
+        const link = (x1, y1, x2, y2, dlI, ulI) => {
+            const mx = (x1 + x2) / 2;
+            const d = (dy) => `M${x1},${y1 + dy} C${mx},${y1 + dy} ${mx},${y2 + dy} ${x2},${y2 + dy}`;
+            return `<path class="flow-link dl${dlI > 0.005 ? '' : ' idle'}" style="--dur:${analysisDur(dlI)}s" d="${d(-3)}"/>`
+                + `<path class="flow-link ul${ulI > 0.005 ? '' : ' idle'}" style="--dur:${analysisDur(ulI)}s" d="${d(3)}"/>`;
+        };
+        const node = (x, y, w, h, title, sub, cls = '') => `<g class="topo-node ${cls}">
+                <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>
+                <text x="${x + w / 2}" y="${y + h / 2 - 2}" text-anchor="middle" class="t-title">${escapeHtml(title)}</text>
+                <text x="${x + w / 2}" y="${y + h / 2 + 13}" text-anchor="middle" class="t-sub">${escapeHtml(sub)}</text>
+            </g>`;
+        const clip = (text, max) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
+
+        let links = '';
+        links += link(220, 106, 380, mtY, ports[1].dlI, ports[1].ulI);
+        links += link(220, 296, 380, mtY, ports[2].dlI, ports[2].ulI);
+        for (let n = 1; n <= 8; n++) {
+            const p = ports[n];
+            links += link(520, mtY, 550, yOf(n), p.dlI, p.ulI);
+            links += link(740, yOf(n), 800, yOf(n), p.dlI, p.ulI);
+        }
+
+        let nodes = '';
+        nodes += node(20, 80, 200, 52, 'ISP INDIBIZ', 'Telkom · ether1');
+        nodes += node(20, 270, 200, 52, 'ISP OMN', 'Data Buana Nusantara · ether2');
+        nodes += node(380, mtY - 35, 140, 70, 'MIKROTIK', 'Router utama');
+        for (let n = 1; n <= 8; n++) {
+            const p = ports[n];
+            const subs = PORT_LAYOUT[n].subs;
+            const live = p.card ? `↓${analysisMbps(p.live.dl && p.live.dl.now)} ↑${analysisMbps(p.live.ul && p.live.ul.now)} Mbps` : 'tidak ada data';
+            nodes += node(550, yOf(n) - 22, 190, 44, `Ether ${n} · ${PORT_LAYOUT[n].short}`, live, 'port');
+            const first = clip(subs[0].text, 27);
+            const sub = subs.length > 1 ? `${subs.length} jalur/perangkat` : 'perangkat';
+            nodes += node(800, yOf(n) - 22, 185, 44, first, sub);
+        }
+
+        const topo = `<svg class="topo" viewBox="0 0 1000 480" role="img" aria-label="Topologi distribusi internet per port">${links}${nodes}</svg>`;
+
+        // 3. Kartu per port: jalur yang dilayani + nilai live tiap jalur.
+        const portCards = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
+            const p = ports[n];
+            const L = PORT_LAYOUT[n];
+            const subsHtml = L.subs.map((sub) => {
+                const sl = analysisLive(sub.match ? analysisFindCard(trafficCards, sub.match) : null, times);
+                const val = sl ? `↓ ${analysisMbps(sl.dl && sl.dl.now)} · ↑ ${analysisMbps(sl.ul && sl.ul.now)} Mbps` : '—';
+                return `<li><span>${escapeHtml(sub.text)}</span><span class="ana-val">${val}</span></li>`;
             }).join('');
-            const title = group === 'ETHERNET' ? 'Port Ethernet' : 'VLAN';
-            sectionHtml.push(`<section class="section-card"><div class="section-title"><div><h3>${title}<span class="iface-group-count">${gCards.length}</span></h3></div></div>${rows}</section>`);
-        });
+            const status = p.card
+                ? '<span class="ana-chip" style="color:var(--up)">Aktif</span>'
+                : '<span class="ana-chip" style="color:var(--warn)">Tidak ada data</span>';
+            return `<div class="hist-card ana-port">
+                <div class="hist-head"><span class="hist-title">Ether ${n} · ${escapeHtml(L.name)}</span>${status}</div>
+                <ul class="ana-subs">${subsHtml}</ul>
+                ${analysisPortStatsTable(p.live)}
+            </div>`;
+        }).join('');
 
-        // CCTV, latensi, router: satu baris per series
-        ['CCTV', 'LATENSI', 'ROUTER', 'LAINNYA'].forEach((group) => {
-            const gCards = cards.filter((c) => !c.traffic && c.group === group);
-            if (!gCards.length) return;
-            const rows = gCards.flatMap((card) => card.series.map((s) => {
+        // 4. Perangkat lain: CCTV (latensi), latensi, router.
+        const otherRows = [];
+        cards.filter((c) => !c.traffic).forEach((card) => {
+            card.series.forEach((s) => {
                 const st = analysisStat(s.values, times);
                 if (!st) {
                     findings.push({ level: 'warn', text: `${s.label}: tidak ada data dalam 24 jam.` });
-                    return `<tr><td>${escapeHtml(s.label)}</td><td colspan="5" style="text-align:left;color:var(--text)">Tidak ada data</td></tr>`;
+                    otherRows.push(`<tr><td>${escapeHtml(s.label)}</td><td colspan="5" style="text-align:left;color:var(--text)">Tidak ada data</td></tr>`);
+                    return;
                 }
-                if (st.avail < ANALYSIS_LIMITS.availWarn) {
-                    findings.push({ level: 'warn', text: `${s.label}: data hanya tersedia ${st.avail.toFixed(0)}% dari 24 jam.` });
-                }
+                if (st.avail < ANALYSIS_LIMITS.availWarn) findings.push({ level: 'warn', text: `${s.label}: data hanya tersedia ${st.avail.toFixed(0)}% dari 24 jam.` });
                 if (s.unit === 'ms') {
                     if (st.max >= ANALYSIS_LIMITS.latencyCrit) findings.push({ level: 'crit', text: `${s.label}: lonjakan latensi sampai ${st.max.toFixed(0)} ms (${st.peakTime}).` });
                     else if (st.avg >= ANALYSIS_LIMITS.latencyWarn) findings.push({ level: 'warn', text: `${s.label}: latensi rata-rata ${st.avg.toFixed(0)} ms.` });
                 }
-                if (/CPU/i.test(s.label) && st.max >= ANALYSIS_LIMITS.cpuWarn) {
-                    findings.push({ level: 'warn', text: `${s.label}: beban CPU mencapai ${st.max.toFixed(0)}% (${st.peakTime}).` });
-                }
-                if (/TEMPERATURE/i.test(s.label) && st.max >= ANALYSIS_LIMITS.tempWarn) {
-                    findings.push({ level: 'warn', text: `${s.label}: suhu mencapai ${st.max.toFixed(0)}° (${st.peakTime}).` });
-                }
-                return `<tr><td>${escapeHtml(s.label)}</td>
+                if (/CPU/i.test(s.label) && st.max >= ANALYSIS_LIMITS.cpuWarn) findings.push({ level: 'warn', text: `${s.label}: beban CPU mencapai ${st.max.toFixed(0)}% (${st.peakTime}).` });
+                if (/TEMPERATURE/i.test(s.label) && st.max >= ANALYSIS_LIMITS.tempWarn) findings.push({ level: 'warn', text: `${s.label}: suhu mencapai ${st.max.toFixed(0)}° (${st.peakTime}).` });
+                otherRows.push(`<tr><td>${escapeHtml(s.label)}</td>
                     <td>${st.avail.toFixed(0)}%</td>
                     <td>${escapeHtml(histFormat(st.avg, s.unit))}</td>
                     <td>${escapeHtml(histFormat(st.p95, s.unit))}</td>
                     <td>${escapeHtml(histFormat(st.max, s.unit))} <span style="color:var(--text)">(${st.peakTime})</span></td>
-                    <td>${s.unit === 'bps' ? analysisBytes(st.bytes) : '—'}</td></tr>`;
-            })).join('');
-            const title = { CCTV: 'CCTV (Latensi per kamera)', LATENSI: 'Latensi', ROUTER: 'Router MikroTik', LAINNYA: 'Lainnya' }[group];
-            sectionHtml.push(`<section class="section-card"><div class="section-title"><div><h3>${escapeHtml(title)}</h3></div></div>
-                <table class="hist-stats"><thead><tr><th>Item</th><th>Ketersediaan</th><th>Rata-rata</th><th>P95</th><th>Puncak (jam)</th><th>Total 24 jam</th></tr></thead><tbody>${rows}</tbody></table></section>`);
+                    <td>${s.unit === 'bps' ? analysisBytes(st.bytes) : '—'}</td></tr>`);
+            });
         });
+        const otherHtml = otherRows.length
+            ? `<section class="section-card"><div class="section-title"><div><h3>CCTV, latensi & router</h3></div></div>
+                <table class="hist-stats"><thead><tr><th>Item</th><th>Ketersediaan</th><th>Rata-rata</th><th>P95</th><th>Puncak (jam)</th><th>Total 24 jam</th></tr></thead><tbody>${otherRows.join('')}</tbody></table></section>`
+            : '';
 
+        // 5. Temuan.
         const order = { crit: 0, warn: 1 };
         findings.sort((a, b) => order[a.level] - order[b.level]);
         const findingsHtml = findings.length
             ? findings.map((f) => analysisBadge(f.level, f.text)).join('')
             : analysisBadge('ok', 'Semua metrik dalam batas wajar selama 24 jam terakhir.');
-        const summary = `<section class="section-card"><div class="section-title"><div><h3>Temuan & evaluasi<span class="iface-group-count">${findings.length}</span></h3><div class="iface-group-desc">Batas: ketersediaan &lt; ${ANALYSIS_LIMITS.availWarn}%, latensi ≥ ${ANALYSIS_LIMITS.latencyWarn} ms, CPU ≥ ${ANALYSIS_LIMITS.cpuWarn}%, suhu ≥ ${ANALYSIS_LIMITS.tempWarn}°</div></div></div>${findingsHtml}</section>`;
 
-        el.innerHTML = summary + sectionHtml.join('');
+        const kpi = `<div class="ana-kpis">
+                <div class="ana-kpi"><span>Download sekarang (semua port)</span><b>${analysisMbps(totalDl)} Mbps</b></div>
+                <div class="ana-kpi"><span>Upload sekarang (semua port)</span><b>${analysisMbps(totalUl)} Mbps</b></div>
+                <div class="ana-kpi"><span>Port Ethernet aktif</span><b>${activeCount} / 8</b></div>
+                <div class="ana-kpi"><span>Temuan evaluasi</span><b>${findings.length}</b></div>
+            </div>`;
+
+        el.innerHTML = kpi
+            + `<section class="section-card"><div class="section-title"><div><h3>Temuan & evaluasi<span class="iface-group-count">${findings.length}</span></h3>
+                <div class="iface-group-desc">Batas: ketersediaan &lt; ${ANALYSIS_LIMITS.availWarn}%, latensi ≥ ${ANALYSIS_LIMITS.latencyWarn} ms, CPU ≥ ${ANALYSIS_LIMITS.cpuWarn}%, suhu ≥ ${ANALYSIS_LIMITS.tempWarn}°</div></div></div>${findingsHtml}</section>`
+            + `<section class="section-card"><div class="section-title"><div><h3>Topologi distribusi internet</h3>
+                <div class="iface-group-desc">Hijau = download (internet → perangkat), biru = upload (perangkat → internet). Kecepatan animasi mengikuti trafik saat ini. Acuan kapasitas ISP: 100 Mbps.</div></div></div>${topo}</section>`
+            + `<section class="section-card"><div class="section-title"><div><h3>Port Ethernet 1–8 & jalur yang dilayani</h3></div></div>
+                <div class="ana-port-grid">${portCards}</div></section>`
+            + otherHtml;
     }
 
     async function fetchHistoryData(force = false) {
