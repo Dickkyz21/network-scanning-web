@@ -1259,12 +1259,12 @@
     const HISTORY_REFRESH_MS = 5 * 60 * 1000;
     const HISTORY_MIN_FETCH_GAP_MS = 60 * 1000;
     const HISTORY_SECTIONS = [
-        { group: 'ETHERNET', title: 'Port Ethernet', desc: 'Traffic Rx/Tx per port fisik router (ether1–ether7) dan bridge NAS' },
+        { group: 'ETHERNET', title: 'Port Ethernet', desc: 'Port fisik router ether1–ether8 yang aktif, diurutkan dari port 1' },
         { group: 'VLAN', title: 'VLAN', desc: 'Traffic per sub-interface VLAN, termasuk VLAN CCTV-01 dan CCTV-11' },
         { group: 'CCTV', title: 'CCTV', desc: 'Latensi (ICMP) per kamera' },
         { group: 'ROUTER', title: 'Router MikroTik', desc: 'CPU, memori, dan suhu router' },
         { group: 'LATENSI', title: 'Latensi perangkat', desc: 'ICMP response time perangkat non-CCTV' },
-        { group: 'LAINNYA', title: 'Lainnya', desc: 'Item lain yang cocok dengan filter' }
+        { group: 'LAINNYA', title: 'Lainnya', desc: 'NAS (bridge) dan item lain yang tidak termasuk seksi di atas' }
     ];
     // scale: nilai mentah dibagi ini agar tampil dalam satuan yang mudah dibaca
     const HIST_UNITS = {
@@ -1332,7 +1332,29 @@
     const HIST_OTHER_FILL = 'rgba(167, 139, 250, 0.35)';
 
     // Rx dan Tx satu interface digabung dalam satu kartu; item lain satu kartu per item.
+    function histPortInfo(title) {
+        const known = ETHER_PORT_INFO[title];
+        if (known) return known;
+        const m = /ether\s*(\d+)/i.exec(title || '');
+        return m ? { port: parseInt(m[1], 10), name: title } : null;
+    }
+
     function buildHistoryCards(series) {
+        const cards = buildHistoryCardsRaw(series);
+        cards.forEach((card) => {
+            if (card.group !== 'ETHERNET') return;
+            const info = histPortInfo(card.title);
+            if (info && info.port >= 1 && info.port <= 8) {
+                card.port = info.port;
+                card.title = `Ether ${info.port} · ${info.name}`;
+            } else {
+                card.group = 'LAINNYA';
+            }
+        });
+        return cards.sort((a, b) => (a.port || 0) - (b.port || 0));
+    }
+
+    function buildHistoryCardsRaw(series) {
         const cards = new Map();
         series.forEach((s) => {
             const key = s.dir ? `${s.group}|${s.base}` : `${s.group}|${s.id}`;
@@ -1396,11 +1418,21 @@
     // Arah tampilan mengikuti sudut pandang pengguna, bukan MikroTik.
     // Port uplink ISP: Rx router = Download, Tx = Upload.
     // Sisi LAN (VLAN, port ke segmen lokal, NAS): arahnya terbalik, Rx router = Upload.
-    const UPLINK_BASES = ['INDIBIZ', 'OMN'];
+    const UPLINK_PORTS = [1, 2];
+    // Nama port sesuai label Zabbix. ether1 = Backup (Indibiz), ether2 = Internet Utama.
+    const ETHER_PORT_INFO = {
+        'INDIBIZ': { port: 1, name: 'Backup (Indibiz)' },
+        'OMN': { port: 2, name: 'Internet Utama' },
+        'WEBHOSTING': { port: 3, name: 'WEBHOSTING' },
+        'TOKO/MKT': { port: 4, name: 'TOKO/MARKETING' },
+        'NASS': { port: 5, name: 'NASS' },
+        'MESS PUTRI': { port: 6, name: 'MESS PUTRI' },
+        'Meeting Kantin': { port: 7, name: 'Meeting Kantin' }
+    };
 
     function histDirectionRows(card) {
         if (!card.traffic) return [];
-        const uplink = card.group === 'ETHERNET' && UPLINK_BASES.includes(card.title);
+        const uplink = card.group === 'ETHERNET' && UPLINK_PORTS.includes(card.port);
         const download = uplink ? card.rx : card.tx;
         const upload = uplink ? card.tx : card.rx;
         return [
