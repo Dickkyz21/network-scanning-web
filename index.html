@@ -1793,8 +1793,8 @@
         6: { short: 'MESS PUTRI', name: 'MESS PUTRI (Rumah Timur)', subs: [{ icon: 'building', text: 'Mess Putri · 192.168.6.1/24', match: ['MESS PUTRI'] }] },
         7: { short: 'KANTIN', name: 'Meeting/Kantin (LAN)', subs: [{ icon: 'building', text: 'Kantin / Meeting · 192.168.7.1/24', match: ['KANTIN', 'MEETING'] }] },
         8: { short: 'LOKAL DAFFI', name: 'ether8-LOKAL DAFFI', subs: [
-            { icon: 'pc', text: 'PC Staff/Admin & PC Gudang · 10.10.161.1/24', match: ['PC'] },
-            { icon: 'wifi', text: 'VLAN WIFI.ID · 10.11.0.1/23 → Daffi1 Ruijie (10.11.0.3) & Daffi2 · TP-Link WISP', match: ['WIFI'] },
+            { icon: 'pc', text: 'PC Staff/Admin & PC Gudang · 10.10.161.1/24', match: ['VLAN PC'] },
+            { icon: 'wifi', text: 'VLAN WIFI.ID · 10.11.0.1/23 → Daffi1 Ruijie (10.11.0.3) & Daffi2 · TP-Link WISP', match: ['WIFI.ID'] },
             { icon: 'cam', text: 'CCTV Segmen 0 · 192.168.0.1/24 (VLAN CCTV-01) → WIFI Daffi4 Ruijie (192.168.0.250) & iot_ext · TOTO-Link WISP', match: ['CCTV-01'] },
             { icon: 'cam', text: 'CCTV Segmen 1 · 192.168.1.1/24 (VLAN CCTV-11)', match: ['CCTV-11'] }
         ] }
@@ -1813,7 +1813,20 @@
         return { dl: pick('Download'), ul: pick('Upload') };
     }
 
-    const analysisMbps = (v) => (v === null || v === undefined ? '—' : (v / 1e6).toFixed(1));
+    // Satuan adaptif: trafik rendah tetap tampil (Kbps/bps), tidak dibulatkan jadi 0.0.
+    const analysisRate = (v) => {
+        if (v === null || v === undefined) return '—';
+        if (v >= 1e6) return `${(v / 1e6).toFixed(1)} Mbps`;
+        if (v >= 1e3) return `${(v / 1e3).toFixed(1)} Kbps`;
+        return `${Math.round(v)} bps`;
+    };
+    // Versi ringkas untuk label di dalam diagram.
+    const analysisCompact = (v) => {
+        if (v === null || v === undefined) return '—';
+        if (v >= 1e6) return `${(v / 1e6).toFixed(1)}M`;
+        if (v >= 1e3) return `${(v / 1e3).toFixed(0)}K`;
+        return `${Math.round(v)}b`;
+    };
     const analysisDur = (intensity) => Math.max(0.5, 3.2 - 2.8 * intensity).toFixed(2);
 
     function analysisPortStatsTable(live) {
@@ -1943,7 +1956,7 @@
             const k = t.indexOf(' · ');
             return k < 0 ? [t, ''] : [t.slice(0, k), t.slice(k + 3)];
         };
-        const liveTxt = (dl, ul) => `↓${analysisMbps(dl)} ↑${analysisMbps(ul)}`;
+        const liveTxt = (dl, ul) => `↓${analysisCompact(dl)} ↑${analysisCompact(ul)}`;
 
         let links = '';
         let nodes = '';
@@ -1957,7 +1970,7 @@
         for (let n = 1; n <= 8; n++) {
             const p = ports[n];
             links += link(530, mtCy, 640, portCy[n], p.dlI, p.ulI);
-            const portLive = p.card ? `${liveTxt(p.live.dl && p.live.dl.now, p.live.ul && p.live.ul.now)} Mbps` : 'tidak ada data';
+            const portLive = p.card ? liveTxt(p.live.dl && p.live.dl.now, p.live.ul && p.live.ul.now) : 'tidak ada data';
             nodes += node(640, portCy[n], 260, 44, 'switch', `Ether ${n} · ${PORT_LAYOUT[n].short}`, portLive, p.card ? 'port on' : 'port');
 
             PORT_LAYOUT[n].subs.forEach((s, i) => {
@@ -2001,7 +2014,7 @@
             const L = PORT_LAYOUT[n];
             const subsHtml = L.subs.map((sub) => {
                 const sl = sub.match ? analysisLive(findSubCard(sub.match), times) : p.live;
-                const val = sl ? `↓ ${analysisMbps(sl.dl && sl.dl.now)} · ↑ ${analysisMbps(sl.ul && sl.ul.now)} Mbps` : '—';
+                const val = sl ? `↓ ${analysisRate(sl.dl && sl.dl.now)} · ↑ ${analysisRate(sl.ul && sl.ul.now)}` : '—';
                 return `<li><span>${escapeHtml(sub.text)}</span><span class="ana-val">${val}</span></li>`;
             }).join('');
             const status = p.card
@@ -2052,8 +2065,8 @@
             : analysisBadge('ok', 'Semua metrik dalam batas wajar selama 24 jam terakhir.');
 
         const kpi = `<div class="ana-kpis">
-                <div class="ana-kpi"><span>Download sekarang (semua port)</span><b>${analysisMbps(totalDl)} Mbps</b></div>
-                <div class="ana-kpi"><span>Upload sekarang (semua port)</span><b>${analysisMbps(totalUl)} Mbps</b></div>
+                <div class="ana-kpi"><span>Download sekarang (semua port)</span><b>${analysisRate(totalDl)}</b></div>
+                <div class="ana-kpi"><span>Upload sekarang (semua port)</span><b>${analysisRate(totalUl)}</b></div>
                 <div class="ana-kpi"><span>Port Ethernet aktif</span><b>${activeCount} / 8</b></div>
                 <div class="ana-kpi"><span>Temuan evaluasi</span><b>${findings.length}</b></div>
             </div>`;
