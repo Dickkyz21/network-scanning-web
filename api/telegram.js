@@ -1,12 +1,6 @@
+import { cleanName, readZabbixResponse, severityMap, splitTelegramMessage } from '../lib/zabbix.js';
+
 const TRAFFIC_IDLE_THRESHOLD_BPS = 1000000;
-const severityMap = {
-    0: 'Not classified',
-    1: 'Information',
-    2: 'Warning',
-    3: 'Average',
-    4: 'High',
-    5: 'Disaster'
-};
 
 const segmentRules = [
     { segment: 'UPLINK INDIBIZ', keywords: ['ETHER1', 'INDIBIZ', 'TELKOM'] },
@@ -32,26 +26,6 @@ const escapeTelegramHtml = (value) => String(value ?? '').replace(/[&<>]/g, (cha
     '<': '&lt;',
     '>': '&gt;'
 }[char]));
-
-const cleanName = (name) => {
-    const n = String(name || '').toUpperCase();
-    if (n.includes('ETHER1')) return n.includes('RECEIVED') ? 'INDIBIZ Rx' : 'INDIBIZ Tx';
-    if (n.includes('ETHER2')) return n.includes('RECEIVED') ? 'OMN Rx' : 'OMN Tx';
-    if (n.includes('ETHER3')) return n.includes('RECEIVED') ? 'WEBHOSTING Rx' : 'WEBHOSTING Tx';
-    if (n.includes('ETHER4')) return n.includes('RECEIVED') ? 'TOKO/MKT Rx' : 'TOKO/MKT Tx';
-    if (n.includes('ETHER5')) return n.includes('RECEIVED') ? 'NASS Rx' : 'NASS Tx';
-    if (n.includes('ETHER6')) return n.includes('RECEIVED') ? 'MESS PUTRI Rx' : 'MESS PUTRI Tx';
-    if (n.includes('ETHER7')) return n.includes('RECEIVED') ? 'Meeting Kantin Rx' : 'Meeting Kantin Tx';
-    if (n.includes('VLAN-WIFI()')) return n.includes('RECEIVED') ? 'WIFI Rx' : 'WIFI Tx';
-    if (n.includes('VLAN-CCTV')) return n.includes('01') ? (n.includes('RECEIVED') ? 'VLAN CCTV-01 Rx' : 'VLAN CCTV-01 Tx') : (n.includes('RECEIVED') ? 'VLAN CCTV-11 Rx' : 'VLAN CCTV-11 Tx');
-    if (n.includes('VLAN-WIFI.ID')) return n.includes('RECEIVED') ? 'WIFI.ID Rx' : 'WIFI.ID Tx';
-    if (n.includes('VLAN-PC')) return n.includes('RECEIVED') ? 'VLAN PC Rx' : 'VLAN PC Tx';
-    if (n.includes('INTERFACE NAS')) return n.includes('RECEIVED') ? 'NAS Rx' : 'NAS Tx';
-    if (n.includes('TEMPERATURE') || n.includes('SUHU')) return 'TEMPERATURE';
-    if (n.includes('MEMORY')) return n.includes('TOTAL') ? 'TOTAL RAM' : (n.includes('USED') ? 'USED RAM' : 'RAM USAGE');
-    if (n.includes('CPU UTILIZATION')) return `CPU CORE ${String(name).split(':')[0]}`;
-    return name;
-};
 
 const classifySegment = (...values) => {
     const text = values.filter(Boolean).join(' ').toUpperCase();
@@ -79,19 +53,6 @@ const getCondition = (rx, tx) => {
     if (rx === 0 && tx === 0) return 'MATI';
     if (rx < TRAFFIC_IDLE_THRESHOLD_BPS || tx < TRAFFIC_IDLE_THRESHOLD_BPS) return 'IDLE';
     return 'NORMAL';
-};
-
-const readZabbixResponse = async (response, label) => {
-    if (!response.ok) {
-        throw new Error(`${label} gagal: HTTP ${response.status}`);
-    }
-
-    const payload = await response.json();
-    if (payload.error) {
-        throw new Error(payload.error.data || payload.error.message || `${label} gagal.`);
-    }
-
-    return payload;
 };
 
 const authorizeRequest = (req, res) => {
@@ -364,25 +325,31 @@ export default async function handler(req, res) {
         if (cctvOffline.length > 0) msg += `⚠️ <b>OFFLINE:</b> ${cctvOffline.map(escapeTelegramHtml).join(', ')}\n`;
         else msg += '✅ Seluruh CCTV terpantau hidup dan responsif.\n';
 
-        const telegramRes = await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                chat_id: CHAT_ID,
-                text: msg,
-                parse_mode: 'HTML',
-                disable_web_page_preview: true
-            })
-        });
+        // Telegram menolak pesan > 4096 karakter; laporan dikirim dalam beberapa bagian bila perlu.
+        const parts = splitTelegramMessage(msg);
+        for (const part of parts) {
+            const telegramRes = await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: CHAT_ID,
+                    text: part,
+                    parse_mode: 'HTML',
+                    disable_web_page_preview: true
+                })
+            });
 
-        if (!telegramRes.ok) {
-            const telegramError = await telegramRes.text();
-            throw new Error(`Kirim Telegram gagal: HTTP ${telegramRes.status} - ${telegramError}`);
+            if (!telegramRes.ok) {
+                const telegramError = await telegramRes.text();
+                throw new Error(`Kirim Telegram gagal: HTTP ${telegramRes.status} - ${telegramError}`);
+            }
         }
 
         res.status(200).json({
             success: true,
-            message: 'Laporan detail berhasil dikirim ke Telegram.',
+            message: parts.length > 1
+                ? `Laporan detail berhasil dikirim ke Telegram dalam ${parts.length} pesan.`
+                : 'Laporan detail berhasil dikirim ke Telegram.',
             source: req.method === 'GET' ? 'vercel-cron' : 'manual',
             issues: issueDetails.length
         });
