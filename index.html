@@ -1508,12 +1508,12 @@
 
     // Daftar router WiFi. source = base traffic di Port/VLAN (null untuk mode WISP).
     const ROUTER_WIFI = [
-        { name: 'Daffi1', brand: 'Ruijie', location: 'Gudang Barat', mode: 'Access Point', path: 'VLAN WIFI.ID', ip: null, source: 'WIFI.ID' },
-        { name: 'Daffi2', brand: 'TP-Link', location: 'Gudang Barat', mode: 'WISP → Daffi1', path: 'WISP ke Daffi1', ip: null, source: null },
+        { name: 'Daffi1', brand: 'Ruijie', location: 'Gudang Barat', mode: 'Access Point', path: 'VLAN WIFI.ID', ip: '10.11.0.3', source: 'WIFI.ID' },
+        { name: 'Daffi2', brand: 'TP-Link', location: 'Gudang Barat', mode: 'WISP → Daffi1', path: 'WISP ke Daffi1', ip: '192.168.110.x', source: null },
         { name: 'Daffi4', brand: 'Ruijie', location: 'Gudang FG', mode: 'Access Point', path: 'VLAN CCTV-01', ip: '192.168.0.250', source: 'VLAN CCTV-01' },
-        { name: 'iot_ext', brand: 'TotoLink', location: 'Gudang FG', mode: 'WISP → Daffi4', path: 'WISP ke Daffi4', ip: null, source: null },
+        { name: 'iot_ext', brand: 'TotoLink', location: 'Gudang FG', mode: 'WISP → Daffi4', path: 'WISP ke Daffi4', ip: '192.168.110.x', source: null },
         { name: 'Live', brand: 'Ruijie', location: 'Rumah / Marketing', mode: 'Access Point', path: 'ether4 · TOKO/Marketing', ip: '192.168.15.49', source: 'TOKO/MKT' },
-        { name: 'Rumah Atas', brand: 'TP-Link', location: 'Rumah Atas', mode: 'WISP → Live', path: 'WISP ke Live', ip: null, source: null }
+        { name: 'Rumah Atas', brand: 'TP-Link', location: 'Rumah Atas', mode: 'WISP → Live', path: 'WISP ke Live', ip: '192.168.110.x', source: null }
     ];
 
     function buildRouterWifi(series) {
