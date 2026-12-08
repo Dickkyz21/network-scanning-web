@@ -428,6 +428,12 @@
         .topo .col-h { font-size: 10px; font-weight: 700; letter-spacing: .08em; fill: var(--text); }
         .topo .topo-node rect { fill: var(--item-bg); }
         .topo .on .t-sub, .topo .on .t-live { animation: blinkDot 1.6s ease-in-out infinite; }
+        .topo .grp rect.kid { fill: var(--panel, #fff); stroke: #7c3aed; stroke-width: 1; }
+        .topo .grp rect.kid.wisp { stroke: #d97706; stroke-dasharray: 4 3; }
+        .topo .k-name { font-size: 10.5px; font-weight: 700; fill: var(--title); }
+        .topo .k-sub { font-size: 9.5px; fill: var(--text); }
+        .topo .k-mode { font-size: 9.5px; font-weight: 700; fill: #6d28d9; }
+        .topo .k-mode.w { fill: #b45309; }
         .topo .pkt-dl { fill: var(--up); }
         .topo .pkt-ul { fill: #1d6fd9; }
         @keyframes blinkDot { 50% { opacity: .45; } }
@@ -1788,15 +1794,24 @@
         3: { short: 'WEBHOSTING', name: 'WEBHOSTING', subs: [{ icon: 'server', text: 'Server web hosting · 192.161.200.13' }] },
         4: { short: 'TOKO/MARKETING', name: 'TOKO/MARKETING', subs: [
             { icon: 'building', text: 'Marketing · 192.168.15.1/24 (Admin, Design, Hostlive)' },
-            { icon: 'wifi', text: 'Wifi Live & Rumah Atas · Ruijie (192.168.15.49) & TP-Link WISP', shared: true }
+            { icon: 'wifi', title: 'Wifi Live & Rumah Atas', detail: 'jalur ether 4 · total ikut Ether 4', shared: true, kids: [
+                { name: 'Wifi Live', mode: 'AP', ip: 'Ruijie 192.168.15.49' },
+                { name: 'Rumah Atas', mode: 'WISP', ip: 'TP-Link', via: 'Wifi Live' }
+            ] }
         ] },
-        5: { short: 'NAS', name: 'NASS (Lokal Penyimpanan)', subs: [{ icon: 'storage', text: 'NAS · 192.161.100.2', match: ['NAS'] }] },
+        5: { short: 'NAS', name: 'NASS (Lokal Penyimpanan)', subs: [{ icon: 'storage', text: 'NAS · 192.161.100.2' }] },
         6: { short: 'MESS PUTRI', name: 'MESS PUTRI (Rumah Timur)', subs: [{ icon: 'building', text: 'Mess Putri · 192.168.6.1/24', match: ['MESS PUTRI'] }] },
         7: { short: 'KANTIN', name: 'Meeting/Kantin (LAN)', subs: [{ icon: 'building', text: 'Kantin / Meeting · 192.168.7.1/24', match: ['KANTIN', 'MEETING'] }] },
         8: { short: 'LOKAL DAFFI', name: 'ether8-LOKAL DAFFI', subs: [
             { icon: 'pc', text: 'PC Staff/Admin & PC Gudang · 10.10.161.1/24', match: ['VLAN PC'] },
-            { icon: 'wifi', text: 'Wifi Daffi1 & Daffi2 · 10.11.0.1/23 (VLAN WIFI.ID) → Daffi1 Ruijie (10.11.0.3) & Daffi2 TP-Link WISP', match: ['WIFI.ID'] },
-            { icon: 'cam', text: 'CCTV Segmen 0 - Wifi Daffi4 & iot_ext · 192.168.0.1/24 (VLAN CCTV-01) → Daffi4 Ruijie (192.168.0.250) & iot_ext TOTO-Link WISP', match: ['CCTV-01'] },
+            { icon: 'wifi', title: 'Wifi Daffi1 & Daffi2', detail: 'VLAN WIFI.ID · 10.11.0.1/23', match: ['WIFI.ID'], kids: [
+                { name: 'Daffi1', mode: 'AP', ip: 'Ruijie 10.11.0.3' },
+                { name: 'Daffi2', mode: 'WISP', ip: 'TP-Link 192.168.110.x', via: 'Daffi1' }
+            ] },
+            { icon: 'cam', title: 'CCTV Segmen 0 - Wifi Daffi4 & iot_ext', detail: 'VLAN CCTV-01 · 192.168.0.1/24', match: ['CCTV-01'], kids: [
+                { name: 'Daffi4', mode: 'AP', ip: 'Ruijie 192.168.0.250' },
+                { name: 'iot_ext', mode: 'WISP', ip: 'TOTO-Link 192.168.110.x', via: 'Daffi4' }
+            ] },
             { icon: 'cam', text: 'CCTV Segmen 1 · 192.168.1.1/24 (VLAN CCTV-11)', match: ['CCTV-11'] }
         ] }
     };
@@ -1902,15 +1917,19 @@
         const totalUl = Object.values(ports).reduce((a, p) => a + ((p.live && p.live.ul && p.live.ul.now) || 0), 0);
 
         // 2. Topologi detail: ikon per fungsi, satu node per perangkat, paket animasi download/upload.
-        const DEV_H = 40, DEV_GAP = 6, GROUP_GAP = 12;
+        const DEV_H = 40, DEV_GAP = 6, GROUP_GAP = 12, KID_H = 34;
+        // Kartu WiFi berisi sub-baris per perangkat (AP / WISP), jadi tingginya mengikuti jumlah anak.
+        const subH = (s) => (s.kids ? 46 + s.kids.length * KID_H + 6 : DEV_H);
         let cursorY = 46;
-        const portCy = {}, devCy = {};
+        const portCy = {}, devCy = {}, devH = {};
         for (let n = 1; n <= 8; n++) {
-            const count = PORT_LAYOUT[n].subs.length;
-            const h = count * DEV_H + (count - 1) * DEV_GAP;
-            portCy[n] = cursorY + h / 2;
-            devCy[n] = PORT_LAYOUT[n].subs.map((_, i) => cursorY + i * (DEV_H + DEV_GAP) + DEV_H / 2);
-            cursorY += h + GROUP_GAP;
+            const hs = PORT_LAYOUT[n].subs.map(subH);
+            const total = hs.reduce((a, b) => a + b, 0) + (hs.length - 1) * DEV_GAP;
+            portCy[n] = cursorY + total / 2;
+            let yy = cursorY;
+            devCy[n] = hs.map((h) => { const c = yy + h / 2; yy += h + DEV_GAP; return c; });
+            devH[n] = hs;
+            cursorY += total + GROUP_GAP;
         }
         const H = cursorY + 14;
         const mtCy = H / 2;
@@ -1950,6 +1969,26 @@
                 <text x="${x + 34}" y="${cy + 12}" class="t-sub">${escapeHtml(line)}</text>
                 ${live ? `<text x="${x + w - 10}" y="${cy - 2}" text-anchor="end" class="t-live">${escapeHtml(live)}</text>` : ''}
             </g>`;
+        // Kartu grup WiFi: judul + satu baris per perangkat (AP atau WISP) dengan IP, ICMP dan traffic.
+        const groupNode = (x, cy, w, h, icon, title, line, live, on, kids, tip) => {
+            const top = cy - h / 2;
+            let out = `<g class="topo-node dev grp${on ? ' on' : ''}">
+                <title>${escapeHtml(tip)}</title>
+                <rect x="${x}" y="${top}" width="${w}" height="${h}" rx="7"/>
+                <use href="#ico-${icon}" x="${x + 10}" y="${top + 9}" width="16" height="16" class="ico"/>
+                <text x="${x + 34}" y="${top + 21}" class="t-title">${escapeHtml(title)}</text>
+                <text x="${x + 34}" y="${top + 35}" class="t-sub">${escapeHtml(line)}</text>
+                ${live ? `<text x="${x + w - 10}" y="${top + 21}" text-anchor="end" class="t-live">${escapeHtml(live)}</text>` : ''}`;
+            kids.forEach((k, i) => {
+                const ky = top + 46 + i * KID_H;
+                const wisp = k.mode === 'WISP';
+                out += `<rect x="${x + 8}" y="${ky}" width="${w - 16}" height="${KID_H - 4}" rx="5" class="kid${wisp ? ' wisp' : ''}"/>
+                <text x="${x + 18}" y="${ky + 12}" class="k-name">${escapeHtml(k.name)}</text>
+                <text x="${x + w - 18}" y="${ky + 12}" text-anchor="end" class="k-mode${wisp ? ' w' : ''}">${k.mode}</text>
+                <text x="${x + 18}" y="${ky + 24}" class="k-sub">${escapeHtml(k.line)}</text>`;
+            });
+            return `${out}</g>`;
+        };
         // Label kolom agar diagram mudah dibaca.
         const colHead = (x, text, anchor = 'start') => `<text x="${x}" y="22" text-anchor="${anchor}" class="col-h">${escapeHtml(text)}</text>`;
         const clip = (text, max) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
@@ -1988,9 +2027,21 @@
                     }
                     live = liveTxt(sl.dl && sl.dl.now, sl.ul && sl.ul.now);
                 }
-                const [title, detail] = splitText(s.text);
+                const tip = sc ? `Sumber: ${sc.title}` : (s.shared ? `Ikut total ${PORT_LAYOUT[n].short} (tanpa item terpisah)` : `Mengikuti ${PORT_LAYOUT[n].short}`);
                 links += link(900, portCy[n], 1040, devCy[n][i], dlI, ulI);
-                nodes += devNode(1040, devCy[n][i], 346, DEV_H, s.icon, clip(title, 30), clip(detail, 56), live, dlI + ulI > 0.005, sc ? `Sumber: ${sc.title}` : (s.shared ? `Ikut total ${PORT_LAYOUT[n].short} (tanpa item terpisah)` : `Mengikuti ${PORT_LAYOUT[n].short}`));
+                const on = dlI + ulI > 0.005;
+                if (s.kids) {
+                    // Grup tanpa item terpisah (mis. Wifi Live) memakai total port induknya.
+                    const gl = live || (p.card ? liveTxt(p.live.dl && p.live.dl.now, p.live.ul && p.live.ul.now) : 'tidak ada data');
+                    const kids = s.kids.map((k) => ({
+                        ...k,
+                        line: `${k.ip} · ICMP — · ${k.mode === 'WISP' ? `ikut ${k.via}` : gl}`
+                    }));
+                    nodes += groupNode(1040, devCy[n][i], 346, devH[n][i], s.icon, s.title, s.detail, gl, on, kids, tip);
+                    return;
+                }
+                const [title, detail] = splitText(s.text);
+                nodes += devNode(1040, devCy[n][i], 346, DEV_H, s.icon, clip(title, 30), clip(detail, 56), live, on, tip);
             });
         }
 
@@ -2050,7 +2101,7 @@
             if (ports[n].card) checkLive(`Ether ${n}`, ports[n].live);
             PORT_LAYOUT[n].subs.forEach((sub) => {
                 if (!sub.match || sub.shared) return;
-                const title = splitText(sub.text)[0];
+                const title = sub.kids ? sub.title : splitText(sub.text)[0];
                 const sc = findSubCard(sub.match);
                 if (!sc) {
                     findings.push({ level: 'warn', text: `${title}: jalur tidak termonitor (tidak ada item di Zabbix).` });
