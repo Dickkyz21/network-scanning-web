@@ -436,6 +436,8 @@
         .topo .k-mode.w { fill: #b45309; }
         .topo .pkt-dl { fill: var(--up); }
         .topo .pkt-ul { fill: #1d6fd9; }
+        .topo .flow-link.dl.low, .topo .flow-link.ul.low { stroke: #eab308; }
+        .topo .pkt-dl.low, .topo .pkt-ul.low { fill: #eab308; }
         @keyframes blinkDot { 50% { opacity: .45; } }
         @media (prefers-reduced-motion: reduce) { .topo circle { display: none; } }
         .hist-stats { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 8px; font-family: var(--mono); }
@@ -1947,14 +1949,18 @@
             const motion = reverse ? ' keyPoints="1;0" keyTimes="0;1" calcMode="linear"' : '';
             return `<circle r="3.4" class="${cls}"><animateMotion dur="${dur.toFixed(2)}s" repeatCount="indefinite" begin="${(off * dur).toFixed(2)}s"${motion}><mpath href="#${pathId}"/></animateMotion></circle>`;
         }).join('');
-        const link = (x1, y1, x2, y2, dlI, ulI) => {
+        // Traffic di bawah LOW_BPS tetap dianimasikan (lambat), tetapi diberi warna kuning.
+        const LOW_BPS = 1e6;
+        const link = (x1, y1, x2, y2, dlI, ulI, dlR = 0, ulR = 0) => {
             const id = ++uid;
-            const dl = dlI > 0.005;
-            const ul = ulI > 0.005;
-            let out = `<path id="pd${id}" class="flow-link dl${dl ? '' : ' idle'}" style="--dur:${analysisDur(dlI)}s" d="${pathD(x1, y1, x2, y2, -3)}"/>`;
-            out += `<path id="pu${id}" class="flow-link ul${ul ? '' : ' idle'}" style="--dur:${analysisDur(ulI)}s" d="${pathD(x1, y1, x2, y2, 3)}"/>`;
-            if (dl) out += packets(`pd${id}`, Number(analysisDur(dlI)) * 1.2, 'pkt-dl', false);
-            if (ul) out += packets(`pu${id}`, Number(analysisDur(ulI)) * 1.2, 'pkt-ul', true);
+            const dl = dlI > 0.005 || dlR > 0;
+            const ul = ulI > 0.005 || ulR > 0;
+            const dlLow = dl && (dlR > 0 ? dlR < LOW_BPS : dlI < 0.05);
+            const ulLow = ul && (ulR > 0 ? ulR < LOW_BPS : ulI < 0.05);
+            let out = `<path id="pd${id}" class="flow-link dl${dl ? '' : ' idle'}${dlLow ? ' low' : ''}" style="--dur:${analysisDur(dlI)}s" d="${pathD(x1, y1, x2, y2, -3)}"/>`;
+            out += `<path id="pu${id}" class="flow-link ul${ul ? '' : ' idle'}${ulLow ? ' low' : ''}" style="--dur:${analysisDur(ulI)}s" d="${pathD(x1, y1, x2, y2, 3)}"/>`;
+            if (dl) out += packets(`pd${id}`, Number(analysisDur(dlI)) * 1.2, `pkt-dl${dlLow ? ' low' : ''}`, false);
+            if (ul) out += packets(`pu${id}`, Number(analysisDur(ulI)) * 1.2, `pkt-ul${ulLow ? ' low' : ''}`, true);
             return out;
         };
         const node = (x, cy, w, h, icon, title, line, cls = '') => `<g class="topo-node ${cls}">
@@ -1999,11 +2005,12 @@
             return k < 0 ? [t, ''] : [t.slice(0, k), t.slice(k + 3)];
         };
         const liveTxt = (dl, ul) => `↓${analysisCompact(dl)} ↑${analysisCompact(ul)}`;
+        const rateOf = (l, d) => ((l && l[d] && l[d].now) || 0);
 
         let links = '';
         let nodes = '';
-        links += link(214, ispCy[0], 400, mtCy, ports[1].dlI, ports[1].ulI);
-        links += link(214, ispCy[1], 400, mtCy, ports[2].dlI, ports[2].ulI);
+        links += link(214, ispCy[0], 400, mtCy, ports[1].dlI, ports[1].ulI, rateOf(ports[1].live, 'dl'), rateOf(ports[1].live, 'ul'));
+        links += link(214, ispCy[1], 400, mtCy, ports[2].dlI, ports[2].ulI, rateOf(ports[2].live, 'dl'), rateOf(ports[2].live, 'ul'));
         nodes += colHead(14, 'UPLINK ISP') + colHead(400, 'ROUTER') + colHead(640, 'PORT ETHERNET') + colHead(1040, 'PERANGKAT / JALUR');
         nodes += node(14, ispCy[0], 200, 50, 'cloud', 'ISP INDIBIZ', 'Telkom · ether1', 'isp');
         nodes += node(14, ispCy[1], 200, 50, 'cloud', 'ISP OMN', 'Data Buana Nusantara · ether2', 'isp');
@@ -2011,7 +2018,7 @@
 
         for (let n = 1; n <= 8; n++) {
             const p = ports[n];
-            links += link(530, mtCy, 640, portCy[n], p.dlI, p.ulI);
+            links += link(530, mtCy, 640, portCy[n], p.dlI, p.ulI, rateOf(p.live, 'dl'), rateOf(p.live, 'ul'));
             const portLive = p.card ? liveTxt(p.live.dl && p.live.dl.now, p.live.ul && p.live.ul.now) : 'tidak ada data';
             nodes += node(640, portCy[n], 260, 44, 'switch', `Ether ${n} · ${PORT_LAYOUT[n].short}`, portLive, p.card ? 'port on' : 'port');
 
@@ -2030,7 +2037,8 @@
                     live = liveTxt(sl.dl && sl.dl.now, sl.ul && sl.ul.now);
                 }
                 const tip = sc ? `Sumber: ${sc.title}` : (s.shared ? `Ikut total ${PORT_LAYOUT[n].short} (tanpa item terpisah)` : `Mengikuti ${PORT_LAYOUT[n].short}`);
-                links += link(900, portCy[n], 1040, devCy[n][i], dlI, ulI);
+                const srcL = sl || p.live;
+                links += link(900, portCy[n], 1040, devCy[n][i], dlI, ulI, rateOf(srcL, 'dl'), rateOf(srcL, 'ul'));
                 const on = dlI + ulI > 0.005;
                 if (s.kids) {
                     // Grup tanpa item terpisah (mis. Wifi Live) memakai total port induknya.
