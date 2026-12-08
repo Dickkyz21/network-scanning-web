@@ -50,7 +50,7 @@ const NetworkMap = (() => {
     el('circle', { cx: 0, cy: 9, r: 1.8, fill: color }, g);
     return g;
   }
-  function ssidCard(parent, cx, cy, text) {
+  function ssidCard(parent, cx, cy, text, router) {
     const name = linesOf(text).join(' ').replace(/^\s*SSID[^:]*:\s*/i, '').trim() || text;
     const col = '#22d3ee';
     const w = Math.max(120, name.length * 6.4 + 42), h = 34;
@@ -61,6 +61,11 @@ const NetworkMap = (() => {
     t1.textContent = 'WIFI SSID';
     const t2 = el('text', { x: cx - w / 2 + 34, y: cy + 9, 'font-size': 10.5, fill: '#e2e8f0', 'font-family': 'Arial, Helvetica, sans-serif', 'font-weight': 700 }, g);
     t2.textContent = name;
+    if (router) {
+      const pg = pill(parent, cx, cy + h / 2 + 12, router.text, 9, '#0f766e', 700);
+      router.el = pg;
+      bindNode(router, pg);
+    }
     return g;
   }
   function labelText(parent, n, cx, cy, size, fill, weight) {
@@ -115,17 +120,33 @@ const NetworkMap = (() => {
     packets = [];
 
     // kotak ruang dulu, lalu perangkat
+    // Router (TP-LINK / Ruijie / TOTOLINK) digabung ke bawah kartu SSID terdekat
+    const isRouterNode = (n) => n.text && !/SSID/i.test(n.text) && /ROUTER|RUIJIE|TP-LINK|TOTO/i.test(n.text) && (n.h <= 20 || n.isText);
+    const isSsidNode = (n) => n.text && /SSID/i.test(n.text);
+    const routers = scene.nodes.filter(isRouterNode);
+    const absorbed = new Set(), under = new Map();
+    for (const sN of scene.nodes.filter(isSsidNode)) {
+      const sx = sN.x + sN.w / 2, sy = sN.y + sN.h / 2;
+      let best = null, bd = Infinity;
+      for (const r of routers) {
+        if (absorbed.has(r.id)) continue;
+        const d = Math.hypot(r.x + r.w / 2 - sx, r.y + r.h / 2 - sy);
+        if (d < bd) { bd = d; best = r; }
+      }
+      if (best && bd < 160) { absorbed.add(best.id); under.set(sN.id, best); }
+    }
     const sorted = scene.nodes.slice().sort((a, c) => c.w * c.h - a.w * a.h);
     for (const n of sorted) {
       if (n.w < 0.5 && n.h < 0.5) continue;
+      if (absorbed.has(n.id)) continue; // ditampilkan di bawah kartu SSID
       const isFrame = n.group || (!n.text && n.w > 120 && n.h > 60);
       const g = el('g', { class: 'net-node', 'data-id': n.id }, layerNodes);
       n.el = g;
       if (!n.text && (/^#0{3,6}$/i.test(n.fill || '') || (n.w < 70 && n.h < 70))) continue; // ikon gambar draw.io tidak dibawa
-      if (n.isText && /SSID/i.test(n.text || '')) { ssidCard(g, n.x + n.w / 2, n.y + n.h / 2, n.text); bindNode(n, g); continue; }
+      if (n.isText && /SSID/i.test(n.text || '')) { ssidCard(g, n.x + n.w / 2, n.y + n.h / 2, n.text, under.get(n.id)); bindNode(n, g); continue; }
       if (n.isText) { labelText(g, n, n.x + n.w / 2, n.y + n.h / 2, n.font || 11, '#94a3b8', 700); continue; }
       if (n.text && n.h <= 14 && !n.group && /SSID/i.test(n.text)) {
-        ssidCard(g, n.x + n.w / 2, n.y + n.h / 2, n.text);
+        ssidCard(g, n.x + n.w / 2, n.y + n.h / 2, n.text, under.get(n.id));
         bindNode(n, g);
         continue;
       }
@@ -135,7 +156,8 @@ const NetworkMap = (() => {
         bindNode(n, g);
         continue;
       }
-      const fill = n.fill && n.fill !== 'none' ? n.fill : (isFrame ? 'none' : '#0f1b2d');
+      const noFill = /PARKIR/i.test(n.text || '');
+      const fill = noFill ? 'none' : (n.fill && n.fill !== 'none' ? n.fill : (isFrame ? 'none' : '#0f1b2d'));
       const stroke = isFrame ? '#2c3e5c' : (kindColor(n) || '#38506f');
       if (n.ellipse) el('ellipse', { cx: n.x + n.w / 2, cy: n.y + n.h / 2, rx: n.w / 2, ry: n.h / 2, fill: fill === 'none' ? '#0f1b2d' : fill, stroke, 'stroke-width': 1.3, filter: isFrame ? null : 'url(#netSh)' }, g);
       else el('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: isFrame ? 0 : 6, fill, stroke, 'stroke-width': isFrame ? 1.2 : 1.6, 'stroke-dasharray': n.dashed ? '6 4' : null, filter: isFrame ? null : 'url(#netSh)' }, g);
@@ -156,7 +178,9 @@ const NetworkMap = (() => {
       const d = pathD(pts);
       const rate = rateOf(e.id), low = rate < LOW_MBPS;
       const dlCol = low ? '#f59e0b' : '#059669', ulCol = low ? '#fbbf24' : '#1d6fd9';
-      const base = el('path', { d, fill: 'none', stroke: '#cbd5e1', 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, eg);
+      const srcN = byId[e.src], tgtN = byId[e.tgt];
+      const isWifi = /WIFI|WISP|SSID/i.test(e.label || '') || [srcN, tgtN].some((x) => x && /SSID/i.test(x.text || ''));
+      const base = el('path', { d, fill: 'none', stroke: isWifi ? '#22d3ee' : '#94a3b8', 'stroke-width': 4, 'stroke-dasharray': isWifi ? '4 6' : '10 7', class: 'net-flow', 'stroke-linejoin': 'round', 'stroke-linecap': 'round', opacity: 0.55 }, eg);
       const dl = el('path', { d, fill: 'none', stroke: dlCol, 'stroke-width': 3, 'stroke-linecap': 'round', class: 'net-flow', opacity: 0.9 }, eg);
       const ul = el('path', { d, fill: 'none', stroke: ulCol, 'stroke-width': 1.6, 'stroke-dasharray': '3 12', class: 'net-flow rev', opacity: 0.75 }, eg);
       if (e.arrow !== false) {
