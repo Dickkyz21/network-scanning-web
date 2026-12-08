@@ -479,7 +479,7 @@
         .sb-pill.unk { background: var(--item-bg); color: var(--text); }
         .sb-pill.seg0 { background: color-mix(in srgb, #16a34a 16%, transparent); color: #16a34a; }
         .sb-pill.seg1 { background: color-mix(in srgb, #0891b2 16%, transparent); color: #0891b2; }
-        .topo-canvas { padding: 10px; }
+        .topo-canvas { padding: 10px; position: relative; }
         .topo-canvas svg { width: 100%; height: auto; display: block; touch-action: none; cursor: grab; border-radius: 8px; background: var(--bg); }
         .topo-canvas svg.dragging { cursor: grabbing; }
         .topo-tools { position: absolute; right: 22px; top: 62px; z-index: 2; display: flex; gap: 6px; }
@@ -514,6 +514,18 @@
         .tc-top b { color: var(--title); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .tc-ip { font-family: var(--mono); font-size: 11.5px; color: var(--text); }
         .tc-hub { font-size: 11px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .topo-tip { position: absolute; z-index: 4; pointer-events: none; min-width: 230px; max-width: 280px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(15,23,42,.18); font-size: 12px; }
+        .topo-tip[hidden] { display: none; }
+        .tt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+        .tt-head b { color: var(--title); font-size: 13.5px; }
+        .tt-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px dashed var(--border); }
+        .tt-row span:first-child { color: var(--text); }
+        .tt-row span:last-child { font-family: var(--mono); color: var(--title); text-align: right; }
+        .tc-tr { font-family: var(--mono); font-size: 11.5px; color: var(--text); }
+        .co-st { font-family: var(--mono); font-size: 14px; font-weight: 600; fill: var(--text); }
+        .co-st.on { fill: var(--up); }
+        .co-st.off { fill: #dc2626; }
 
         /* SVG denah */
         .zone { fill: none; stroke-width: 4; stroke-dasharray: 16 12; opacity: .7; }
@@ -969,6 +981,7 @@
                 </div>
                 <div class="topo-canvas">
                     <svg id="topoSvg" viewBox="0 0 2190 1680" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Peta topologi infrastruktur dan CCTV"></svg>
+                    <div class="topo-tip" id="topoTip" hidden></div>
                 </div>
                 <div class="topo-legend">
                     <span><i class="topo-line" style="border-color:#16a34a"></i> Kamera Segmen 0 · 192.168.0.x (VLAN 01)</span>
@@ -1147,26 +1160,26 @@
     const TOPO_CAMS = [
         { seg: 0, ip: '192.168.0.3',  name: 'Lorong Rak Timur',     x: 692,  y: 236,  hub: '0', lbl: [745, 196, 'start'] },
         { seg: 0, ip: '192.168.0.4',  name: 'Lorong Rak Barat',     x: 692,  y: 384,  hub: '0', lbl: [745, 430, 'start'] },
-        { seg: 0, ip: '192.168.0.70', name: 'Kantin',               x: 520,  y: 540,  hub: '0', lbl: [300, 470, 'end'] },
+        { seg: 0, ip: '192.168.0.70', name: 'Kantin',               x: 520,  y: 540,  hub: '0', lbl: [300, 440, 'end'] },
         { seg: 0, ip: '192.168.0.68', name: 'Meja Packing 1',       x: 641,  y: 505,  hub: '0', lbl: [520, 664, 'start'] },
-        { seg: 0, ip: '192.168.0.72', name: 'Meja Packing 0',       x: 701,  y: 505,  hub: '0', lbl: [800, 560, 'start'] },
+        { seg: 0, ip: '192.168.0.72', name: 'Meja Packing 0',       x: 701,  y: 505,  hub: '0', lbl: [850, 520, 'start'] },
         { seg: 0, ip: '192.168.0.76', name: 'Atas Meja Packing',    x: 752,  y: 505,  hub: '0', lbl: [1060, 600, 'start'] },
-        { seg: 0, ip: '192.168.0.63', name: 'Pintu Selatan Gudang', x: 870,  y: 392,  hub: 'T', lbl: [905, 460, 'start'], corners: [[870, 216]] },
+        { seg: 0, ip: '192.168.0.63', name: 'Pintu Selatan Gudang', x: 870,  y: 392,  hub: 'T', lbl: [1000, 400, 'start'], corners: [[870, 216]] },
         { seg: 0, ip: '192.168.0.77', name: 'Ruang Tengah',         x: 1556, y: 166,  hub: 'T', lbl: [1430, 112, 'end'] },
         { seg: 0, ip: '192.168.0.62', name: 'Halaman Depan',        x: 2005, y: 173,  hub: 'T', lbl: [2090, 66, 'end'] },
         { seg: 0, ip: '192.168.0.65', name: 'Ruang Marketing',      x: 1690, y: 337,  hub: 'T', lbl: [1640, 400, 'end'] },
         { seg: 0, ip: '192.168.0.2',  name: 'Halaman Samping',      x: 1672, y: 483,  hub: 'T', lbl: [1700, 540, 'start'] },
         { seg: 0, ip: '192.168.0.73', name: 'Gerbang Timur',        x: 2005, y: 528,  hub: 'S', lbl: [2185, 600, 'end'], corners: [[1923, 528], [1923, 815], [1827, 815]] },
         { seg: 0, ip: '192.168.0.79', name: 'Gerbang Barat',        x: 2005, y: 803,  hub: 'S', lbl: [2080, 880, 'end'], corners: [[2005, 845], [1833, 845]] },
-        { seg: 1, ip: '192.168.1.59', name: 'Jalan Timur',          x: 165,  y: 612,  hub: 'M', lbl: [40, 520, 'start'] },
+        { seg: 1, ip: '192.168.1.59', name: 'Jalan Timur',          x: 165,  y: 612,  hub: 'M', lbl: [40, 530, 'start'] },
         { seg: 1, ip: '192.168.1.80', name: 'Bordir',               x: 232,  y: 652,  hub: 'M', lbl: [40, 700, 'start'] },
         { seg: 1, ip: '192.168.1.52', name: 'Kantor Staff',         x: 360,  y: 640,  hub: 'M', lbl: [300, 575, 'start'] },
         { seg: 1, ip: '192.168.1.53', name: 'Laser',                x: 560,  y: 640,  hub: 'M', lbl: [590, 575, 'start'] },
         { seg: 1, ip: '192.168.1.57', name: 'Tangga',               x: 320,  y: 795,  hub: 'M', lbl: [200, 850, 'start'] },
-        { seg: 1, ip: '192.168.1.51', name: 'Sortir QC',            x: 555,  y: 1000, hub: 'C', lbl: [380, 980, 'end'] },
-        { seg: 1, ip: '192.168.1.54', name: 'Jahit Tengah 1',       x: 555,  y: 1068, hub: 'C', lbl: [380, 1050, 'end'] },
-        { seg: 1, ip: '192.168.1.56', name: 'Jahit Tengah 2',       x: 555,  y: 1138, hub: 'C', lbl: [380, 1120, 'end'] },
-        { seg: 1, ip: '192.168.1.58', name: 'Potong',               x: 555,  y: 1207, hub: 'C', lbl: [380, 1190, 'end'] },
+        { seg: 1, ip: '192.168.1.51', name: 'Sortir QC',            x: 555,  y: 1000, hub: 'C', lbl: [380, 960, 'end'] },
+        { seg: 1, ip: '192.168.1.54', name: 'Jahit Tengah 1',       x: 555,  y: 1068, hub: 'C', lbl: [380, 1052, 'end'] },
+        { seg: 1, ip: '192.168.1.56', name: 'Jahit Tengah 2',       x: 555,  y: 1138, hub: 'C', lbl: [380, 1144, 'end'] },
+        { seg: 1, ip: '192.168.1.58', name: 'Potong',               x: 555,  y: 1207, hub: 'C', lbl: [380, 1236, 'end'] },
         { seg: 1, ip: '192.168.1.55', name: 'Gudang',               x: 555,  y: 1343, hub: 'C', lbl: [380, 1330, 'end'] },
         { seg: 1, ip: '192.168.1.60', name: 'Jalan Selatan',        x: 655,  y: 1492, hub: 'C', lbl: [690, 1530, 'start'] },
     ];
@@ -1200,6 +1213,52 @@
     const topoView = { k: 1, tx: 0, ty: 0, drag: null, camDrag: null, lastMoved: false, downHit: null };
     const topoState = { sel: null, server: 'unk', built: false };
     const TOPO_ST_LABEL = { on: 'ONLINE', off: 'OFFLINE', unk: 'BELUM ADA DATA' };
+    const TOPO_ST_SHORT = { on: 'ONLINE', off: 'OFFLINE', unk: 'N/A' };
+    let topoTipIdx = null;
+    // Trafik bps -> Mbps (angka saja, untuk label peta dan kartu)
+    const fmtMbpsShort = (v) => { if (v === null || v === undefined || !Number.isFinite(v)) return '—'; const m = v / 1000000; return m >= 1 ? m.toFixed(1) : m.toFixed(2); };
+    const fmtMbpsUnit = (v) => (v === null || v === undefined || !Number.isFinite(v)) ? '—' : fmtMbpsShort(v) + ' Mbps';
+    function topoTipHtml(i) {
+        const c = TOPO_CAMS[i];
+        const st = c.st || 'unk';
+        return `<div class="tt-head"><b>${escapeHtml(c.name)}</b><span class="sb-pill ${st}">${TOPO_ST_LABEL[st]}</span></div>
+            <div class="tt-row"><span>IP</span><span>${c.ip}</span></div>
+            <div class="tt-row"><span>Segmen</span><span>${c.seg} · VLAN ${c.seg === 0 ? '01' : '11'}</span></div>
+            <div class="tt-row"><span>Terhubung ke</span><span>${TOPO_HUBS[c.hub].name}</span></div>
+            <div class="tt-row"><span>Trafik masuk (Rx)</span><span>${fmtMbpsUnit(c.rx)}</span></div>
+            <div class="tt-row"><span>Trafik keluar (Tx)</span><span>${fmtMbpsUnit(c.tx)}</span></div>`;
+    }
+    function placeTopoTip(e) {
+        const tip = document.getElementById('topoTip');
+        if (!tip) return;
+        const box = tip.parentElement.getBoundingClientRect();
+        const tw = tip.offsetWidth, th = tip.offsetHeight;
+        let x = e.clientX - box.left + 16, y = e.clientY - box.top + 16;
+        if (x + tw > box.width - 8) x = e.clientX - box.left - tw - 16;
+        if (y + th > box.height - 8) y = box.height - th - 8;
+        tip.style.left = Math.max(8, x) + 'px';
+        tip.style.top = Math.max(8, y) + 'px';
+    }
+    function showTopoTip(i, e) {
+        const tip = document.getElementById('topoTip');
+        if (!tip) return;
+        topoTipIdx = i;
+        tip.innerHTML = topoTipHtml(i);
+        tip.hidden = false;
+        placeTopoTip(e);
+    }
+    function hideTopoTip() {
+        topoTipIdx = null;
+        const tip = document.getElementById('topoTip');
+        if (tip) tip.hidden = true;
+    }
+    function updateTopoTip(e) {
+        if (topoView.camDrag || topoView.drag) { hideTopoTip(); return; }
+        const h = e.target.closest ? e.target.closest('.topo-hit[data-i]') : null;
+        if (!h) { hideTopoTip(); return; }
+        const i = +h.dataset.i;
+        if (topoTipIdx !== i) showTopoTip(i, e); else placeTopoTip(e);
+    }
 
     // Posisi kamera hasil drag disimpan di localStorage browser ini
     const TOPO_STORE_KEY = 'topoCamPositions';
@@ -1226,9 +1285,9 @@
     // Kartu label: posisi, lebar (perkiraan dari panjang teks), dan titik sambung garis penunjuk
     function topoLabel(c) {
         const [lx, ly, an] = c.lbl;
-        const w = Math.max(c.name.length * 13.2, c.ip.length * 11.4) + 26;
+        const w = Math.max(c.name.length * 13.2, c.ip.length * 11.4, 26 * 8.4) + 26;
         const x0 = an === 'end' ? lx - w : lx;
-        return { x0, y: ly, w, ax: an === 'end' ? x0 + w : x0, ay: ly + 29 };
+        return { x0, y: ly, w, ax: an === 'end' ? x0 + w : x0, ay: ly + 39 };
     }
     // Jalur kabel: titik sudut opsional, lalu masuk ke bawah SW
     function cablePath(c) {
@@ -1268,9 +1327,9 @@
             <path d="M4.5 -2.5 L8.5 -5.5 V2.5 L4.5 -0.5 Z" fill="currentColor"/></g></defs>`;
 
         // Zona segmen dan labelnya
-        out += `<rect x="108" y="108" width="1962" height="462" rx="16" class="zone" style="stroke:#16a34a"/>`;
-        out += `<rect x="1893" y="578" width="177" height="306" rx="16" class="zone" style="stroke:#16a34a"/>`;
-        out += `<rect x="108" y="590" width="637" height="980" rx="16" class="zone" style="stroke:#0891b2"/>`;
+        out += `<rect x="108" y="108" width="1962" height="462" rx="16" class="zone" style="stroke:#94a3b8"/>`;
+        out += `<rect x="1893" y="578" width="177" height="306" rx="16" class="zone" style="stroke:#94a3b8"/>`;
+        out += `<rect x="108" y="590" width="637" height="980" rx="16" class="zone" style="stroke:#94a3b8"/>`;
         out += `<rect x="128" y="124" width="470" height="46" rx="23" fill="#16a34a" fill-opacity=".16"/>`;
         out += `<text x="148" y="154" class="zone-l" style="fill:#16a34a">SEGMEN 0 · 192.168.0.x · VLAN 01 · 13 CCTV</text>`;
         out += `<rect x="128" y="1520" width="470" height="46" rx="23" fill="#0891b2" fill-opacity=".16"/>`;
@@ -1324,9 +1383,10 @@
         TOPO_CAMS.forEach((c, i) => {
             const a = topoLabel(c);
             out += `<g id="lb-${i}" class="callout topo-hit s${c.seg} unk" data-i="${i}">
-                <rect x="${a.x0}" y="${a.y}" width="${a.w}" height="58" rx="9" class="co-box"/>
+                <rect x="${a.x0}" y="${a.y}" width="${a.w}" height="78" rx="9" class="co-box"/>
                 <text x="${a.x0 + 13}" y="${a.y + 24}" class="co-name">${escapeHtml(c.name)}</text>
-                <text id="co-ip-${i}" x="${a.x0 + 13}" y="${a.y + 47}" class="co-ip">${c.ip}</text></g>`;
+                <text id="co-ip-${i}" x="${a.x0 + 13}" y="${a.y + 46}" class="co-ip">${c.ip}</text>
+                <text id="co-st-${i}" x="${a.x0 + 13}" y="${a.y + 68}" class="co-st unk">N/A</text></g>`;
         });
 
         // Ikon kamera
@@ -1463,6 +1523,8 @@
             topoView.drag = null;
             svg.classList.remove('dragging');
         };
+        svg.addEventListener('pointermove', updateTopoTip);
+        svg.addEventListener('pointerleave', hideTopoTip);
         svg.addEventListener('pointerup', end);
         svg.addEventListener('pointercancel', end);
     }
@@ -1495,7 +1557,9 @@
             const cam = el(`cam-${i}`); if (cam) cam.setAttribute('class', `cam s${c.seg} ${st} topo-hit${sel}`);
             const dot = el(`cdot-${i}`); if (dot) dot.setAttribute('class', `cdot ${st}`);
             const lb = el(`lb-${i}`); if (lb) lb.setAttribute('class', `callout topo-hit s${c.seg} ${st}${sel}`);
-            const ip = el(`co-ip-${i}`); if (ip) ip.textContent = c.ip + (st === 'off' ? '  · TIMEOUT' : '');
+            const ip = el(`co-ip-${i}`); if (ip) ip.textContent = c.ip;
+            const cst = el(`co-st-${i}`);
+            if (cst) { cst.setAttribute('class', `co-st ${st}`); cst.textContent = `${TOPO_ST_SHORT[st]} · ↓${fmtMbpsShort(c.rx)} ↑${fmtMbpsShort(c.tx)} Mbps`; }
             const ld = el(`ld-${i}`); if (ld) ld.setAttribute('class', `leader s${c.seg}${st === 'off' ? ' off' : ''}`);
             const cab = el(`cab-${i}`); if (cab) cab.setAttribute('class', `cable s${c.seg}${st === 'off' ? ' off' : ''}`);
             const pk = el(`pk-${i}`); if (pk) pk.style.display = st === 'on' ? '' : 'none';
@@ -1522,6 +1586,7 @@
         set('topoS1', hasData ? `${online[1]}<small>/ ${total[1]}</small>` : `–<small>/ ${total[1]}</small>`);
         set('topoOff', hasData ? `${offline}` : '–');
         set('topoCount', String(TOPO_CAMS.length));
+        if (topoTipIdx !== null) { const tip = el('topoTip'); if (tip && !tip.hidden) tip.innerHTML = topoTipHtml(topoTipIdx); }
 
         // Bar detail kamera terpilih
         const bar = el('topoSelBar');
@@ -1535,7 +1600,8 @@
                     <span class="sb-pill seg${c.seg}">SEGMEN ${c.seg} · VLAN ${c.seg === 0 ? '01' : '11'}</span>
                     <span class="sb-pill ${st}">${TOPO_ST_LABEL[st]}</span>
                     <span class="sb-kv">IP <b>${c.ip}</b></span>
-                    <span class="sb-kv">Terhubung ke <b>${TOPO_HUBS[c.hub].name}</b></span>`;
+                    <span class="sb-kv">Terhubung ke <b>${TOPO_HUBS[c.hub].name}</b></span>
+                    <span class="sb-kv">Trafik <b>↓ ${fmtMbpsUnit(c.rx)} · ↑ ${fmtMbpsUnit(c.tx)}</b></span>`;
             }
         }
 
@@ -1551,6 +1617,7 @@
                         <div class="tc-top"><b>${escapeHtml(c.name)}</b><span class="sb-pill ${st}">${st === 'off' ? 'OFFLINE' : st === 'on' ? 'ONLINE' : '—'}</span></div>
                         <div class="tc-ip">${c.ip}</div>
                         <div class="tc-hub">${TOPO_HUBS[c.hub].name}</div>
+                        <div class="tc-tr">↓ ${fmtMbpsShort(c.rx)} · ↑ ${fmtMbpsShort(c.tx)} Mbps</div>
                     </div>`;
                 }).join('') + `</div>`;
             }).join('');
@@ -1568,9 +1635,31 @@
             if (data.error) throw new Error(data.details || data.error);
             const byIp = {};
             (data.devices || []).forEach(d => (d.interfaces || []).forEach(i => { if (i.ip) byIp[i.ip] = d.available; }));
+            // Nama host per IP, lalu nilai Bits received/sent pertama tiap host (bps)
+            const hostNamesByIp = {};
+            (data.devices || []).forEach(d => (d.interfaces || []).forEach(i => {
+                if (!i.ip) return;
+                (hostNamesByIp[i.ip] = hostNamesByIp[i.ip] || []).push(d.name);
+            }));
+            const trafficByHost = {};
+            (data.metrics || []).forEach(m => {
+                const hn = m.hosts?.[0]?.name, nm = m.name || '', v = parseFloat(m.lastvalue);
+                if (!hn || !Number.isFinite(v)) return;
+                const dir = /bits received/i.test(nm) ? 'rx' : /bits sent/i.test(nm) ? 'tx' : null;
+                if (!dir) return;
+                const t = (trafficByHost[hn] = trafficByHost[hn] || {});
+                if (t[dir] === undefined) t[dir] = v;
+            });
             TOPO_CAMS.forEach(c => {
                 const a = byIp[c.ip];
                 c.st = a === 1 ? 'on' : a === 2 ? 'off' : 'unk';
+                c.rx = null; c.tx = null;
+                (hostNamesByIp[c.ip] || []).forEach(n => {
+                    const t = trafficByHost[n];
+                    if (!t) return;
+                    if (c.rx === null && t.rx !== undefined) c.rx = t.rx;
+                    if (c.tx === null && t.tx !== undefined) c.tx = t.tx;
+                });
             });
             const srv = (data.devices || []).find(d => /mikrotik/i.test(d.name || '') || /mikrotik/i.test(d.host || ''));
             topoState.server = srv ? (srv.available === 2 ? 'off' : srv.available === 1 ? 'on' : 'unk') : 'unk';
