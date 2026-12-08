@@ -573,6 +573,11 @@
         .cam.s1 { color: #0891b2; }
         .cam.off { color: #dc2626; }
         .cam.unk { color: var(--text); }
+        .cam.on { color: #16a34a; }
+        .cam .halo { fill: none; stroke: currentColor; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+        .cam.on .halo { animation: topoHalo 2.4s ease-out infinite; }
+        .cam.off .halo { display: none; }
+        @keyframes topoHalo { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(1.8); opacity: 0; } }
         .cam .cam-ring { fill: var(--card-bg); stroke: currentColor; stroke-width: 4; }
         .cam .ring { fill: none; stroke: var(--accent); stroke-width: 4; stroke-dasharray: 8 6; display: none; }
         .cam.sel .ring { display: block; }
@@ -1211,7 +1216,7 @@
 
     const topoView = { k: 1, tx: 0, ty: 0, drag: null, camDrag: null, lastMoved: false, downHit: null };
     const topoState = { sel: null, server: 'unk', built: false };
-    const TOPO_ST_LABEL = { on: 'ONLINE', off: 'OFFLINE', unk: 'BELUM ADA DATA' };
+    const TOPO_ST_LABEL = { on: 'ONLINE', off: 'OFFLINE', unk: 'MEMUAT' };
     const TOPO_ST_SHORT = { on: 'ONLINE', off: 'OFFLINE', unk: 'N/A' };
     let topoTipIdx = null;
     // Latensi ICMP (ms), sama seperti History 24 Jam
@@ -1376,6 +1381,7 @@
         // Ikon kamera
         TOPO_CAMS.forEach((c, i) => {
             out += `<g id="cam-${i}" class="cam s${c.seg} unk topo-hit" data-i="${i}" transform="translate(${c.x} ${c.y})">
+                <circle class="halo" r="22"/>
                 <circle class="ring" r="34"/>
                 <circle class="cam-ring" r="19"/>
                 <use href="#camIcon" transform="scale(1.1)"/>
@@ -1631,12 +1637,12 @@
                 if (pingByHost[hn] === undefined) pingByHost[hn] = v * 1000;
             });
             TOPO_CAMS.forEach(c => {
-                const a = byIp[c.ip];
-                c.st = a === 1 ? 'on' : a === 2 ? 'off' : 'unk';
                 c.ping = null;
                 (hostNamesByIp[c.ip] || []).forEach(n => {
                     if (c.ping === null && pingByHost[n] !== undefined) c.ping = pingByHost[n];
                 });
+                // Status mengikuti ICMP seperti History 24 Jam: ada nilai > 0 = Online, selain itu Offline
+                c.st = (c.ping !== null && c.ping > 0) ? 'on' : 'off';
             });
             const srv = (data.devices || []).find(d => /mikrotik/i.test(d.name || '') || /mikrotik/i.test(d.host || ''));
             topoState.server = srv ? (srv.available === 2 ? 'off' : srv.available === 1 ? 'on' : 'unk') : 'unk';
