@@ -36,8 +36,8 @@ const NetworkMap = (() => {
     const longest = Math.max(...lines.map((l) => l.length));
     const w = longest * size * 0.58 + 12, h = lines.length * size * 1.3 + 6;
     const g = el('g', {}, parent);
-    el('rect', { x: cx - w / 2, y: cy - h / 2, width: w, height: h, rx: 5, fill: '#ffffff', stroke: color || '#cbd5e1', 'stroke-width': 1, opacity: 0.97 }, g);
-    const t = el('text', { x: cx, y: cy, 'text-anchor': 'middle', 'font-size': size, fill: '#0f172a', 'font-family': 'Arial, Helvetica, sans-serif', 'font-weight': weight || 600 }, g);
+    el('rect', { x: cx - w / 2, y: cy - h / 2, width: w, height: h, rx: 5, fill: '#0f1b2d', stroke: color || '#38506f', 'stroke-width': 1, opacity: 0.97 }, g);
+    const t = el('text', { x: cx, y: cy, 'text-anchor': 'middle', 'font-size': size, fill: '#e2e8f0', 'font-family': 'Arial, Helvetica, sans-serif', 'font-weight': weight || 600 }, g);
     lines.forEach((ln, i) => { const ts = el('tspan', { x: cx, dy: i === 0 ? -((lines.length - 1) * size * 1.3) / 2 + size * 0.35 : size * 1.3 }, t); ts.textContent = ln; });
     return g;
   }
@@ -84,7 +84,7 @@ const NetworkMap = (() => {
     const b = scene.bounds;
     svg.setAttribute('viewBox', `${b[0]} ${b[1]} ${(b[2] - b[0]) / zoomK} ${(b[3] - b[1]) / zoomK}`);
     const defs = el('defs', {}, svg);
-    defs.innerHTML = '<pattern id="netGrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#eef2f7" stroke-width="1"/></pattern><filter id="netSh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".16"/></filter><marker id="netArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>';
+    defs.innerHTML = '<pattern id="netGrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1b2a40" stroke-width="1"/></pattern><filter id="netSh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".16"/></filter><marker id="netArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>';
     el('rect', { x: b[0], y: b[1], width: b[2] - b[0], height: b[3] - b[1], fill: 'url(#netGrid)' }, svg);
     const layerEdges = el('g', {}, svg), layerNodes = el('g', {}, svg), layerLabels = el('g', {}, svg);
     const saved = getSaved();
@@ -100,22 +100,22 @@ const NetworkMap = (() => {
       const g = el('g', { class: 'net-node', 'data-id': n.id }, layerNodes);
       n.el = g;
       if (!n.text && (/^#0{3,6}$/i.test(n.fill || '') || (n.w < 70 && n.h < 70))) continue; // ikon gambar draw.io tidak dibawa
-      if (n.isText) { labelText(g, n, n.x + n.w / 2, n.y + n.h / 2, n.font || 11, '#0f172a', 700); continue; }
+      if (n.isText) { labelText(g, n, n.x + n.w / 2, n.y + n.h / 2, n.font || 11, '#94a3b8', 700); continue; }
       if (n.text && n.h <= 14 && !n.group) {
         const tu = n.text.toUpperCase();
         pill(g, n.x + n.w / 2, n.y + n.h / 2, n.text, 9, /SSID/.test(tu) ? '#94a3b8' : (/ROUTER|RUIJIE|TP-LINK|TOTO/.test(tu) ? '#0f766e' : '#cbd5e1'), 600);
         bindNode(n, g);
         continue;
       }
-      const fill = n.fill && n.fill !== 'none' ? n.fill : (isFrame ? 'none' : '#ffffff');
-      const stroke = isFrame ? (n.stroke || '#111') : (kindColor(n) || n.stroke || '#334155');
-      if (n.ellipse) el('ellipse', { cx: n.x + n.w / 2, cy: n.y + n.h / 2, rx: n.w / 2, ry: n.h / 2, fill: fill === 'none' ? '#fff' : fill, stroke, 'stroke-width': 1.3, filter: isFrame ? null : 'url(#netSh)' }, g);
+      const fill = n.fill && n.fill !== 'none' ? n.fill : (isFrame ? 'none' : '#0f1b2d');
+      const stroke = isFrame ? '#2c3e5c' : (kindColor(n) || '#38506f');
+      if (n.ellipse) el('ellipse', { cx: n.x + n.w / 2, cy: n.y + n.h / 2, rx: n.w / 2, ry: n.h / 2, fill: fill === 'none' ? '#0f1b2d' : fill, stroke, 'stroke-width': 1.3, filter: isFrame ? null : 'url(#netSh)' }, g);
       else el('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: isFrame ? 0 : 6, fill, stroke, 'stroke-width': isFrame ? 1.2 : 1.6, 'stroke-dasharray': n.dashed ? '6 4' : null, filter: isFrame ? null : 'url(#netSh)' }, g);
       if (n.text) {
         const size = Math.max(9, Math.min(14, n.font || 11));
-        if (isFrame && n.h > 150 && n.w < n.h) labelText(g, n, n.x + n.w / 2, n.y + n.h / 2, size, '#111', 600);
-        else if (isFrame) labelText(g, n, n.x + n.w / 2, n.y + 14 + size * 0.5, size, '#111', 600);
-        else labelText(g, n, n.x + n.w / 2, n.y + n.h / 2, size, '#0f172a', 600);
+        if (isFrame && n.h > 150 && n.w < n.h) labelText(g, n, n.x + n.w / 2, n.y + n.h / 2, size, '#94a3b8', 600);
+        else if (isFrame) labelText(g, n, n.x + n.w / 2, n.y + 14 + size * 0.5, size, '#94a3b8', 600);
+        else labelText(g, n, n.x + n.w / 2, n.y + n.h / 2, size, '#e2e8f0', 600);
       }
       if (!isFrame) bindNode(n, g);
     }
