@@ -1201,7 +1201,6 @@
         [1675, 157, 200, 314, 'MARKETING', 1775, 314, 90],
         [1875, 157, 156, 314, 'HALAMAN RUMAH', 1953, 314, 90],
         [1953, 510, 78, 315, 'GERBANG', 1992, 718, 90],
-        [422, 461, 117, 99, 'KANTIN', 480, 520],
         [147, 629, 98, 157, 'BORDIR', 196, 735, 90],
         [245, 629, 265, 157, 'KANTOR STAFF', 377, 712],
         [510, 629, 69, 157, 'LASER', 545, 707, 90],
@@ -1215,9 +1214,8 @@
     const TOPO_ST_LABEL = { on: 'ONLINE', off: 'OFFLINE', unk: 'BELUM ADA DATA' };
     const TOPO_ST_SHORT = { on: 'ONLINE', off: 'OFFLINE', unk: 'N/A' };
     let topoTipIdx = null;
-    // Trafik bps -> Mbps (angka saja, untuk label peta dan kartu)
-    const fmtMbpsShort = (v) => { if (v === null || v === undefined || !Number.isFinite(v)) return '—'; const m = v / 1000000; return m >= 1 ? m.toFixed(1) : m.toFixed(2); };
-    const fmtMbpsUnit = (v) => (v === null || v === undefined || !Number.isFinite(v)) ? '—' : fmtMbpsShort(v) + ' Mbps';
+    // Latensi ICMP (ms), sama seperti History 24 Jam
+    const fmtMs = (v) => (v === null || v === undefined || !Number.isFinite(v)) ? '—' : v.toFixed(1) + ' ms';
     function topoTipHtml(i) {
         const c = TOPO_CAMS[i];
         const st = c.st || 'unk';
@@ -1225,8 +1223,7 @@
             <div class="tt-row"><span>IP</span><span>${c.ip}</span></div>
             <div class="tt-row"><span>Segmen</span><span>${c.seg} · VLAN ${c.seg === 0 ? '01' : '11'}</span></div>
             <div class="tt-row"><span>Terhubung ke</span><span>${TOPO_HUBS[c.hub].name}</span></div>
-            <div class="tt-row"><span>Trafik masuk (Rx)</span><span>${fmtMbpsUnit(c.rx)}</span></div>
-            <div class="tt-row"><span>Trafik keluar (Tx)</span><span>${fmtMbpsUnit(c.tx)}</span></div>`;
+            <div class="tt-row"><span>Latensi ICMP</span><span>${fmtMs(c.ping)}</span></div>`;
     }
     function placeTopoTip(e) {
         const tip = document.getElementById('topoTip');
@@ -1545,8 +1542,7 @@
             const dot = el(`cdot-${i}`); if (dot) dot.setAttribute('class', `cdot ${st}`);
             const lb = el(`lb-${i}`); if (lb) lb.setAttribute('class', `callout topo-hit s${c.seg} ${st}${sel}`);
             const ip = el(`co-ip-${i}`); if (ip) ip.textContent = c.ip;
-            const cst = el(`co-st-${i}`);
-            if (cst) { cst.setAttribute('class', `co-st ${st}`); cst.textContent = `${TOPO_ST_SHORT[st]} · ↓${fmtMbpsShort(c.rx)} ↑${fmtMbpsShort(c.tx)} Mbps`; }
+
             const ld = el(`ld-${i}`); if (ld) ld.setAttribute('class', `leader s${c.seg}${st === 'off' ? ' off' : ''}`);
             const cab = el(`cab-${i}`); if (cab) cab.setAttribute('class', `cable s${c.seg}${st === 'off' ? ' off' : ''}`);
             const pk = el(`pk-${i}`); if (pk) pk.style.display = st === 'on' ? '' : 'none';
@@ -1588,7 +1584,7 @@
                     <span class="sb-pill ${st}">${TOPO_ST_LABEL[st]}</span>
                     <span class="sb-kv">IP <b>${c.ip}</b></span>
                     <span class="sb-kv">Terhubung ke <b>${TOPO_HUBS[c.hub].name}</b></span>
-                    <span class="sb-kv">Trafik <b>↓ ${fmtMbpsUnit(c.rx)} · ↑ ${fmtMbpsUnit(c.tx)}</b></span>`;
+                    <span class="sb-kv">Latensi ICMP <b>${fmtMs(c.ping)}</b></span>`;
             }
         }
 
@@ -1604,7 +1600,7 @@
                         <div class="tc-top"><b>${escapeHtml(c.name)}</b><span class="sb-pill ${st}">${st === 'off' ? 'OFFLINE' : st === 'on' ? 'ONLINE' : '—'}</span></div>
                         <div class="tc-ip">${c.ip}</div>
                         <div class="tc-hub">${TOPO_HUBS[c.hub].name}</div>
-                        <div class="tc-tr">↓ ${fmtMbpsShort(c.rx)} · ↑ ${fmtMbpsShort(c.tx)} Mbps</div>
+                        <div class="tc-tr">ICMP ${fmtMs(c.ping)}</div>
                     </div>`;
                 }).join('') + `</div>`;
             }).join('');
@@ -1622,30 +1618,24 @@
             if (data.error) throw new Error(data.details || data.error);
             const byIp = {};
             (data.devices || []).forEach(d => (d.interfaces || []).forEach(i => { if (i.ip) byIp[i.ip] = d.available; }));
-            // Nama host per IP, lalu nilai Bits received/sent pertama tiap host (bps)
+            // Nama host per IP, lalu nilai ICMP response time per host (detik -> ms, sama seperti History 24 Jam)
             const hostNamesByIp = {};
             (data.devices || []).forEach(d => (d.interfaces || []).forEach(i => {
                 if (!i.ip) return;
                 (hostNamesByIp[i.ip] = hostNamesByIp[i.ip] || []).push(d.name);
             }));
-            const trafficByHost = {};
+            const pingByHost = {};
             (data.metrics || []).forEach(m => {
                 const hn = m.hosts?.[0]?.name, nm = m.name || '', v = parseFloat(m.lastvalue);
-                if (!hn || !Number.isFinite(v)) return;
-                const dir = /bits received/i.test(nm) ? 'rx' : /bits sent/i.test(nm) ? 'tx' : null;
-                if (!dir) return;
-                const t = (trafficByHost[hn] = trafficByHost[hn] || {});
-                if (t[dir] === undefined) t[dir] = v;
+                if (!hn || !Number.isFinite(v) || !nm.includes('ICMP')) return;
+                if (pingByHost[hn] === undefined) pingByHost[hn] = v * 1000;
             });
             TOPO_CAMS.forEach(c => {
                 const a = byIp[c.ip];
                 c.st = a === 1 ? 'on' : a === 2 ? 'off' : 'unk';
-                c.rx = null; c.tx = null;
+                c.ping = null;
                 (hostNamesByIp[c.ip] || []).forEach(n => {
-                    const t = trafficByHost[n];
-                    if (!t) return;
-                    if (c.rx === null && t.rx !== undefined) c.rx = t.rx;
-                    if (c.tx === null && t.tx !== undefined) c.tx = t.tx;
+                    if (c.ping === null && pingByHost[n] !== undefined) c.ping = pingByHost[n];
                 });
             });
             const srv = (data.devices || []).find(d => /mikrotik/i.test(d.name || '') || /mikrotik/i.test(d.host || ''));
