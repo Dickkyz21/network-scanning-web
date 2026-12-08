@@ -457,82 +457,109 @@
         .rw-info span { color: var(--text); margin-right: 6px; }
         .rw-info b { color: var(--title); font-weight: 600; }
         .hist-pane.active { display: block; }
-        /* ===== TOPOLOGI & CCTV ===== */
+                /* ===== TOPOLOGI & CCTV ===== */
         .topo-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-        .topo-kpi { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; box-shadow: 0 1px 2px var(--shadow); position: relative; overflow: hidden; }
+        .topo-kpi { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; box-shadow: 0 1px 2px var(--shadow); position: relative; overflow: hidden; }
         .topo-kpi::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--up); }
-        .topo-kpi.s0::before { background: #22c55e; }
-        .topo-kpi.s1::before { background: #22d3ee; }
+        .topo-kpi.s0::before { background: #16a34a; }
+        .topo-kpi.s1::before { background: #0891b2; }
         .topo-kpi.off::before { background: var(--down); }
-        .topo-kpi .l { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
-        .topo-kpi .v { font-family: var(--mono); font-size: 22px; font-weight: 600; color: var(--title); margin-top: 6px; }
+        .topo-kpi .l { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+        .topo-kpi .v { font-family: var(--mono); font-size: 24px; font-weight: 600; color: var(--title); margin-top: 6px; }
         .topo-kpi .v small { font-family: var(--sans); font-size: 12px; color: var(--text); margin-left: 4px; }
         .topo-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
-        .topo-map { padding: 12px; position: relative; min-width: 0; }
-        .topo-map svg { width: 100%; height: auto; display: block; touch-action: none; cursor: grab; border-radius: 8px; background: var(--bg); }
-        .topo-map svg.dragging { cursor: grabbing; }
-        .topo-tools { position: absolute; right: 22px; top: 22px; z-index: 2; display: flex; gap: 6px; }
-        .topo-tools button { background: var(--card-bg); color: var(--title); border: 1px solid var(--border); border-radius: 8px; min-width: 34px; height: 34px; padding: 0 10px; cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 600; }
+        .topo-map { padding: 0; position: relative; min-width: 0; overflow: hidden; }
+        .topo-selbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 12px 18px; border-bottom: 1px solid var(--border); font-size: 12.5px; min-height: 52px; }
+        .sb-name { font-size: 15px; font-weight: 700; color: var(--title); }
+        .sb-hint, .sb-kv { color: var(--text); }
+        .sb-kv b { color: var(--title); font-family: var(--mono); font-weight: 600; }
+        .sb-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; letter-spacing: .03em; white-space: nowrap; }
+        .sb-pill.on { background: color-mix(in srgb, var(--up) 16%, transparent); color: var(--up); }
+        .sb-pill.off { background: color-mix(in srgb, var(--down) 16%, transparent); color: var(--down); }
+        .sb-pill.unk { background: var(--item-bg); color: var(--text); }
+        .sb-pill.seg0 { background: color-mix(in srgb, #16a34a 16%, transparent); color: #16a34a; }
+        .sb-pill.seg1 { background: color-mix(in srgb, #0891b2 16%, transparent); color: #0891b2; }
+        .topo-canvas { padding: 10px; }
+        .topo-canvas svg { width: 100%; height: auto; display: block; touch-action: none; cursor: grab; border-radius: 8px; background: var(--bg); }
+        .topo-canvas svg.dragging { cursor: grabbing; }
+        .topo-tools { position: absolute; right: 22px; top: 62px; z-index: 2; display: flex; gap: 6px; }
+        .topo-tools button { background: var(--card-bg); color: var(--title); border: 1px solid var(--border); border-radius: 8px; min-width: 34px; height: 34px; padding: 0 10px; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 600; box-shadow: 0 1px 2px var(--shadow); }
         .topo-tools button:hover { border-color: var(--accent); }
-        .topo-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 11.5px; margin-top: 10px; }
-        .topo-legend span { display: inline-flex; align-items: center; gap: 6px; }
-        .topo-line { width: 22px; height: 0; border-top: 3px solid; }
-        .topo-sq { width: 12px; height: 12px; border-radius: 3px; }
+        .topo-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 10px 16px 14px; font-size: 12px; border-top: 1px solid var(--border); }
+        .topo-legend span { display: inline-flex; align-items: center; gap: 7px; }
+        .topo-line { width: 24px; height: 0; border-top: 4px solid; border-radius: 2px; }
+        .topo-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
         .topo-side { min-width: 0; }
-        .topo-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0 18px; }
-        .topo-list .topo-grp { grid-column: 1 / -1; }
-        .topo-grp { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 10px 0 4px; display: flex; justify-content: space-between; }
-        .topo-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 4px; font-size: 12px; border-radius: 6px; cursor: pointer; border-bottom: 1px solid var(--border); }
-        .topo-row:hover, .topo-row.sel { background: var(--item-bg); }
-        .topo-row b { color: var(--title); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
-        .topo-row .ip { font-family: var(--mono); font-size: 10.5px; color: var(--text); }
-        .topo-row .st { font-size: 10.5px; font-weight: 700; }
-        .topo-dot { width: 8px; height: 8px; border-radius: 50%; }
-        .topo-info { margin-top: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--item-bg); font-size: 12px; line-height: 1.6; }
-        .topo-info b { color: var(--title); }
-        .zone { fill: none; stroke-width: 4; stroke-dasharray: 14 12; }
-        .zone-l { font-size: 30px; font-weight: 700; letter-spacing: .04em; }
-        .room { fill: var(--card-bg); stroke: var(--border); stroke-width: 3; }
-        .room-l { font-size: 26px; fill: var(--text); font-weight: 600; letter-spacing: .03em; }
+        .topo-side .topo-grp { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 8px; display: flex; justify-content: space-between; }
+        .topo-side .topo-grp.seg0 { color: #166534; }
+        .topo-side .topo-grp.seg1 { color: #155e75; }
+        .topo-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+        .topo-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--item-bg); cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+        .topo-card:hover { border-color: var(--accent); }
+        .topo-card.sel { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent); }
+        .topo-card.off { border-color: color-mix(in srgb, var(--down) 45%, transparent); }
+        .tc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .tc-top b { color: var(--title); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tc-ip { font-family: var(--mono); font-size: 11.5px; color: var(--text); }
+        .tc-hub { font-size: 11px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* SVG denah */
+        .zone { fill: none; stroke-width: 4; stroke-dasharray: 16 12; opacity: .7; }
+        .zone-l { font-size: 22px; font-weight: 700; }
+        .room-out, .room { fill: var(--card-bg); stroke: var(--border); stroke-width: 3; }
+        .room-l { font-size: 24px; font-weight: 700; letter-spacing: 2px; fill: var(--text); opacity: .8; }
         .kebun { fill: none; stroke: var(--border); stroke-width: 3; }
-        .kebun-l { font-size: 72px; fill: var(--text); opacity: .45; font-weight: 600; }
-        .hub rect { fill: var(--item-bg); stroke: var(--accent); stroke-width: 3; }
-        .hub text { font-size: 22px; font-weight: 700; fill: var(--title); }
-        .srv rect { fill: color-mix(in srgb, var(--accent) 16%, var(--item-bg)); stroke: var(--accent); stroke-width: 4; animation: topoGlow 2.6s ease-in-out infinite; }
+        .kebun-l { font-size: 72px; font-weight: 700; fill: var(--text); opacity: .25; }
+        .hub-r { fill: var(--accent); }
+        .hub-t { font-size: 22px; font-weight: 700; fill: #fff; }
+        .srv-r { fill: color-mix(in srgb, var(--accent) 10%, var(--card-bg)); stroke: var(--accent); stroke-width: 4; animation: topoGlow 2.6s ease-in-out infinite; }
         @keyframes topoGlow { 50% { stroke-width: 7; } }
-        .srv text { font-size: 22px; font-weight: 700; fill: var(--title); }
-        .srv .sub { font-size: 17px; font-weight: 500; fill: var(--text); }
-        .cable { fill: none; stroke-width: 5; stroke-dasharray: 14 8; opacity: .95; animation: topoFlow 1.2s linear infinite; }
-        .cable-bg { fill: none; stroke: var(--bg); stroke-width: 11; opacity: .9; pointer-events: none; }
-        .cable.s0 { stroke: #22c55e; }
-        .cable.s1 { stroke: #22d3ee; }
-        .cable.off { stroke: var(--down); stroke-dasharray: 4 8; opacity: .35; }
-        .trunk { fill: none; stroke: #e879f9; stroke-width: 7; stroke-dasharray: 22 14; animation: topoFlow 1s linear infinite; }
-        .trunk-l, .eth-l { font-family: var(--mono); font-size: 19px; fill: var(--text); }
+        .srv-t { font-size: 18px; font-weight: 700; fill: var(--title); }
+        .srv-s { font-size: 16px; fill: var(--text); }
+        .srv-st { font-size: 13px; font-weight: 700; fill: var(--up); }
+        .srv-st.off { fill: var(--down); }
+        .srv-st.unk { fill: var(--text); }
+        .cable-bg { fill: none; stroke: var(--bg); stroke-width: 12; stroke-linejoin: round; pointer-events: none; }
+        .cable { fill: none; stroke-width: 4.5; stroke-linejoin: round; opacity: .9; stroke-dasharray: 14 8; animation: topoFlow 1.2s linear infinite; pointer-events: none; }
+        .cable.s0 { stroke: #16a34a; }
+        .cable.s1 { stroke: #0891b2; }
+        .cable.off { stroke: #dc2626; stroke-dasharray: 10 10; animation: none; opacity: .8; }
+        .leader { fill: none; stroke-width: 2; opacity: .55; pointer-events: none; }
+        .leader.s0 { stroke: #16a34a; }
+        .leader.s1 { stroke: #0891b2; }
+        .leader.off { stroke: #dc2626; }
+        .trunk { fill: none; stroke: #c026d3; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; opacity: .85; stroke-dasharray: 22 14; animation: topoFlow 1s linear infinite; pointer-events: none; }
+        .trunk-tag { fill: var(--card-bg); stroke: #f0abfc; stroke-width: 2; pointer-events: none; }
+        .trunk-l { font-family: var(--mono); font-size: 18px; fill: #a21caf; pointer-events: none; }
         @keyframes topoFlow { to { stroke-dashoffset: -36; } }
         .pkt { r: 7; pointer-events: none; }
-        .cable, .trunk, .trunk-l, .eth-l { pointer-events: none; }
-        .pkt.s0 { fill: #22c55e; filter: drop-shadow(0 0 4px #22c55e); }
-        .pkt.s1 { fill: #22d3ee; filter: drop-shadow(0 0 4px #22d3ee); }
-        .pkt.t { fill: #e879f9; filter: drop-shadow(0 0 5px #e879f9); }
-        .cam { color: #22c55e; cursor: move; }
-        .cam.s1 { color: #22d3ee; }
-        .cam.off { color: var(--down); }
-        .cam.unk { color: var(--text); opacity: .75; }
-        .cam-l { font-size: 21px; fill: var(--title); font-weight: 600; text-anchor: middle; }
-        .cam-l.ip { font-size: 18px; fill: var(--text); font-family: var(--mono); font-weight: 400; display: none; }
-        .cam:hover .cam-l.ip, .cam.sel .cam-l.ip { display: inline; }
-        .cam.off .cam-l { fill: var(--down); }
-        .cdot { r: 6; }
+        .pkt.s0 { fill: #16a34a; }
+        .pkt.s1 { fill: #0891b2; }
+        .pkt.t { fill: #c026d3; }
+        .co-box { fill: var(--card-bg); stroke: #16a34a; stroke-width: 2; }
+        .callout.s1 .co-box { stroke: #0891b2; }
+        .callout.off .co-box { stroke: #dc2626; }
+        .callout { cursor: pointer; }
+        .callout:hover .co-box { stroke-width: 3.5; }
+        .co-name { font-size: 22px; font-weight: 700; fill: var(--title); }
+        .callout.off .co-name { fill: #dc2626; }
+        .co-ip { font-size: 17px; font-family: var(--mono); fill: var(--text); }
+        .cam { cursor: move; }
+        .cam.s0 { color: #16a34a; }
+        .cam.s1 { color: #0891b2; }
+        .cam.off { color: #dc2626; }
+        .cam.unk { color: var(--text); }
+        .cam .cam-ring { fill: var(--card-bg); stroke: currentColor; stroke-width: 4; }
+        .cam .ring { fill: none; stroke: var(--accent); stroke-width: 4; stroke-dasharray: 8 6; display: none; }
+        .cam.sel .ring { display: block; }
+        .cdot { r: 5; }
         .cdot.on { fill: var(--up); animation: topoBlink 2.4s ease-in-out infinite; }
-        .cdot.off { fill: var(--down); animation: topoBlink .7s steps(2) infinite; }
+        .cdot.off { fill: #dc2626; animation: topoBlink .7s steps(2) infinite; }
         .cdot.unk { fill: var(--text); }
         @keyframes topoBlink { 50% { opacity: .2; } }
-        .cam .ring { fill: none; stroke: var(--accent); stroke-width: 4; display: none; }
-        .cam.sel .ring { display: block; }
-        @media (max-width: 1100px) { .topo-grid { grid-template-columns: 1fr; } .topo-list { max-height: 360px; } }
-        @media (max-width: 700px) { .topo-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    </style>
+        @media (max-width: 1100px) { .topo-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 700px) { .topo-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .topo-cards { grid-template-columns: 1fr; } }
+</style>
 </head>
 <body>
 <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" style="display:none;">
@@ -873,12 +900,12 @@
         </div>
     </div>
 
-    <!-- ===== TOPOLOGI & CCTV ===== -->
+        <!-- ===== TOPOLOGI & CCTV ===== -->
     <div id="topologyTab" class="tab-content">
         <div class="page-head">
             <div>
                 <h2>Topologi Infrastruktur &amp; CCTV</h2>
-                <div class="crumb">Tata letak mengikuti denah pabrik · 24 CCTV (Segmen 0 &amp; 1) · scroll untuk zoom, geser area kosong untuk pan, drag kamera untuk memindahkan posisinya, klik kamera untuk detail</div>
+                <div class="crumb">Pabrik Daffi Hijab · 24 kamera IP (Segmen 0 &amp; 1) · klik kamera untuk detail · drag kamera untuk memindahkan posisinya</div>
             </div>
             <div class="head-tools">
                 <span id="topoSync" class="crumb">Menunggu data...</span>
@@ -890,36 +917,38 @@
             <div class="topo-kpi"><div class="l">CCTV Online</div><div class="v" id="topoOn">–<small>/ 24</small></div></div>
             <div class="topo-kpi s0"><div class="l">Segmen 0 · VLAN 01</div><div class="v" id="topoS0">–<small>/ 13</small></div></div>
             <div class="topo-kpi s1"><div class="l">Segmen 1 · VLAN 11</div><div class="v" id="topoS1">–<small>/ 11</small></div></div>
-            <div class="topo-kpi off"><div class="l">Offline / Tidak Terpetakan</div><div class="v" id="topoOff">–</div></div>
+            <div class="topo-kpi off"><div class="l">Offline</div><div class="v" id="topoOff">–</div></div>
         </div>
 
         <div class="topo-grid">
             <section class="section-card topo-map">
+                <div class="topo-selbar" id="topoSelBar"></div>
                 <div class="topo-tools">
                     <button onclick="zoomTopo(1.25, TOPO_W/2, TOPO_H/2)" title="Perbesar">+</button>
                     <button onclick="zoomTopo(0.8, TOPO_W/2, TOPO_H/2)" title="Perkecil">−</button>
                     <button onclick="resetTopoView()" title="Reset tampilan">⟲</button>
-                    <button onclick="resetTopoPositions()" title="Kembalikan posisi kamera ke denah awal" style="font-size:12px;">Reset posisi</button>
+                    <button onclick="resetTopoPositions()" title="Kembalikan posisi kamera ke denah awal">Reset posisi</button>
                 </div>
-                <svg id="topoSvg" viewBox="0 0 2190 1680" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Peta topologi infrastruktur dan CCTV"></svg>
+                <div class="topo-canvas">
+                    <svg id="topoSvg" viewBox="0 0 2190 1680" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Peta topologi infrastruktur dan CCTV"></svg>
+                </div>
                 <div class="topo-legend">
-                    <span><i class="topo-sq" style="background:#22c55e"></i> Segmen 0 · 192.168.0.x (VLAN 01)</span>
-                    <span><i class="topo-sq" style="background:#22d3ee"></i> Segmen 1 · 192.168.1.x (VLAN 11)</span>
-                    <span><i class="topo-line" style="border-color:var(--accent)"></i> Kabel LAN ke kamera</span>
-                    <span><i class="topo-line" style="border-color:#e879f9"></i> Trunk LAN SW → server</span>
-                    <span><i class="topo-sq" style="background:var(--down)"></i> Offline</span>
+                    <span><i class="topo-line" style="border-color:#16a34a"></i> Kamera Segmen 0 · 192.168.0.x (VLAN 01)</span>
+                    <span><i class="topo-line" style="border-color:#0891b2"></i> Kamera Segmen 1 · 192.168.1.x (VLAN 11)</span>
+                    <span><i class="topo-line" style="border-color:#64748b"></i> Kabel LAN ke switch</span>
+                    <span><i class="topo-line" style="border-color:#c026d3"></i> Trunk LAN SW → server</span>
+                    <span><i class="topo-dot" style="background:#dc2626"></i> Offline</span>
                 </div>
             </section>
 
-            <aside class="section-card topo-side">
+            <section class="section-card topo-side">
                 <div class="section-title"><div><h3>Daftar CCTV <span class="iface-group-count" id="topoCount">24</span></h3></div></div>
-                <div class="topo-list" id="topoList"></div>
-                <div class="topo-info" id="topoInfo">Pilih kamera di peta atau daftar untuk melihat detail.</div>
-            </aside>
+                <div id="topoList"></div>
+            </section>
         </div>
     </div>
 
-    <!-- ===== ANALISA & EVALUASI ===== -->
+<!-- ===== ANALISA & EVALUASI ===== -->
     <div id="analysisTab" class="tab-content">
         <div class="page-head">
             <div>
@@ -1064,54 +1093,76 @@
         setTimeout(() => { if (chartObj) chartObj.resize(); resizeHistoryCharts(); }, 310);
     }
 
-    // ===== TOPOLOGI & CCTV =====
-    // Koordinat mengikuti denah pabrik (ruang, switch, server, dan posisi kamera).
-    // Status kamera dicocokkan lewat IP interface host di Zabbix (/api/zabbix).
+        // ===== TOPOLOGI & CCTV =====
+    // Denah mengikuti gambar pabrik. Kartu label, garis penunjuk, dan jalur kabel dihitung dari data di bawah.
+    // Status kamera dicocokkan lewat IP interface host di Zabbix (/api/zabbix, available: 1 = up, 2 = down).
     const TOPO_W = 2190, TOPO_H = 1680;
     const TOPO_HUBS = {
-        T: { x: 1217, y: 157, w: 69, h: 59, cx: 1251, cy: 216, label: 'SW', name: 'SW Dapur (VLAN 01)' },
-        '0': { x: 539, y: 461, w: 68, h: 60, cx: 573, cy: 521, label: 'SW', name: 'SW Gudang Finish Good (VLAN 01)' },
-        M: { x: 471, y: 786, w: 108, h: 59, cx: 525, cy: 845, label: 'SW NVR', name: 'SW Manageable / 2 NVR (VLAN 11)' },
-        C: { x: 530, y: 1257, w: 49, h: 48, cx: 554, cy: 1305, label: 'SW', name: 'SW CCTV Gudang Barat (VLAN 11)' },
-        S: { x: 1802, y: 721, w: 50, h: 35, cx: 1827, cy: 756, label: 'SW', name: 'SW Server (Gerbang Timur & Barat)' },
+        T: { x: 1217, y: 157, w: 69, h: 59, cx: 1251, cy: 216, label: 'SW', name: 'SW Dapur' },
+        '0': { x: 539, y: 461, w: 68, h: 60, cx: 573, cy: 521, label: 'SW', name: 'SW Gudang Finish Good' },
+        M: { x: 471, y: 786, w: 108, h: 59, cx: 525, cy: 845, label: 'SW NVR', name: 'SW NVR Gudang Barat' },
+        C: { x: 530, y: 1257, w: 49, h: 48, cx: 554, cy: 1305, label: 'SW', name: 'SW CCTV Gudang Barat' },
+        S: { x: 1802, y: 721, w: 50, h: 35, cx: 1827, cy: 756, label: 'SW', name: 'SW Server' },
     };
+    // lbl = [x, y, anchor]: posisi kartu label. corners = titik sudut jalur kabel (opsional)
     const TOPO_CAMS = [
-        { seg: 0, ip: '192.168.0.3',  name: 'Lorong Rak Timur',     x: 692,  y: 236,  hub: '0' },
-        { seg: 0, ip: '192.168.0.4',  name: 'Lorong Rak Barat',     x: 692,  y: 384,  hub: '0' },
-        { seg: 0, ip: '192.168.0.70', name: 'Kantin',               x: 520,  y: 540,  hub: '0' },
-        { seg: 0, ip: '192.168.0.68', name: 'Meja Packing 1',       x: 641,  y: 505,  hub: '0' },
-        { seg: 0, ip: '192.168.0.72', name: 'Meja Packing 0',       x: 701,  y: 505,  hub: '0', ly: -26 },
-        { seg: 0, ip: '192.168.0.76', name: 'Atas Meja Packing',    x: 752,  y: 505,  hub: '0' },
-        { seg: 0, ip: '192.168.0.63', name: 'Pintu Selatan Gudang', x: 870,  y: 392,  hub: '0' },
-        { seg: 0, ip: '192.168.0.77', name: 'Ruang Tengah',         x: 1556, y: 166,  hub: 'T' },
-        { seg: 0, ip: '192.168.0.62', name: 'Halaman Depan',        x: 2005, y: 173,  hub: 'T' },
-        { seg: 0, ip: '192.168.0.65', name: 'Ruang Marketing',      x: 1690, y: 337,  hub: 'T' },
-        { seg: 0, ip: '192.168.0.2',  name: 'Halaman Samping',      x: 1672, y: 483,  hub: 'T' },
-        { seg: 0, ip: '192.168.0.73', name: 'Gerbang Timur',        x: 2005, y: 528,  hub: 'S', corners: [[1923, 528], [1923, 815], [1827, 815]] },
-        { seg: 0, ip: '192.168.0.79', name: 'Gerbang Barat',        x: 2005, y: 803,  hub: 'S', corners: [[2005, 845], [1833, 845]] },
-        { seg: 1, ip: '192.168.1.59', name: 'Jalan Timur',          x: 165,  y: 612,  hub: 'M' },
-        { seg: 1, ip: '192.168.1.52', name: 'Kantor Staff',         x: 360,  y: 640,  hub: 'M' },
-        { seg: 1, ip: '192.168.1.53', name: 'Laser',                x: 560,  y: 640,  hub: 'M' },
-        { seg: 1, ip: '192.168.1.80', name: 'Bordir',               x: 232,  y: 652,  hub: 'M' },
-        { seg: 1, ip: '192.168.1.57', name: 'Tangga',               x: 320,  y: 795,  hub: 'M' },
-        { seg: 1, ip: '192.168.1.51', name: 'Sortir QC',            x: 555,  y: 1000, hub: 'C' },
-        { seg: 1, ip: '192.168.1.54', name: 'Jahit Tengah 1',       x: 555,  y: 1068, hub: 'C' },
-        { seg: 1, ip: '192.168.1.56', name: 'Jahit Tengah 2',       x: 555,  y: 1138, hub: 'C' },
-        { seg: 1, ip: '192.168.1.58', name: 'Potong',               x: 555,  y: 1207, hub: 'C' },
-        { seg: 1, ip: '192.168.1.55', name: 'Gudang',               x: 555,  y: 1343, hub: 'C' },
-        { seg: 1, ip: '192.168.1.60', name: 'Jalan Selatan',        x: 655,  y: 1492, hub: 'C' },
+        { seg: 0, ip: '192.168.0.3',  name: 'Lorong Rak Timur',     x: 692,  y: 236,  hub: '0', lbl: [745, 196, 'start'] },
+        { seg: 0, ip: '192.168.0.4',  name: 'Lorong Rak Barat',     x: 692,  y: 384,  hub: '0', lbl: [745, 430, 'start'] },
+        { seg: 0, ip: '192.168.0.70', name: 'Kantin',               x: 520,  y: 540,  hub: '0', lbl: [300, 470, 'end'] },
+        { seg: 0, ip: '192.168.0.68', name: 'Meja Packing 1',       x: 641,  y: 505,  hub: '0', lbl: [520, 664, 'start'] },
+        { seg: 0, ip: '192.168.0.72', name: 'Meja Packing 0',       x: 701,  y: 505,  hub: '0', lbl: [800, 560, 'start'] },
+        { seg: 0, ip: '192.168.0.76', name: 'Atas Meja Packing',    x: 752,  y: 505,  hub: '0', lbl: [1060, 600, 'start'] },
+        { seg: 0, ip: '192.168.0.63', name: 'Pintu Selatan Gudang', x: 870,  y: 392,  hub: '0', lbl: [905, 460, 'start'] },
+        { seg: 0, ip: '192.168.0.77', name: 'Ruang Tengah',         x: 1556, y: 166,  hub: 'T', lbl: [1430, 112, 'end'] },
+        { seg: 0, ip: '192.168.0.62', name: 'Halaman Depan',        x: 2005, y: 173,  hub: 'T', lbl: [2090, 66, 'end'] },
+        { seg: 0, ip: '192.168.0.65', name: 'Ruang Marketing',      x: 1690, y: 337,  hub: 'T', lbl: [1640, 400, 'end'] },
+        { seg: 0, ip: '192.168.0.2',  name: 'Halaman Samping',      x: 1672, y: 483,  hub: 'T', lbl: [1700, 540, 'start'] },
+        { seg: 0, ip: '192.168.0.73', name: 'Gerbang Timur',        x: 2005, y: 528,  hub: 'S', lbl: [2185, 600, 'end'], corners: [[1923, 528], [1923, 815], [1827, 815]] },
+        { seg: 0, ip: '192.168.0.79', name: 'Gerbang Barat',        x: 2005, y: 803,  hub: 'S', lbl: [2080, 880, 'end'], corners: [[2005, 845], [1833, 845]] },
+        { seg: 1, ip: '192.168.1.59', name: 'Jalan Timur',          x: 165,  y: 612,  hub: 'M', lbl: [40, 520, 'start'] },
+        { seg: 1, ip: '192.168.1.80', name: 'Bordir',               x: 232,  y: 652,  hub: 'M', lbl: [40, 700, 'start'] },
+        { seg: 1, ip: '192.168.1.52', name: 'Kantor Staff',         x: 360,  y: 640,  hub: 'M', lbl: [300, 575, 'start'] },
+        { seg: 1, ip: '192.168.1.53', name: 'Laser',                x: 560,  y: 640,  hub: 'M', lbl: [590, 575, 'start'] },
+        { seg: 1, ip: '192.168.1.57', name: 'Tangga',               x: 320,  y: 795,  hub: 'M', lbl: [200, 850, 'start'] },
+        { seg: 1, ip: '192.168.1.51', name: 'Sortir QC',            x: 555,  y: 1000, hub: 'C', lbl: [380, 980, 'end'] },
+        { seg: 1, ip: '192.168.1.54', name: 'Jahit Tengah 1',       x: 555,  y: 1068, hub: 'C', lbl: [380, 1050, 'end'] },
+        { seg: 1, ip: '192.168.1.56', name: 'Jahit Tengah 2',       x: 555,  y: 1138, hub: 'C', lbl: [380, 1120, 'end'] },
+        { seg: 1, ip: '192.168.1.58', name: 'Potong',               x: 555,  y: 1207, hub: 'C', lbl: [380, 1190, 'end'] },
+        { seg: 1, ip: '192.168.1.55', name: 'Gudang',               x: 555,  y: 1343, hub: 'C', lbl: [380, 1330, 'end'] },
+        { seg: 1, ip: '192.168.1.60', name: 'Jalan Selatan',        x: 655,  y: 1492, hub: 'C', lbl: [690, 1530, 'start'] },
     ];
     const TOPO_TRUNKS = [
-        { id: 'trkA', d: 'M1286 186 H1305 V745 H1802', n: 2 },
-        { id: 'trkB', d: 'M607 491 H825 V138 H1233 V157', n: 2 },
-        { id: 'trkC', d: 'M598 521 V1270 H579', n: 2 },
-        { id: 'trkD', d: 'M1716 756 V816 H579', n: 2 },
-        { id: 'trkE', d: 'M1678 690 H963', n: 1 },
+        { id: 'trkA', d: 'M1286 186 H1305 V745 H1802', label: 'LAN SW · VLAN-CCTV-01', lx: 1318, ly: 640, n: 2 },
+        { id: 'trkB', d: 'M607 491 H825 V138 H1233 V157', label: 'LAN SW · VLAN-CCTV-01', lx: 960, ly: 126, n: 2 },
+        { id: 'trkC', d: 'M598 521 V1270 H579', label: 'LAN SW · VLAN-CCTV-11', lx: 606, ly: 1290, n: 2 },
+        { id: 'trkD', d: 'M1716 756 V816 H579', label: 'KABEL LAN · ETH 8 (VLAN 01 & 11)', lx: 1150, ly: 806, n: 2 },
+        { id: 'trkE', d: 'M1678 690 H963', label: 'ETH 7 · KANTIN', lx: 1230, ly: 682, n: 1 },
     ];
-    const topoView = { k: 1, tx: 0, ty: 0, drag: null };
-    const topoState = { sel: null, server: 'unk', built: false };
+    // [x, y, w, h, label, labelX, labelY, rotate]
+    const TOPO_ROOMS = [
+        [343, 157, 384, 69, 'RAK BARANG TIMUR', 535, 198],
+        [343, 276, 384, 98, 'RAK BARANG TENGAH', 535, 332],
+        [147, 157, 155, 363, 'JAHIT RND', 224, 338, 90],
+        [873, 206, 157, 147, 'MUSHOLA', 951, 284],
+        [1040, 157, 246, 275, 'DAPUR', 1163, 300],
+        [1344, 157, 331, 314, 'RUMAH ATAS', 1510, 320],
+        [1675, 157, 200, 314, 'MARKETING', 1775, 314, 90],
+        [1875, 157, 156, 314, 'HALAMAN RUMAH', 1953, 314, 90],
+        [1953, 510, 78, 315, 'GERBANG', 1992, 718, 90],
+        [422, 461, 117, 99, 'KANTIN', 480, 520],
+        [147, 629, 98, 157, 'BORDIR', 196, 735, 90],
+        [245, 629, 265, 157, 'KANTOR STAFF', 377, 712],
+        [510, 629, 69, 157, 'LASER', 545, 707, 90],
+        [147, 786, 432, 726, 'GUDANG BARAT', 363, 1480],
+        [612, 629, 118, 883, 'HALAMAN PARKIR', 671, 1070, 90],
+        [767, 629, 196, 166, 'KANTIN', 865, 716],
+    ];
 
-    // Posisi kamera hasil drag disimpan di localStorage browser ini (tidak dibagikan ke pengguna lain)
+    const topoView = { k: 1, tx: 0, ty: 0, drag: null, camDrag: null, lastMoved: false, downHit: null };
+    const topoState = { sel: null, server: 'unk', built: false };
+    const TOPO_ST_LABEL = { on: 'ONLINE', off: 'OFFLINE', unk: 'BELUM ADA DATA' };
+
+    // Posisi kamera hasil drag disimpan di localStorage browser ini
     const TOPO_STORE_KEY = 'topoCamPositions';
     const TOPO_DEFAULT_POS = TOPO_CAMS.map(c => [c.x, c.y]);
     const TOPO_DEFAULT_CORNERS = TOPO_CAMS.map(c => c.corners || null);
@@ -1132,132 +1183,133 @@
             }
         } catch (_) {}
     }
-    // Jalur kabel: titik sudut opsional (corners), lalu masuk ke bawah SW
+
+    // Kartu label: posisi, lebar (perkiraan dari panjang teks), dan titik sambung garis penunjuk
+    function topoLabel(c) {
+        const [lx, ly, an] = c.lbl;
+        const w = Math.max(c.name.length * 13.2, c.ip.length * 11.4) + 26;
+        const x0 = an === 'end' ? lx - w : lx;
+        return { x0, y: ly, w, ax: an === 'end' ? x0 + w : x0, ay: ly + 29 };
+    }
+    // Jalur kabel: titik sudut opsional, lalu masuk ke bawah SW
     function cablePath(c) {
         const h = TOPO_HUBS[c.hub];
         const pts = c.corners || [[h.cx, c.y]];
         return `M${c.x} ${c.y}` + pts.map(p => ` L${p[0]} ${p[1]}`).join('') + ` L${h.cx} ${h.cy}`;
     }
+    function leaderPath(c) {
+        const a = topoLabel(c);
+        return `M${c.x} ${c.y} L${a.ax} ${a.ay}`;
+    }
     function updateCamPos(i) {
         const c = TOPO_CAMS[i];
-        const g = document.getElementById(`cam-${i}`);
-        if (g) g.setAttribute('transform', `translate(${c.x} ${c.y})`);
-        const cab = document.getElementById(`cab-${i}`);
-        if (cab) cab.setAttribute('d', cablePath(c));
-        const cabBg = document.getElementById(`cabbg-${i}`);
-        if (cabBg) cabBg.setAttribute('d', cablePath(c));
-        const pk = document.getElementById(`pk-${i}`);
-        if (pk) { pk.setAttribute('cx', c.x); pk.setAttribute('cy', c.y); }
+        const attr = (id, name, val) => { const el = document.getElementById(id); if (el) el.setAttribute(name, val); };
+        attr(`cam-${i}`, 'transform', `translate(${c.x} ${c.y})`);
+        attr(`cab-${i}`, 'd', cablePath(c));
+        attr(`cabbg-${i}`, 'd', cablePath(c));
+        attr(`ld-${i}`, 'd', leaderPath(c));
+        attr(`pk-${i}`, 'cx', c.x);
+        attr(`pk-${i}`, 'cy', c.y);
     }
     function resetTopoPositions() {
-        TOPO_CAMS.forEach((c, i) => { c.x = TOPO_DEFAULT_POS[i][0]; c.y = TOPO_DEFAULT_POS[i][1]; c.corners = TOPO_DEFAULT_CORNERS[i]; updateCamPos(i); });
+        TOPO_CAMS.forEach((c, i) => {
+            c.x = TOPO_DEFAULT_POS[i][0]; c.y = TOPO_DEFAULT_POS[i][1]; c.corners = TOPO_DEFAULT_CORNERS[i];
+            updateCamPos(i);
+        });
         try { localStorage.removeItem(TOPO_STORE_KEY); } catch (_) {}
     }
-
-    const TOPO_ROOMS = [
-        // [x, y, w, h, label, labelX, labelY, rotate]
-        [302, 157, 553, 363],
-        [343, 157, 384, 69, 'RAK BARANG TIMUR', 535, 198],
-        [343, 276, 384, 98, 'RAK BARANG TENGAH', 535, 332],
-        [147, 157, 155, 363, 'JAHIT RND', 224, 338, 90],
-        [873, 206, 157, 147, 'MUSHOLA', 951, 282],
-        [1040, 157, 246, 275, 'DAPUR', 1163, 300],
-        [1344, 157, 331, 314, 'RUMAH ATAS', 1510, 320],
-        [1675, 157, 200, 314, 'MARKETING', 1775, 314, 90],
-        [1875, 157, 156, 314, 'HALAMAN RUMAH', 1953, 314, 90],
-        [1953, 510, 78, 315, 'GERBANG', 1992, 667, 90],
-        [422, 461, 117, 99, 'KANTIN', 480, 520],
-        [147, 629, 98, 157, 'BORDIR', 196, 707, 90],
-        [245, 629, 265, 157, 'KANTOR STAFF', 377, 712],
-        [510, 629, 69, 157, 'LASER', 545, 707, 90],
-        [147, 786, 432, 726, 'GUDANG BARAT', 363, 840],
-        [612, 629, 118, 883, 'HALAMAN PARKIR', 671, 1070, 90],
-        [767, 629, 196, 166, 'KANTIN', 865, 716],
-    ];
 
     function ensureTopology() {
         if (topoState.built) return;
         const svg = document.getElementById('topoSvg');
         if (!svg) return;
         loadTopoPositions();
-        const seg = (i) => (i === 0 ? 'SEGMEN 0' : 'SEGMEN 1');
-        let out = `<defs><g id="camIcon"><rect x="-6" y="-4" width="10" height="7" rx="1.2" fill="currentColor"/>
-            <path d="M4 -2.2 L7.5 -4.6 V1.6 L4 -0.8 Z" fill="currentColor"/><rect x="-1.5" y="3" width="2" height="3" fill="currentColor"/></g></defs>`;
 
-        // Zona segmen (garis putus-putus seperti denah)
-        out += `<rect x="108" y="108" width="1962" height="462" rx="14" class="zone" stroke="#22c55e"/>`;
-        out += `<rect x="1893" y="578" width="177" height="306" rx="14" class="zone" stroke="#22c55e"/>`;
-        out += `<rect x="108" y="590" width="637" height="980" rx="14" class="zone" stroke="#22d3ee"/>`;
-        out += `<text transform="translate(140 340) rotate(-90)" text-anchor="middle" class="zone-l" fill="#22c55e">IP CCTV SEGMEN 0 · 192.168.0.x (13 CCTV)</text>`;
-        out += `<text transform="translate(140 1100) rotate(-90)" text-anchor="middle" class="zone-l" fill="#22d3ee">IP CCTV SEGMEN 1 · 192.168.1.x (11 CCTV)</text>`;
+        let out = `<defs><g id="camIcon"><rect x="-7" y="-4.5" width="11" height="8" rx="2" fill="currentColor"/>
+            <path d="M4.5 -2.5 L8.5 -5.5 V2.5 L4.5 -0.5 Z" fill="currentColor"/></g></defs>`;
+
+        // Zona segmen dan labelnya
+        out += `<rect x="108" y="108" width="1962" height="462" rx="16" class="zone" style="stroke:#16a34a"/>`;
+        out += `<rect x="1893" y="578" width="177" height="306" rx="16" class="zone" style="stroke:#16a34a"/>`;
+        out += `<rect x="108" y="590" width="637" height="980" rx="16" class="zone" style="stroke:#0891b2"/>`;
+        out += `<rect x="128" y="124" width="470" height="46" rx="23" fill="#16a34a" fill-opacity=".16"/>`;
+        out += `<text x="148" y="154" class="zone-l" style="fill:#16a34a">SEGMEN 0 · 192.168.0.x · VLAN 01 · 13 CCTV</text>`;
+        out += `<rect x="128" y="1520" width="470" height="46" rx="23" fill="#0891b2" fill-opacity=".16"/>`;
+        out += `<text x="148" y="1550" class="zone-l" style="fill:#0891b2">SEGMEN 1 · 192.168.1.x · VLAN 11 · 11 CCTV</text>`;
 
         // Ruangan
-        out += `<rect x="302" y="157" width="553" height="363" class="room" fill-opacity=".35"/>`;
-        TOPO_ROOMS.slice(1).forEach(([x, y, w, h, label, lx, ly, rot]) => {
-            out += `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="room"/>`;
+        out += `<rect x="302" y="157" width="553" height="363" rx="4" class="room-out"/>`;
+        TOPO_ROOMS.forEach(([x, y, w, h, label, lx, ly, rot]) => {
+            out += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" class="room"/>`;
             if (label) {
                 out += rot
                     ? `<text transform="translate(${lx} ${ly}) rotate(${rot})" text-anchor="middle" class="room-l">${label}</text>`
                     : `<text x="${lx}" y="${ly}" text-anchor="middle" class="room-l">${label}</text>`;
             }
         });
-        out += `<line x1="147" y1="1305" x2="579" y2="1305" stroke="var(--border)" stroke-width="3"/>`;
-        out += `<rect x="147" y="1305" width="432" height="207" class="room" fill-opacity="0"/>`;
         out += `<rect x="815" y="905" width="1375" height="775" class="kebun"/>`;
         out += `<text x="1500" y="1290" text-anchor="middle" class="kebun-l">KEBUN / SAWAH</text>`;
 
-        // Server (Mikrotik, NAS, Webhosting)
-        out += `<g id="srv" class="srv"><rect x="1678" y="629" width="196" height="127" rx="6"/>
-            <text x="1776" y="672" text-anchor="middle">SERVER MIKROTIK</text>
-            <text x="1776" y="704" text-anchor="middle" class="sub">NAS · WEBHOSTING</text>
-            <text x="1776" y="734" text-anchor="middle" class="sub" id="srvStatus">ISP 1 · 2 · ETH 3 · 5</text></g>`;
+        // Server
+        out += `<g id="srv"><rect x="1678" y="629" width="196" height="127" rx="8" class="srv-r"/>
+            <text x="1692" y="664" class="srv-t">SERVER MIKROTIK</text>
+            <text x="1692" y="688" class="srv-s">NAS · WEBHOSTING</text>
+            <text x="1692" y="710" class="srv-s">ISP 1·2 · ETH 3·5</text>
+            <text id="srvStatus" x="1692" y="742" class="srv-st unk">● BELUM ADA DATA</text></g>`;
 
-        // Kabel trunk
-        TOPO_TRUNKS.forEach(t => { out += `<path id="${t.id}" d="${t.d}" class="trunk"/>`; });
-        out += `<text x="1316" y="520" transform="rotate(90 1316 520)" class="trunk-l">LAN SW [VLAN-CCTV-01]</text>`;
-        out += `<text x="1000" y="120" class="trunk-l">LAN SW [VLAN-CCTV-01]</text>`;
-        out += `<text x="610" y="1000" transform="rotate(90 610 1000)" class="trunk-l">LAN SW [VLAN-CCTV-11]</text>`;
-        out += `<text x="1150" y="800" class="trunk-l">KABEL LAN (ETH 8 · VLAN CCTV 01 &amp; 11)</text>`;
-        out += `<text x="1250" y="676" class="eth-l">ETH 7</text>`;
+        // Trunk + label
+        TOPO_TRUNKS.forEach(t => {
+            out += `<path id="${t.id}" d="${t.d}" class="trunk"/>`;
+            out += `<rect x="${t.lx - 6}" y="${t.ly - 22}" width="${t.label.length * 11 + 16}" height="30" rx="6" class="trunk-tag"/>`;
+            out += `<text x="${t.lx + 2}" y="${t.ly}" class="trunk-l">${t.label}</text>`;
+        });
 
-        // Kabel kamera → switch
+        // Kabel kamera ke switch (dengan garis latar)
         TOPO_CAMS.forEach((c, i) => {
-            const h = TOPO_HUBS[c.hub];
             out += `<path id="cabbg-${i}" d="${cablePath(c)}" class="cable-bg"/>`;
             out += `<path id="cab-${i}" d="${cablePath(c)}" class="cable s${c.seg}"/>`;
         });
 
         // Switch
         Object.values(TOPO_HUBS).forEach(h => {
-            out += `<g class="hub"><rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="4"/>
-                <text x="${h.x + h.w / 2}" y="${h.y + h.h / 2 + 8}" text-anchor="middle">${h.label}</text></g>`;
+            out += `<rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="6" class="hub-r"/>
+                <text x="${h.x + h.w / 2}" y="${h.y + h.h / 2 + 8}" text-anchor="middle" class="hub-t">${h.label}</text>`;
         });
 
-        // Kamera
+        // Garis penunjuk dari kamera ke kartu label
         TOPO_CAMS.forEach((c, i) => {
-            const ly = c.ly ?? 44;
-            out += `<g id="cam-${i}" class="cam s${c.seg} unk" data-i="${i}" transform="translate(${c.x} ${c.y})">
-                <title>${c.name} · ${c.ip}</title>
-                <circle class="ring" r="62" cx="0" cy="0"/>
-                <use href="#camIcon" transform="scale(2.6)"/>
-                <circle id="cdot-${i}" class="cdot unk" cx="22" cy="-14"/>
-                <text class="cam-l" x="0" y="${ly}">${c.name}</text>
-                <text class="cam-l ip" x="0" y="${ly + 22}">${c.ip}</text>
-                <rect x="-40" y="-40" width="80" height="80" fill="transparent"/>
-            </g>`;
+            out += `<path id="ld-${i}" d="${leaderPath(c)}" class="leader s${c.seg}"/>`;
         });
 
-        // Paket data (animasi) — hanya tampil saat kamera online
+        // Kartu label kamera
+        TOPO_CAMS.forEach((c, i) => {
+            const a = topoLabel(c);
+            out += `<g id="lb-${i}" class="callout topo-hit s${c.seg} unk" data-i="${i}">
+                <rect x="${a.x0}" y="${a.y}" width="${a.w}" height="58" rx="9" class="co-box"/>
+                <text x="${a.x0 + 13}" y="${a.y + 24}" class="co-name">${escapeHtml(c.name)}</text>
+                <text id="co-ip-${i}" x="${a.x0 + 13}" y="${a.y + 47}" class="co-ip">${c.ip}</text></g>`;
+        });
+
+        // Ikon kamera
+        TOPO_CAMS.forEach((c, i) => {
+            out += `<g id="cam-${i}" class="cam s${c.seg} unk topo-hit" data-i="${i}" transform="translate(${c.x} ${c.y})">
+                <circle class="ring" r="34"/>
+                <circle class="cam-ring" r="19"/>
+                <use href="#camIcon" transform="scale(1.1)"/>
+                <circle id="cdot-${i}" class="cdot unk" cx="15" cy="-15"/></g>`;
+        });
+
+        // Paket data (animasi): kamera hanya saat online, trunk saat server online
         TOPO_CAMS.forEach((c, i) => {
             const dur = (1.8 + (i % 5) * 0.25).toFixed(2);
             const begin = ((i * 0.37) % 2.4).toFixed(2);
-            out += `<circle id="pk-${i}" class="pkt s${c.seg}" r="5" cx="${c.x}" cy="${c.y}" style="display:none">
+            out += `<circle id="pk-${i}" class="pkt s${c.seg}" cx="${c.x}" cy="${c.y}" style="display:none">
                 <animateMotion dur="${dur}s" repeatCount="indefinite" begin="${begin}s"><mpath href="#cab-${i}"/></animateMotion></circle>`;
         });
         TOPO_TRUNKS.forEach(t => {
             for (let k = 0; k < t.n; k++) {
-                out += `<circle id="pk-${t.id}-${k}" class="pkt t" r="6" cx="0" cy="0" style="display:none">
-                    <animateMotion dur="${1.6 + k * 0.4}s" repeatCount="indefinite" begin="${k * 0.7}s"><mpath href="#${t.id}"/></animateMotion></circle>`;
+                out += `<circle id="pk-${t.id}-${k}" class="pkt t" cx="0" cy="0" style="display:none">
+                    <animateMotion dur="${(1.6 + k * 0.4).toFixed(1)}s" repeatCount="indefinite" begin="${(k * 0.7).toFixed(1)}s"><mpath href="#${t.id}"/></animateMotion></circle>`;
             }
         });
 
@@ -1266,14 +1318,15 @@
         world.setAttribute('id', 'topoWorld');
         while (svg.firstChild) world.appendChild(svg.firstChild);
         svg.appendChild(world);
-        svg.querySelector('defs') && world.insertBefore(svg.querySelector('defs'), world.firstChild);
-        // Klik kamera (di SVG)
-        // Klik kamera: dicek di level SVG karena pointer capture saat geser membelokkan target klik
+        const defs = world.querySelector('defs');
+        if (defs) world.insertBefore(defs, world.firstChild);
+
+        // Klik kamera atau kartu label: dicek di level SVG karena pointer capture membelokkan target klik
         svg.addEventListener('click', e => {
             if (topoView.lastMoved) { topoView.lastMoved = false; return; }
-            const g = topoView.downCam;
-            topoView.downCam = null;
-            if (g) selectTopoCam(+g.dataset.i);
+            const hit = topoView.downHit;
+            topoView.downHit = null;
+            if (hit) selectTopoCam(+hit.dataset.i);
         });
         bindTopoPanZoom(svg);
         topoState.built = true;
@@ -1301,10 +1354,11 @@
         applyTopoView();
     }
     function resetTopoView() { topoView.k = 1; topoView.tx = 0; topoView.ty = 0; applyTopoView(); }
+
     function bindTopoPanZoom(svg) {
         const toSvg = (e) => {
             const r = svg.getBoundingClientRect();
-            return { x: (e.clientX - r.left) * TOPO_W / r.width, y: (e.clientY - r.top) * TOPO_H / r.height, r };
+            return { x: (e.clientX - r.left) * TOPO_W / r.width, y: (e.clientY - r.top) * TOPO_H / r.height };
         };
         svg.addEventListener('wheel', e => {
             e.preventDefault();
@@ -1314,16 +1368,17 @@
         svg.addEventListener('pointerdown', e => {
             if (e.button !== 0) return;
             topoView.lastMoved = false;
-            const camG = e.target.closest ? e.target.closest('.cam') : null;
-            topoView.downCam = camG;
+            const hit = e.target.closest ? e.target.closest('.topo-hit') : null;
+            topoView.downHit = hit;
             svg.setPointerCapture(e.pointerId);
-            if (camG) {
-                // Drag kamera: pindahkan posisinya, bukan peta
-                const i = +camG.dataset.i;
+            if (hit && hit.classList.contains('cam')) {
+                // Drag kamera: pindahkan posisinya
+                const i = +hit.dataset.i;
                 topoView.camDrag = { i, cx: e.clientX, cy: e.clientY, ox: TOPO_CAMS[i].x, oy: TOPO_CAMS[i].y, moved: false };
                 topoView.drag = null;
                 return;
             }
+            if (hit) return; // klik kartu label tidak menggeser peta
             topoView.drag = { x: e.clientX, y: e.clientY, tx: topoView.tx, ty: topoView.ty, moved: false };
         });
         svg.addEventListener('pointermove', e => {
@@ -1377,7 +1432,7 @@
         topoState.sel = (topoState.sel === i) ? null : i;
         if (topoState.sel !== null) {
             const c = TOPO_CAMS[i];
-            const k = 2.6;
+            const k = 2.2;
             topoView.k = k;
             topoView.tx = TOPO_W / 2 - c.x * k;
             topoView.ty = TOPO_H / 2 - c.y * k;
@@ -1387,70 +1442,79 @@
         renderTopoStatus();
     }
 
-    const TOPO_STATUS_TEXT = { on: 'Online', off: 'Offline', unk: 'Belum ada data' };
-    const TOPO_STATUS_COLOR = { on: 'var(--up)', off: 'var(--down)', unk: 'var(--text)' };
-
     function renderTopoStatus() {
         if (!topoState.built) return;
-        const counts = { on0: 0, on1: 0, off: 0, total: TOPO_CAMS.length };
+        const el = (id) => document.getElementById(id);
+        const online = [0, 0], total = [0, 0];
+        let offline = 0;
         TOPO_CAMS.forEach((c, i) => {
-            const g = document.getElementById(`cam-${i}`);
-            if (g) g.setAttribute('class', `cam s${c.seg} ${c.st || 'unk'}${topoState.sel === i ? ' sel' : ''}`);
-            const dot = document.getElementById(`cdot-${i}`);
-            if (dot) dot.setAttribute('class', `cdot ${c.st || 'unk'}`);
-            const pk = document.getElementById(`pk-${i}`);
-            if (pk) pk.style.display = (c.st === 'on') ? '' : 'none';
-            const cab = document.getElementById(`cab-${i}`);
-            if (cab) cab.setAttribute('class', `cable s${c.seg}${c.st === 'off' ? ' off' : ''}`);
-            if (c.st === 'on') { c.seg === 0 ? counts.on0++ : counts.on1++; }
-            if (c.st === 'off') counts.off++;
+            const st = c.st || 'unk';
+            const sel = topoState.sel === i ? ' sel' : '';
+            total[c.seg]++;
+            if (st === 'on') online[c.seg]++;
+            if (st === 'off') offline++;
+            const cam = el(`cam-${i}`); if (cam) cam.setAttribute('class', `cam s${c.seg} ${st} topo-hit${sel}`);
+            const dot = el(`cdot-${i}`); if (dot) dot.setAttribute('class', `cdot ${st}`);
+            const lb = el(`lb-${i}`); if (lb) lb.setAttribute('class', `callout topo-hit s${c.seg} ${st}${sel}`);
+            const ip = el(`co-ip-${i}`); if (ip) ip.textContent = c.ip + (st === 'off' ? '  · TIMEOUT' : '');
+            const ld = el(`ld-${i}`); if (ld) ld.setAttribute('class', `leader s${c.seg}${st === 'off' ? ' off' : ''}`);
+            const cab = el(`cab-${i}`); if (cab) cab.setAttribute('class', `cable s${c.seg}${st === 'off' ? ' off' : ''}`);
+            const pk = el(`pk-${i}`); if (pk) pk.style.display = st === 'on' ? '' : 'none';
         });
-        // Paket trunk tampil jika server online
         TOPO_TRUNKS.forEach(t => {
             for (let k = 0; k < t.n; k++) {
-                const p = document.getElementById(`pk-${t.id}-${k}`);
+                const p = el(`pk-${t.id}-${k}`);
                 if (p) p.style.display = topoState.server === 'off' ? 'none' : '';
             }
         });
-        const srvEl = document.getElementById('srvStatus');
-        if (srvEl) srvEl.textContent = topoState.server === 'on' ? '● ONLINE' : topoState.server === 'off' ? '● OFFLINE' : 'ISP 1 · 2 · ETH 3 · 5';
-        const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
-        const seg0Total = TOPO_CAMS.filter(c => c.seg === 0).length, seg1Total = TOPO_CAMS.filter(c => c.seg === 1).length;
-        const hasData = TOPO_CAMS.some(c => c.st && c.st !== 'unk');
-        set('topoOn', hasData ? `${counts.on0 + counts.on1}<small>/ ${counts.total}</small>` : `–<small>/ ${counts.total}</small>`);
-        set('topoS0', hasData ? `${counts.on0}<small>/ ${seg0Total}</small>` : `–<small>/ ${seg0Total}</small>`);
-        set('topoS1', hasData ? `${counts.on1}<small>/ ${seg1Total}</small>` : `–<small>/ ${seg1Total}</small>`);
-        set('topoOff', hasData ? `${counts.off}` : '–');
-        set('topoCount', String(counts.total));
+        const srv = el('srvStatus');
+        if (srv) {
+            const s = topoState.server;
+            srv.textContent = s === 'on' ? '● ONLINE' : s === 'off' ? '● OFFLINE' : '● BELUM ADA DATA';
+            srv.setAttribute('class', `srv-st ${s === 'on' ? '' : s === 'off' ? 'off' : 'unk'}`);
+        }
 
-        // Daftar kamera
-        const list = document.getElementById('topoList');
+        // KPI
+        const hasData = TOPO_CAMS.some(c => c.st && c.st !== 'unk');
+        const set = (id, html) => { const n = el(id); if (n) n.innerHTML = html; };
+        const onAll = online[0] + online[1];
+        set('topoOn', hasData ? `${onAll}<small>/ ${TOPO_CAMS.length}</small>` : `–<small>/ ${TOPO_CAMS.length}</small>`);
+        set('topoS0', hasData ? `${online[0]}<small>/ ${total[0]}</small>` : `–<small>/ ${total[0]}</small>`);
+        set('topoS1', hasData ? `${online[1]}<small>/ ${total[1]}</small>` : `–<small>/ ${total[1]}</small>`);
+        set('topoOff', hasData ? `${offline}` : '–');
+        set('topoCount', String(TOPO_CAMS.length));
+
+        // Bar detail kamera terpilih
+        const bar = el('topoSelBar');
+        if (bar) {
+            if (topoState.sel === null) {
+                bar.innerHTML = `<span class="sb-hint">Klik kamera pada peta untuk melihat detail · drag kamera untuk memindahkan posisinya</span>`;
+            } else {
+                const c = TOPO_CAMS[topoState.sel];
+                const st = c.st || 'unk';
+                bar.innerHTML = `<span class="sb-name">${escapeHtml(c.name)}</span>
+                    <span class="sb-pill seg${c.seg}">SEGMEN ${c.seg} · VLAN ${c.seg === 0 ? '01' : '11'}</span>
+                    <span class="sb-pill ${st}">${TOPO_ST_LABEL[st]}</span>
+                    <span class="sb-kv">IP <b>${c.ip}</b></span>
+                    <span class="sb-kv">Terhubung ke <b>${TOPO_HUBS[c.hub].name}</b></span>`;
+            }
+        }
+
+        // Daftar kamera (kartu)
+        const list = el('topoList');
         if (list) {
             list.innerHTML = [0, 1].map(seg => {
                 const items = TOPO_CAMS.map((c, i) => ({ c, i })).filter(x => x.c.seg === seg);
-                const color = seg === 0 ? '#22c55e' : '#22d3ee';
-                return `<div class="topo-grp" style="color:${color}"><span>Segmen ${seg} · VLAN ${seg === 0 ? '01' : '11'}</span><span>${items.filter(x => x.c.st === 'on').length}/${items.length}</span></div>`
-                    + items.map(({ c, i }) => `
-                        <div class="topo-row ${topoState.sel === i ? 'sel' : ''}" onclick="selectTopoCam(${i})">
-                            <span class="topo-dot" style="background:${TOPO_STATUS_COLOR[c.st || 'unk']}"></span>
-                            <div style="min-width:0"><b>${escapeHtml(c.name)}</b><div class="ip">${c.ip}</div></div>
-                            <span class="st" style="color:${TOPO_STATUS_COLOR[c.st || 'unk']}">${c.st === 'off' ? 'OFFLINE' : c.st === 'on' ? 'ONLINE' : '—'}</span>
-                        </div>`).join('');
+                return `<div class="topo-grp seg${seg}"><span>Segmen ${seg} · VLAN ${seg === 0 ? '01' : '11'} · 192.168.${seg}.x</span><span>${online[seg]}/${total[seg]} online</span></div>
+                <div class="topo-cards">` + items.map(({ c, i }) => {
+                    const st = c.st || 'unk';
+                    return `<div class="topo-card ${st}${topoState.sel === i ? ' sel' : ''}" onclick="selectTopoCam(${i})">
+                        <div class="tc-top"><b>${escapeHtml(c.name)}</b><span class="sb-pill ${st}">${st === 'off' ? 'OFFLINE' : st === 'on' ? 'ONLINE' : '—'}</span></div>
+                        <div class="tc-ip">${c.ip}</div>
+                        <div class="tc-hub">${TOPO_HUBS[c.hub].name}</div>
+                    </div>`;
+                }).join('') + `</div>`;
             }).join('');
-        }
-
-        // Detail kamera terpilih
-        const info = document.getElementById('topoInfo');
-        if (info) {
-            if (topoState.sel === null) {
-                info.innerHTML = 'Pilih kamera di peta atau daftar untuk melihat detail.';
-            } else {
-                const c = TOPO_CAMS[topoState.sel];
-                info.innerHTML = `<b>${escapeHtml(c.name)}</b><br>
-                    IP: <b>${c.ip}</b> · Segmen ${c.seg} (VLAN ${c.seg === 0 ? '01' : '11'})<br>
-                    Terhubung ke: <b>${TOPO_HUBS[c.hub].name}</b><br>
-                    Status: <b style="color:${TOPO_STATUS_COLOR[c.st || 'unk']}">${TOPO_STATUS_TEXT[c.st || 'unk']}</b>`;
-            }
         }
     }
 
@@ -1479,7 +1543,7 @@
         }
     }
 
-    function switchTab(tabId, btn) {
+function switchTab(tabId, btn) {
         document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
         document.querySelectorAll('.menu-btn').forEach(el => el.classList.remove('active'));
         document.getElementById(tabId).classList.add('active');
