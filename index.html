@@ -467,7 +467,7 @@
         .topo-kpi .l { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
         .topo-kpi .v { font-family: var(--mono); font-size: 22px; font-weight: 600; color: var(--title); margin-top: 6px; }
         .topo-kpi .v small { font-family: var(--sans); font-size: 12px; color: var(--text); margin-left: 4px; }
-        .topo-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+        .topo-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
         .topo-map { padding: 12px; position: relative; min-width: 0; }
         .topo-map svg { width: 100%; height: auto; display: block; touch-action: none; cursor: grab; border-radius: 8px; background: var(--bg); }
         .topo-map svg.dragging { cursor: grabbing; }
@@ -479,7 +479,8 @@
         .topo-line { width: 22px; height: 0; border-top: 3px solid; }
         .topo-sq { width: 12px; height: 12px; border-radius: 3px; }
         .topo-side { min-width: 0; }
-        .topo-list { max-height: 520px; overflow: auto; margin: 0 -4px; padding: 0 4px; }
+        .topo-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0 18px; }
+        .topo-list .topo-grp { grid-column: 1 / -1; }
         .topo-grp { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 10px 0 4px; display: flex; justify-content: space-between; }
         .topo-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 4px; font-size: 12px; border-radius: 6px; cursor: pointer; border-bottom: 1px solid var(--border); }
         .topo-row:hover, .topo-row.sel { background: var(--item-bg); }
@@ -501,14 +502,15 @@
         @keyframes topoGlow { 50% { stroke-width: 7; } }
         .srv text { font-size: 22px; font-weight: 700; fill: var(--title); }
         .srv .sub { font-size: 17px; font-weight: 500; fill: var(--text); }
-        .cable { fill: none; stroke-width: 3; stroke-dasharray: 10 8; opacity: .55; animation: topoFlow 1.2s linear infinite; }
+        .cable { fill: none; stroke-width: 5; stroke-dasharray: 14 8; opacity: .95; animation: topoFlow 1.2s linear infinite; }
+        .cable-bg { fill: none; stroke: var(--bg); stroke-width: 11; opacity: .9; pointer-events: none; }
         .cable.s0 { stroke: #22c55e; }
         .cable.s1 { stroke: #22d3ee; }
         .cable.off { stroke: var(--down); stroke-dasharray: 4 8; opacity: .35; }
-        .trunk { fill: none; stroke: #e879f9; stroke-width: 5; stroke-dasharray: 22 14; animation: topoFlow 1s linear infinite; }
+        .trunk { fill: none; stroke: #e879f9; stroke-width: 7; stroke-dasharray: 22 14; animation: topoFlow 1s linear infinite; }
         .trunk-l, .eth-l { font-family: var(--mono); font-size: 19px; fill: var(--text); }
         @keyframes topoFlow { to { stroke-dashoffset: -36; } }
-        .pkt { r: 5; pointer-events: none; }
+        .pkt { r: 7; pointer-events: none; }
         .cable, .trunk, .trunk-l, .eth-l { pointer-events: none; }
         .pkt.s0 { fill: #22c55e; filter: drop-shadow(0 0 4px #22c55e); }
         .pkt.s1 { fill: #22d3ee; filter: drop-shadow(0 0 4px #22d3ee); }
@@ -1071,6 +1073,7 @@
         '0': { x: 539, y: 461, w: 68, h: 60, cx: 573, cy: 521, label: 'SW', name: 'SW Gudang Finish Good (VLAN 01)' },
         M: { x: 471, y: 786, w: 108, h: 59, cx: 525, cy: 845, label: 'SW NVR', name: 'SW Manageable / 2 NVR (VLAN 11)' },
         C: { x: 530, y: 1257, w: 49, h: 48, cx: 554, cy: 1305, label: 'SW', name: 'SW CCTV Gudang Barat (VLAN 11)' },
+        S: { x: 1802, y: 721, w: 50, h: 35, cx: 1827, cy: 756, label: 'SW', name: 'SW Server (Gerbang Timur & Barat)' },
     };
     const TOPO_CAMS = [
         { seg: 0, ip: '192.168.0.3',  name: 'Lorong Rak Timur',     x: 692,  y: 236,  hub: '0' },
@@ -1084,8 +1087,8 @@
         { seg: 0, ip: '192.168.0.62', name: 'Halaman Depan',        x: 2005, y: 173,  hub: 'T' },
         { seg: 0, ip: '192.168.0.65', name: 'Ruang Marketing',      x: 1690, y: 337,  hub: 'T' },
         { seg: 0, ip: '192.168.0.2',  name: 'Halaman Samping',      x: 1672, y: 483,  hub: 'T' },
-        { seg: 0, ip: '192.168.0.73', name: 'Gerbang Timur',        x: 2005, y: 528,  hub: 'T' },
-        { seg: 0, ip: '192.168.0.79', name: 'Gerbang Barat',        x: 2005, y: 803,  hub: 'T' },
+        { seg: 0, ip: '192.168.0.73', name: 'Gerbang Timur',        x: 2005, y: 528,  hub: 'S', corners: [[1923, 528], [1923, 815], [1827, 815]] },
+        { seg: 0, ip: '192.168.0.79', name: 'Gerbang Barat',        x: 2005, y: 803,  hub: 'S', corners: [[2005, 845], [1833, 845]] },
         { seg: 1, ip: '192.168.1.59', name: 'Jalan Timur',          x: 165,  y: 612,  hub: 'M' },
         { seg: 1, ip: '192.168.1.52', name: 'Kantor Staff',         x: 360,  y: 640,  hub: 'M' },
         { seg: 1, ip: '192.168.1.53', name: 'Laser',                x: 560,  y: 640,  hub: 'M' },
@@ -1111,6 +1114,7 @@
     // Posisi kamera hasil drag disimpan di localStorage browser ini (tidak dibagikan ke pengguna lain)
     const TOPO_STORE_KEY = 'topoCamPositions';
     const TOPO_DEFAULT_POS = TOPO_CAMS.map(c => [c.x, c.y]);
+    const TOPO_DEFAULT_CORNERS = TOPO_CAMS.map(c => c.corners || null);
     function saveTopoPositions() {
         try { localStorage.setItem(TOPO_STORE_KEY, JSON.stringify(TOPO_CAMS.map(c => [Math.round(c.x), Math.round(c.y)]))); } catch (_) {}
     }
@@ -1119,23 +1123,34 @@
             const arr = JSON.parse(localStorage.getItem(TOPO_STORE_KEY) || 'null');
             if (Array.isArray(arr) && arr.length === TOPO_CAMS.length) {
                 arr.forEach((p, i) => {
-                    if (Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])) { TOPO_CAMS[i].x = p[0]; TOPO_CAMS[i].y = p[1]; }
+                    if (Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])) {
+                        TOPO_CAMS[i].x = p[0]; TOPO_CAMS[i].y = p[1];
+                        const isDefault = p[0] === TOPO_DEFAULT_POS[i][0] && p[1] === TOPO_DEFAULT_POS[i][1];
+                        TOPO_CAMS[i].corners = isDefault ? TOPO_DEFAULT_CORNERS[i] : null;
+                    }
                 });
             }
         } catch (_) {}
     }
+    // Jalur kabel: titik sudut opsional (corners), lalu masuk ke bawah SW
+    function cablePath(c) {
+        const h = TOPO_HUBS[c.hub];
+        const pts = c.corners || [[h.cx, c.y]];
+        return `M${c.x} ${c.y}` + pts.map(p => ` L${p[0]} ${p[1]}`).join('') + ` L${h.cx} ${h.cy}`;
+    }
     function updateCamPos(i) {
         const c = TOPO_CAMS[i];
-        const h = TOPO_HUBS[c.hub];
         const g = document.getElementById(`cam-${i}`);
         if (g) g.setAttribute('transform', `translate(${c.x} ${c.y})`);
         const cab = document.getElementById(`cab-${i}`);
-        if (cab) cab.setAttribute('d', `M${c.x} ${c.y} H${h.cx} V${h.cy}`);
+        if (cab) cab.setAttribute('d', cablePath(c));
+        const cabBg = document.getElementById(`cabbg-${i}`);
+        if (cabBg) cabBg.setAttribute('d', cablePath(c));
         const pk = document.getElementById(`pk-${i}`);
         if (pk) { pk.setAttribute('cx', c.x); pk.setAttribute('cy', c.y); }
     }
     function resetTopoPositions() {
-        TOPO_CAMS.forEach((c, i) => { c.x = TOPO_DEFAULT_POS[i][0]; c.y = TOPO_DEFAULT_POS[i][1]; updateCamPos(i); });
+        TOPO_CAMS.forEach((c, i) => { c.x = TOPO_DEFAULT_POS[i][0]; c.y = TOPO_DEFAULT_POS[i][1]; c.corners = TOPO_DEFAULT_CORNERS[i]; updateCamPos(i); });
         try { localStorage.removeItem(TOPO_STORE_KEY); } catch (_) {}
     }
 
@@ -1208,7 +1223,8 @@
         // Kabel kamera → switch
         TOPO_CAMS.forEach((c, i) => {
             const h = TOPO_HUBS[c.hub];
-            out += `<path id="cab-${i}" d="M${c.x} ${c.y} H${h.cx} V${h.cy}" class="cable s${c.seg}"/>`;
+            out += `<path id="cabbg-${i}" d="${cablePath(c)}" class="cable-bg"/>`;
+            out += `<path id="cab-${i}" d="${cablePath(c)}" class="cable s${c.seg}"/>`;
         });
 
         // Switch
@@ -1322,6 +1338,7 @@
                     const dx = (e.clientX - cd.cx) * TOPO_W / r.width / topoView.k;
                     const dy = (e.clientY - cd.cy) * TOPO_H / r.height / topoView.k;
                     const c = TOPO_CAMS[cd.i];
+                    c.corners = null; // setelah dipindah, kabel memakai jalur lurus ke SW
                     c.x = Math.min(TOPO_W, Math.max(0, cd.ox + dx));
                     c.y = Math.min(TOPO_H, Math.max(0, cd.oy + dy));
                     updateCamPos(cd.i);
