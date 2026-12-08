@@ -1308,8 +1308,6 @@
         attr(`cab-${i}`, 'd', cablePath(c));
         attr(`cabbg-${i}`, 'd', cablePath(c));
         attr(`ld-${i}`, 'd', leaderPath(c));
-        attr(`pk-${i}`, 'cx', c.x);
-        attr(`pk-${i}`, 'cy', c.y);
     }
     function resetTopoPositions() {
         TOPO_CAMS.forEach((c, i) => {
@@ -1392,13 +1390,13 @@
         TOPO_CAMS.forEach((c, i) => {
             const dur = (1.8 + (i % 5) * 0.25).toFixed(2);
             const begin = ((i * 0.37) % 2.4).toFixed(2);
-            out += `<circle id="pk-${i}" class="pkt s${c.seg}" cx="${c.x}" cy="${c.y}" style="display:none">
-                <animateMotion dur="${dur}s" repeatCount="indefinite" begin="${begin}s"><mpath href="#cab-${i}"/></animateMotion></circle>`;
+            out += `<circle id="pk-${i}" class="pkt s${c.seg}" cx="0" cy="0" style="display:none">
+                <animateMotion dur="${dur}s" repeatCount="indefinite" begin="-${begin}s"><mpath href="#cab-${i}"/></animateMotion></circle>`;
         });
         TOPO_TRUNKS.forEach(t => {
             for (let k = 0; k < t.n; k++) {
                 out += `<circle id="pk-${t.id}-${k}" class="pkt t" cx="0" cy="0" style="display:none">
-                    <animateMotion dur="${(1.6 + k * 0.4).toFixed(1)}s" repeatCount="indefinite" begin="${(k * 0.7).toFixed(1)}s"><mpath href="#${t.id}"/></animateMotion></circle>`;
+                    <animateMotion dur="${(1.6 + k * 0.4).toFixed(1)}s" repeatCount="indefinite" begin="-${(k * 0.7).toFixed(1)}s"><mpath href="#${t.id}"/></animateMotion></circle>`;
             }
         });
 
