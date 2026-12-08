@@ -548,6 +548,7 @@
         .cable.s0 { stroke: #16a34a; }
         .cable.s1 { stroke: #0891b2; }
         .cable.off { stroke: #dc2626; stroke-dasharray: 10 10; animation: none; opacity: .8; }
+        .cable.warn { stroke: #eab308; }
         .leader { fill: none; stroke-width: 2; opacity: .55; pointer-events: none; }
         .leader.s0 { stroke: #16a34a; }
         .leader.s1 { stroke: #0891b2; }
@@ -580,8 +581,9 @@
         .cam.off { color: #dc2626; }
         .cam.unk { color: var(--text); }
         .cam.on { color: #16a34a; }
+        .cam.warn { color: #eab308; }
         .cam .halo { fill: none; stroke: currentColor; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
-        .cam.on .halo { animation: topoHalo 2.4s ease-out infinite; }
+        .cam.on .halo, .cam.warn .halo { animation: topoHalo 2.4s ease-out infinite; }
         .cam.off .halo { display: none; }
         @keyframes topoHalo { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(1.8); opacity: 0; } }
         .cam .cam-ring { fill: var(--card-bg); stroke: currentColor; stroke-width: 4; }
@@ -1197,7 +1199,6 @@
     const TOPO_TRUNKS = [
         { id: 'trkA', d: 'M1286 186 H1305 V745 H1802', label: 'LAN SW · VLAN-CCTV-01', lx: 1318, ly: 640, n: 2 },
         { id: 'trkB', d: 'M607 491 H825 V138 H1233 V157', label: 'LAN SW · VLAN-CCTV-01', lx: 960, ly: 126, n: 2 },
-        { id: 'trkC', d: 'M598 521 V1270 H579', label: 'LAN SW · VLAN-CCTV-11', lx: 606, ly: 1290, n: 2 },
         { id: 'trkD', d: 'M1716 756 V816 H579', label: 'KABEL LAN · ETH 8 (VLAN 01 & 11)', lx: 1150, ly: 806, n: 2 },
         { id: 'trkV1', d: 'M579 815 H620 V490 H607', label: 'SW - VLAN 01', lx: 630, ly: 760, n: 2 },
         { id: 'trkV11', d: 'M520 845 V1230 H545 V1257', label: 'SW - VLAN 11', lx: 300, ly: 1215, n: 2 },
@@ -1225,6 +1226,7 @@
     const topoState = { sel: null, server: 'unk', built: false };
     const TOPO_ST_LABEL = { on: 'ONLINE', off: 'OFFLINE', unk: 'MEMUAT' };
     const TOPO_ST_SHORT = { on: 'ONLINE', off: 'OFFLINE', unk: 'N/A' };
+    const TOPO_PING_WARN = 50; // ms: di atas ini kamera/kabel berwarna kuning
     let topoTipIdx = null;
     // Latensi ICMP (ms), sama seperti History 24 Jam
     const fmtMs = (v) => (v === null || v === undefined || !Number.isFinite(v)) ? '—' : v.toFixed(1) + ' ms';
@@ -1558,13 +1560,14 @@
             total[c.seg]++;
             if (st === 'on') online[c.seg]++;
             if (st === 'off') offline++;
-            const cam = el(`cam-${i}`); if (cam) cam.setAttribute('class', `cam s${c.seg} ${st} topo-hit${sel}`);
+            const lvl = (st === 'on' && c.ping !== null && c.ping > TOPO_PING_WARN) ? 'warn' : st;
+            const cam = el(`cam-${i}`); if (cam) cam.setAttribute('class', `cam s${c.seg} ${lvl} topo-hit${sel}`);
             const dot = el(`cdot-${i}`); if (dot) dot.setAttribute('class', `cdot ${st}`);
             const lb = el(`lb-${i}`); if (lb) lb.setAttribute('class', `callout topo-hit s${c.seg} ${st}${sel}`);
             const ip = el(`co-ip-${i}`); if (ip) ip.textContent = c.ip;
 
             const ld = el(`ld-${i}`); if (ld) ld.setAttribute('class', `leader s${c.seg}${st === 'off' ? ' off' : ''}`);
-            const cab = el(`cab-${i}`); if (cab) cab.setAttribute('class', `cable s${c.seg}${st === 'off' ? ' off' : ''}`);
+            const cab = el(`cab-${i}`); if (cab) cab.setAttribute('class', `cable s${c.seg}${lvl === 'off' ? ' off' : (lvl === 'warn' ? ' warn' : '')}`);
             const pk = el(`pk-${i}`); if (pk) pk.style.display = st === 'on' ? '' : 'none';
         });
         TOPO_TRUNKS.forEach(t => {
