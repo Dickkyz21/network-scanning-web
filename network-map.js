@@ -41,6 +41,28 @@ const NetworkMap = (() => {
     lines.forEach((ln, i) => { const ts = el('tspan', { x: cx, dy: i === 0 ? -((lines.length - 1) * size * 1.3) / 2 + size * 0.35 : size * 1.3 }, t); ts.textContent = ln; });
     return g;
   }
+  // Ikon WiFi (tiga busur + titik) dan kartu SSID bergaya placeholder CCTV
+  function wifiIcon(parent, x, y, s, color) {
+    const g = el('g', { transform: `translate(${x},${y}) scale(${s})` }, parent);
+    el('path', { d: 'M-10,-2 Q0,-12 10,-2', fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linecap': 'round' }, g);
+    el('path', { d: 'M-6.5,2 Q0,-4 6.5,2', fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linecap': 'round' }, g);
+    el('path', { d: 'M-3,6 Q0,2 3,6', fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linecap': 'round' }, g);
+    el('circle', { cx: 0, cy: 9, r: 1.8, fill: color }, g);
+    return g;
+  }
+  function ssidCard(parent, cx, cy, text) {
+    const name = linesOf(text).join(' ').replace(/^\s*SSID[^:]*:\s*/i, '').trim() || text;
+    const col = '#22d3ee';
+    const w = Math.max(120, name.length * 6.4 + 42), h = 34;
+    const g = el('g', {}, parent);
+    el('rect', { x: cx - w / 2, y: cy - h / 2, width: w, height: h, rx: 6, fill: '#0f1b2d', stroke: col, 'stroke-width': 1.2 }, g);
+    wifiIcon(g, cx - w / 2 + 18, cy, 0.9, col);
+    const t1 = el('text', { x: cx - w / 2 + 34, y: cy - 4, 'font-size': 7.5, fill: '#94a3b8', 'font-family': 'Arial, Helvetica, sans-serif', 'font-weight': 700, 'letter-spacing': '0.6' }, g);
+    t1.textContent = 'WIFI SSID';
+    const t2 = el('text', { x: cx - w / 2 + 34, y: cy + 9, 'font-size': 10.5, fill: '#e2e8f0', 'font-family': 'Arial, Helvetica, sans-serif', 'font-weight': 700 }, g);
+    t2.textContent = name;
+    return g;
+  }
   function labelText(parent, n, cx, cy, size, fill, weight) {
     const g = el('g', {}, parent);
     const t = el('text', { x: cx, y: cy, 'text-anchor': 'middle', 'font-size': size, fill, 'font-family': 'Arial, Helvetica, sans-serif', 'font-weight': weight || 600 }, g);
@@ -100,7 +122,13 @@ const NetworkMap = (() => {
       const g = el('g', { class: 'net-node', 'data-id': n.id }, layerNodes);
       n.el = g;
       if (!n.text && (/^#0{3,6}$/i.test(n.fill || '') || (n.w < 70 && n.h < 70))) continue; // ikon gambar draw.io tidak dibawa
+      if (n.isText && /SSID/i.test(n.text || '')) { ssidCard(g, n.x + n.w / 2, n.y + n.h / 2, n.text); bindNode(n, g); continue; }
       if (n.isText) { labelText(g, n, n.x + n.w / 2, n.y + n.h / 2, n.font || 11, '#94a3b8', 700); continue; }
+      if (n.text && n.h <= 14 && !n.group && /SSID/i.test(n.text)) {
+        ssidCard(g, n.x + n.w / 2, n.y + n.h / 2, n.text);
+        bindNode(n, g);
+        continue;
+      }
       if (n.text && n.h <= 14 && !n.group) {
         const tu = n.text.toUpperCase();
         pill(g, n.x + n.w / 2, n.y + n.h / 2, n.text, 9, /SSID/.test(tu) ? '#94a3b8' : (/ROUTER|RUIJIE|TP-LINK|TOTO/.test(tu) ? '#0f766e' : '#cbd5e1'), 600);
