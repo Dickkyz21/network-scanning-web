@@ -1793,8 +1793,8 @@
         2: { short: 'OMN', name: 'Internet Utama (OMN)', subs: [{ icon: 'globe', text: 'Internet · jalur utama (Data Buana Nusantara)' }] },
         3: { short: 'WEBHOSTING', name: 'WEBHOSTING', subs: [{ icon: 'server', text: 'Server web hosting · 192.161.200.13' }] },
         4: { short: 'TOKO/MARKETING', name: 'TOKO/MARKETING', subs: [
-            { icon: 'building', text: 'Marketing · 192.168.15.1/24 (Admin, Design, Hostlive)' },
-            { icon: 'wifi', title: 'Wifi Live & Rumah Atas', detail: 'jalur ether 4 · total ikut Ether 4', shared: true, kids: [
+            { icon: 'building', title: 'Marketing - Wifi Live & Rumah Atas', detail: 'ether 4 · total ikut Ether 4', shared: true, kids: [
+                { name: 'Marketing', mode: 'LAN', ip: '192.168.15.1/24 (Admin, Design, Hostlive)' },
                 { name: 'Wifi Live', mode: 'AP', ip: 'Ruijie 192.168.15.49' },
                 { name: 'Rumah Atas', mode: 'WISP', ip: 'TP-Link', via: 'Wifi Live' }
             ] }
