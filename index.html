@@ -490,6 +490,18 @@
         .topo-line { width: 24px; height: 0; border-top: 4px solid; border-radius: 2px; }
         .topo-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
         .topo-side { min-width: 0; }
+        .map-subtabs { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+        .map-subtab { background: var(--card-bg); color: var(--title); border: 0; padding: 7px 14px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .map-subtab + .map-subtab { border-left: 1px solid var(--border); }
+        .map-subtab.active { background: var(--accent); color: #fff; }
+        .net-canvas svg { min-height: 420px; }
+        .net-node.net-sel rect, .net-node.net-sel ellipse { stroke: var(--accent) !important; stroke-width: 2.6 !important; }
+        .net-node.net-drag { cursor: grab; }
+        .net-node.net-drag:hover rect, .net-node.net-drag:hover ellipse { stroke-width: 2.2; }
+        .net-flow { stroke-dasharray: 8 10; animation: netRun 1.3s linear infinite; }
+        .net-flow.rev { animation-direction: reverse; }
+        @keyframes netRun { to { stroke-dashoffset: -36; } }
+        @media (prefers-reduced-motion: reduce) { .net-flow { animation: none; } }
         .topo-side .topo-grp { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 8px; display: flex; justify-content: space-between; }
         .topo-side .topo-grp.seg0 { color: #166534; }
         .topo-side .topo-grp.seg1 { color: #155e75; }
@@ -629,8 +641,8 @@
         <button class="menu-btn" onclick="switchTab('analysisTab', this)" title="Analisa & Evaluasi">
             <span class="menu-icon"><svg class="hero-icon"><use href="#icon-presentation-chart"></use></svg></span> <span class="hide-on-min">Analisa &amp; Evaluasi</span>
         </button>
-        <button class="menu-btn" onclick="switchTab('topologyTab', this)" title="Topologi & CCTV">
-            <span class="menu-icon"><svg class="hero-icon"><use href="#icon-map"></use></svg></span> <span class="hide-on-min">Topologi &amp; CCTV</span>
+        <button class="menu-btn" onclick="switchTab('topologyTab', this)" title="Maps Infrastruktur">
+            <span class="menu-icon"><svg class="hero-icon"><use href="#icon-map"></use></svg></span> <span class="hide-on-min">Maps Infrastruktur</span>
         </button>
         <button class="menu-btn" onclick="lockDashboard()" title="Kunci Layar" style="color:var(--warn);">
             <span class="menu-icon"><svg class="hero-icon"><use href="#icon-lock"></use></svg></span> <span class="hide-on-min">Logout</span>
@@ -900,19 +912,45 @@
         </div>
     </div>
 
-        <!-- ===== TOPOLOGI & CCTV ===== -->
+        <!-- ===== MAPS INFRASTRUKTUR (Network & CCTV) ===== -->
     <div id="topologyTab" class="tab-content">
         <div class="page-head">
             <div>
-                <h2>Topologi Infrastruktur &amp; CCTV</h2>
-                <div class="crumb">Pabrik Daffi Hijab · 24 kamera IP (Segmen 0 &amp; 1) · klik kamera untuk detail · drag kamera untuk memindahkan posisinya</div>
+                <h2>Maps Infrastruktur</h2>
+                <div class="crumb">Network: topologi fisik pabrik · CCTV: 24 kamera IP (Segmen 0 &amp; 1) · drag perangkat/kamera untuk memindahkan posisinya</div>
             </div>
             <div class="head-tools">
+                <div class="map-subtabs" role="tablist">
+                    <button class="map-subtab active" id="mapTabNetwork" role="tab" aria-selected="true" onclick="setMapTab('network')">Network</button>
+                    <button class="map-subtab" id="mapTabCctv" role="tab" aria-selected="false" onclick="setMapTab('cctv')">CCTV</button>
+                </div>
                 <span id="topoSync" class="crumb">Menunggu data...</span>
                 <button class="btn-run" onclick="fetchTopologyStatus()">Muat ulang</button>
             </div>
         </div>
 
+        <!-- ===== TAB NETWORK ===== -->
+        <div id="mapNetwork">
+            <div class="topo-grid">
+                <section class="section-card topo-map">
+                    <div class="topo-selbar"><span class="crumb">Dipilih:</span> <strong id="netSelName">Klik perangkat atau jalur untuk detail</strong></div>
+                    <div class="topo-tools">
+                        <button onclick="NetworkMap.zoom(1.25)" title="Perbesar">+</button>
+                        <button onclick="NetworkMap.zoom(0.8)" title="Perkecil">−</button>
+                        <button onclick="NetworkMap.fit()" title="Reset tampilan">⟲</button>
+                        <button id="netAnimBtn" onclick="document.getElementById('netAnimBtn').textContent = NetworkMap.toggleAnim() ? 'Animasi: on' : 'Animasi: off'" title="Animasi">Animasi: on</button>
+                        <button onclick="NetworkMap.resetPositions()" title="Kembalikan posisi perangkat">Reset posisi</button>
+                    </div>
+                    <div class="topo-canvas net-canvas">
+                        <svg id="netSvg" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Topologi network infrastruktur pabrik"></svg>
+                    </div>
+                    <div class="topo-legend" id="netLegend"></div>
+                </section>
+            </div>
+        </div>
+
+        <!-- ===== TAB CCTV ===== -->
+        <div id="mapCctv" hidden>
         <div class="topo-kpis">
             <div class="topo-kpi"><div class="l">CCTV Online</div><div class="v" id="topoOn">–<small>/ 24</small></div></div>
             <div class="topo-kpi s0"><div class="l">Segmen 0 · VLAN 01</div><div class="v" id="topoS0">–<small>/ 13</small></div></div>
@@ -945,6 +983,7 @@
                 <div class="section-title"><div><h3>Daftar CCTV <span class="iface-group-count" id="topoCount">24</span></h3></div></div>
                 <div id="topoList"></div>
             </section>
+        </div>
         </div>
     </div>
 
@@ -1549,7 +1588,7 @@ function switchTab(tabId, btn) {
         document.getElementById(tabId).classList.add('active');
         btn.classList.add('active');
         if (tabId === 'networkTab') requestAnimationFrame(drawWfMainChart);
-        if (tabId === 'topologyTab') { ensureTopology(); fetchTopologyStatus(); }
+        if (tabId === 'topologyTab') { if (document.getElementById('mapCctv').hidden) setMapTab('network'); else { ensureTopology(); fetchTopologyStatus(); } }
         if (tabId === 'historyTab') {
             fetchHistoryData();
             // Chart dibuat saat tab tersembunyi; sesuaikan ukurannya setelah tab tampil.
@@ -3829,6 +3868,27 @@ function switchTab(tabId, btn) {
     }
     applyTheme(localStorage.getItem('dashboard-theme') || document.documentElement.dataset.theme || 'dark');
     resetWfWaitingUi();
+</script>
+<script src="network-scene.js"></script>
+<script src="network-map.js"></script>
+<script>
+    let netMapReady = false;
+    function setMapTab(name) {
+        const isNet = name === 'network';
+        document.getElementById('mapNetwork').hidden = !isNet;
+        document.getElementById('mapCctv').hidden = isNet;
+        document.getElementById('mapTabNetwork').classList.toggle('active', isNet);
+        document.getElementById('mapTabCctv').classList.toggle('active', !isNet);
+        document.getElementById('mapTabNetwork').setAttribute('aria-selected', String(isNet));
+        document.getElementById('mapTabCctv').setAttribute('aria-selected', String(!isNet));
+        if (isNet) {
+            if (!netMapReady && window.NETWORK_SCENE) { NetworkMap.init('netSvg', 'netLegend', 'netSelName'); netMapReady = true; }
+            else if (netMapReady) NetworkMap.rebuild();
+        } else {
+            ensureTopology();
+            fetchTopologyStatus();
+        }
+    }
 </script>
 </body>
 </html>
