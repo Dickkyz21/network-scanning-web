@@ -556,6 +556,12 @@
         .trunk-tag { fill: var(--card-bg); stroke: #f0abfc; stroke-width: 2; pointer-events: none; }
         .trunk-l { font-family: var(--mono); font-size: 18px; fill: #a21caf; pointer-events: none; }
         @keyframes topoFlow { to { stroke-dashoffset: -36; } }
+        .nvr-link { fill: none; stroke: #64748b; stroke-width: 3; opacity: .85; }
+        .nvr-r { fill: var(--card-bg); stroke: #64748b; stroke-width: 3; }
+        .nvr.s0 .nvr-r { stroke: #16a34a; }
+        .nvr.s1 .nvr-r { stroke: #0891b2; }
+        .nvr-t { font-size: 20px; font-weight: 700; fill: var(--title); }
+        .nvr-s { font-size: 15px; fill: var(--text); }
         .pkt { r: 7; pointer-events: none; }
         .pkt.s0 { fill: #16a34a; }
         .pkt.s1 { fill: #0891b2; }
@@ -1157,7 +1163,7 @@
     const TOPO_HUBS = {
         T: { x: 1217, y: 157, w: 69, h: 59, cx: 1251, cy: 216, label: 'SW', name: 'SW Dapur' },
         '0': { x: 539, y: 461, w: 68, h: 60, cx: 573, cy: 521, label: 'SW', name: 'SW Gudang Finish Good' },
-        M: { x: 471, y: 786, w: 108, h: 59, cx: 525, cy: 845, label: 'SW NVR', name: 'SW NVR Gudang Barat' },
+        M: { x: 471, y: 786, w: 108, h: 59, cx: 525, cy: 845, label: 'PUSAT', name: 'Pusat SW Manageable' },
         C: { x: 530, y: 1257, w: 49, h: 48, cx: 554, cy: 1305, label: 'SW', name: 'SW CCTV Gudang Barat' },
         S: { x: 1802, y: 721, w: 50, h: 35, cx: 1827, cy: 756, label: 'SW', name: 'SW Server' },
     };
@@ -1193,6 +1199,8 @@
         { id: 'trkB', d: 'M607 491 H825 V138 H1233 V157', label: 'LAN SW · VLAN-CCTV-01', lx: 960, ly: 126, n: 2 },
         { id: 'trkC', d: 'M598 521 V1270 H579', label: 'LAN SW · VLAN-CCTV-11', lx: 606, ly: 1290, n: 2 },
         { id: 'trkD', d: 'M1716 756 V816 H579', label: 'KABEL LAN · ETH 8 (VLAN 01 & 11)', lx: 1150, ly: 806, n: 2 },
+        { id: 'trkV1', d: 'M579 815 H620 V490 H607', label: 'SW - VLAN 01', lx: 630, ly: 760, n: 2 },
+        { id: 'trkV11', d: 'M520 845 V1230 H545 V1257', label: 'SW - VLAN 11', lx: 300, ly: 1215, n: 2 },
     ];
     // [x, y, w, h, label, labelX, labelY, rotate]
     const TOPO_ROOMS = [
@@ -1359,6 +1367,15 @@
             out += `<path id="${t.id}" d="${t.d}" class="trunk"/>`;
             out += `<rect x="${t.lx - 6}" y="${t.ly - 22}" width="${t.label.length * 11 + 16}" height="30" rx="6" class="trunk-tag"/>`;
             out += `<text x="${t.lx + 2}" y="${t.ly}" class="trunk-l">${t.label}</text>`;
+        });
+
+        // NVR 01 & 11, terhubung ke Pusat SW
+        out += `<path d="M250 1330 V1100 H471 V830" class="nvr-link"/>`;
+        out += `<path d="M420 1330 V1120 H495 V845" class="nvr-link"/>`;
+        [[175, 'NVR 01', 'VLAN 01', 's0'], [345, 'NVR 11', 'VLAN 11', 's1']].forEach(([x, t1, t2, sg]) => {
+            out += `<g class="nvr ${sg}"><rect x="${x}" y="1330" width="150" height="56" rx="8" class="nvr-r"/>
+                <text x="${x + 12}" y="1354" class="nvr-t">${t1}</text>
+                <text x="${x + 12}" y="1376" class="nvr-s">${t2}</text></g>`;
         });
 
         // Kabel kamera ke switch (dengan garis latar)
