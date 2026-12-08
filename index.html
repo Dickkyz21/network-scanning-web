@@ -3869,8 +3869,8 @@ function switchTab(tabId, btn) {
     applyTheme(localStorage.getItem('dashboard-theme') || document.documentElement.dataset.theme || 'dark');
     resetWfWaitingUi();
 </script>
-<script src="network-scene.js"></script>
-<script src="network-map.js"></script>
+<script src="network-scene.js?v=3"></script>
+<script src="network-map.js?v=3"></script>
 <script>
     let netMapReady = false;
     function setMapTab(name) {
@@ -3882,8 +3882,13 @@ function switchTab(tabId, btn) {
         document.getElementById('mapTabNetwork').setAttribute('aria-selected', String(isNet));
         document.getElementById('mapTabCctv').setAttribute('aria-selected', String(!isNet));
         if (isNet) {
-            if (!netMapReady && window.NETWORK_SCENE) { NetworkMap.init('netSvg', 'netLegend', 'netSelName'); netMapReady = true; }
-            else if (netMapReady) NetworkMap.rebuild();
+            if (!window.NETWORK_SCENE || typeof NetworkMap === 'undefined') {
+                const nm = document.getElementById('netSelName');
+                if (nm) nm.textContent = 'Data peta network belum termuat — tekan Muat ulang atau refresh halaman';
+            } else if (!netMapReady) {
+                try { NetworkMap.init('netSvg', 'netLegend', 'netSelName'); netMapReady = true; }
+                catch (err) { console.error('NetworkMap init gagal', err); const nm = document.getElementById('netSelName'); if (nm) nm.textContent = 'Peta network gagal ditampilkan: ' + err.message; }
+            } else NetworkMap.rebuild();
         } else {
             ensureTopology();
             fetchTopologyStatus();
