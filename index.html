@@ -1374,20 +1374,7 @@
                 <text x="${h.x + h.w / 2}" y="${h.y + h.h / 2 + 8}" text-anchor="middle" class="hub-t">${h.label}</text>`;
         });
 
-        // Garis penunjuk dari kamera ke kartu label
-        TOPO_CAMS.forEach((c, i) => {
-            out += `<path id="ld-${i}" d="${leaderPath(c)}" class="leader s${c.seg}"/>`;
-        });
-
-        // Kartu label kamera
-        TOPO_CAMS.forEach((c, i) => {
-            const a = topoLabel(c);
-            out += `<g id="lb-${i}" class="callout topo-hit s${c.seg} unk" data-i="${i}">
-                <rect x="${a.x0}" y="${a.y}" width="${a.w}" height="78" rx="9" class="co-box"/>
-                <text x="${a.x0 + 13}" y="${a.y + 24}" class="co-name">${escapeHtml(c.name)}</text>
-                <text id="co-ip-${i}" x="${a.x0 + 13}" y="${a.y + 46}" class="co-ip">${c.ip}</text>
-                <text id="co-st-${i}" x="${a.x0 + 13}" y="${a.y + 68}" class="co-st unk">N/A</text></g>`;
-        });
+        // Nama kamera tidak ditampilkan di peta; detail ada di popup hover, kartu daftar, dan bar detail.
 
         // Ikon kamera
         TOPO_CAMS.forEach((c, i) => {
